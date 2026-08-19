@@ -61,6 +61,21 @@
     canScrollRight = right;
   }
 
+  // Timestamp of the last category-row scroll. A click that arrives while the row
+  // is still moving (snap animation, momentum) fires on whichever tile slid under
+  // the finger — usually the wrong one — so it must be ignored until the row settles.
+  let lastCategoryRowScroll = 0;
+  const CATEGORY_SCROLL_SETTLE_MS = 150;
+
+  function handleCategoryRowScroll() {
+    lastCategoryRowScroll = performance.now();
+  }
+
+  function selectCategory(cat: Category) {
+    if (performance.now() - lastCategoryRowScroll < CATEGORY_SCROLL_SETTLE_MS) return;
+    goto(`${base}/practice/${cat}`);
+  }
+
   const ttsSupported = SpeechSynthesisService.isSupported();
 
   function getGreeting(): string {
@@ -392,11 +407,11 @@
     <section class="category-section fade-in">
       <h2 class="section-title">🗂️ {$t('practice.section_title')}</h2>
       <div class="category-scroll-wrapper">
-        <div class="category-row" bind:this={categoryRowEl} use:scrollAffordance={{ onScrollChange: handleScrollChange }}>
+        <div class="category-row" bind:this={categoryRowEl} use:scrollAffordance={{ onScrollChange: handleScrollChange }} onscroll={handleCategoryRowScroll}>
           {#each practiceCategories as cat}
             <button
               class="category-tile"
-              onclick={() => goto(`${base}/practice/${cat}`)}
+              onclick={() => selectCategory(cat)}
               aria-label={$t('practice.section_title') + ': ' + $t(`categories.${cat}`)}
             >
               <CategoryIcon category={cat} size="lg" />
@@ -887,12 +902,15 @@
     cursor: pointer;
     touch-action: manipulation;
     scroll-snap-align: start;
-    transition: transform var(--transition-fast), background var(--transition-fast);
+    transition: background var(--transition-fast), border-color var(--transition-fast);
   }
 
+  /* Press feedback is background/border only: a transform on a scroll-snap-aligned
+     tile changes its snap area and forces a mandatory re-snap mid-press, sliding
+     the row sideways so the click lands on the wrong category. */
   .category-tile:active {
-    transform: scale(0.96);
     background: var(--surface-3);
+    border-color: var(--primary);
   }
 
   .category-tile-label {

@@ -31,9 +31,10 @@ describe('geo-data integrity', () => {
     expect(provinces.map((p) => p.id)).toEqual(
       expect.arrayContaining(['province-ce', 'province-ml'])
     );
-    // Ceuta/Melilla are tier-2 question targets with no parent community.
-    expect(getGeoEntity('province-ce')?.difficulty).toBe(2);
-    expect(getGeoEntity('province-ml')?.difficulty).toBe(2);
+    // Ceuta/Melilla are memorable-tier question targets with no parent
+    // community.
+    expect(getGeoEntity('province-ce')?.difficulty).toBe(4);
+    expect(getGeoEntity('province-ml')?.difficulty).toBe(4);
     expect(getGeoEntity('province-ce')?.parentId).toBeUndefined();
     expect(getGeoEntity('province-ml')?.parentId).toBeUndefined();
   });
@@ -45,8 +46,10 @@ describe('geo-data integrity', () => {
   });
 
   it('gives every entity exactly one valid tier', () => {
+    // Stretched ladder: 1 · 4–5 · 6–7 (the 2–3 gap is the deliberate
+    // "drill the simple concepts first" buffer).
     for (const e of [...world, ...spain]) {
-      expect([1, 2, 3, 4, 5], e.id).toContain(e.difficulty);
+      expect([1, 4, 5, 6, 7], e.id).toContain(e.difficulty);
     }
   });
 
@@ -93,14 +96,14 @@ describe('geo-data integrity', () => {
     }
   });
 
-  it('covers every country with tier 2 or 3 and capitals with 4 or 5', () => {
+  it('covers every country with tier 4 or 5 and capitals with 6 or 7', () => {
     for (const e of world) {
-      if (e.kind === 'country') expect([2, 3]).toContain(e.difficulty);
-      if (e.kind === 'capital') expect([4, 5]).toContain(e.difficulty);
+      if (e.kind === 'country') expect([4, 5]).toContain(e.difficulty);
+      if (e.kind === 'capital') expect([6, 7]).toContain(e.difficulty);
     }
     for (const e of spain) {
-      if (e.kind === 'province') expect([2, 3]).toContain(e.difficulty);
-      if (e.kind === 'province-capital') expect([4, 5]).toContain(e.difficulty);
+      if (e.kind === 'province') expect([4, 5]).toContain(e.difficulty);
+      if (e.kind === 'province-capital') expect([6, 7]).toContain(e.difficulty);
     }
   });
 

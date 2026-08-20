@@ -167,6 +167,24 @@
       "correction_true": "Sí — {text}",
       "correction_false": "No — {text}"
     },
+    "world_map": {
+      "name": "El mapa del món",
+      "short_name": "Mapa del món",
+      "description": "Anomena continents, països i capitals al mapa",
+      "prompt_continent": "Quin continent està ressaltat?",
+      "prompt_country": "Quin país està ressaltat?",
+      "prompt_capital": "Quina és la capital de {name}?",
+      "figure_label": "Mapa del món amb una zona ressaltada"
+    },
+    "spain_map": {
+      "name": "El mapa d'Espanya",
+      "short_name": "Mapa d'Espanya",
+      "description": "Anomena comunitats, províncies i capitals al mapa",
+      "prompt_community": "Quina comunitat està ressaltada?",
+      "prompt_province": "Quina província està ressaltada?",
+      "prompt_capital": "Quina és la capital de {name}?",
+      "figure_label": "Mapa d'Espanya amb una zona ressaltada"
+    },
     "hints_used": "{used} de {total} usades",
     "hints_legend": "Pistes usades: {used} de {total}"
   },

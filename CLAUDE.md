@@ -19,10 +19,11 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 - SM-2 spaced repetition engine with daily streaks and adaptive difficulty
 
 ## Key Paths
-- Exercises: `src/lib/components/exercises/` (11 types, all multiple-choice / tap-to-select)
+- Exercises: `src/lib/components/exercises/` (13 types, all multiple-choice / tap-to-select)
 - Shared exercise components: `src/lib/components/exercises/shared/` (ExerciseShell, OptionCard, OptionGrid, FeedbackBanner, SpeakButton, exercise-common.css)
 - Exercise registry: `src/lib/exercises/registry.ts` (single source of truth for exercise identity — type, i18nKey, icon SVG path, color token, imageDependent, requiresTts; rendered via `ExerciseIcon` from `src/lib/components/ui/`)
 - Word bank: `src/lib/data/words-es.ts` (523 words across 20 categories, multi-category `categories: Category[]`). All words have images.
+- Geo data (map exercises): `src/lib/data/geo/` — static entity banks (`geo-data.ts`, no DB), pure session helpers (`geo-session.ts`), and generated SVG path modules (`geo-paths-world.ts` / `geo-paths-spain.ts`, ~135 KB, dynamically imported only from the map exercises). Regenerate paths with `npm run generate:geo-maps` (Natural Earth, public domain, cached in `scripts/.geo-cache/`).
 - Database: `src/lib/db/` (Dexie v4, schema v3 — multi-category, no `category` index. Tables: words, attempts, sessions, settings, spacedRepetition. Streaks stored as settings key-values.)
 - Engine: `src/lib/engine/` (session-generator, spaced-repetition, adaptive-difficulty, statistics)
 - UI components: `src/lib/components/ui/` (shared accessibility-first components; see `index.ts` for the full list)

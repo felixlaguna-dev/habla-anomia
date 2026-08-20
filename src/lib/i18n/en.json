@@ -167,6 +167,24 @@
       "correction_true": "Yes — {text}",
       "correction_false": "No — {text}"
     },
+    "world_map": {
+      "name": "The world map",
+      "short_name": "World map",
+      "description": "Name continents, countries and capitals on the map",
+      "prompt_continent": "Which continent is highlighted?",
+      "prompt_country": "Which country is highlighted?",
+      "prompt_capital": "What is the capital of {name}?",
+      "figure_label": "World map with one region highlighted"
+    },
+    "spain_map": {
+      "name": "The map of Spain",
+      "short_name": "Map of Spain",
+      "description": "Name communities, provinces and capitals on the map",
+      "prompt_community": "Which autonomous community is highlighted?",
+      "prompt_province": "Which province is highlighted?",
+      "prompt_capital": "What is the capital of {name}?",
+      "figure_label": "Map of Spain with one region highlighted"
+    },
     "hints_used": "{used} of {total} used",
     "hints_legend": "Hints used: {used} of {total}"
   },

@@ -167,6 +167,24 @@
       "correction_true": "Sí — {text}",
       "correction_false": "No — {text}"
     },
+    "world_map": {
+      "name": "El mapa del mundo",
+      "short_name": "Mapa del mundo",
+      "description": "Nombra continentes, países y capitales en el mapa",
+      "prompt_continent": "¿Qué continente está resaltado?",
+      "prompt_country": "¿Qué país está resaltado?",
+      "prompt_capital": "¿Cuál es la capital de {name}?",
+      "figure_label": "Mapa del mundo con una zona resaltada"
+    },
+    "spain_map": {
+      "name": "El mapa de España",
+      "short_name": "Mapa de España",
+      "description": "Nombra comunidades, provincias y capitales en el mapa",
+      "prompt_community": "¿Qué comunidad está resaltada?",
+      "prompt_province": "¿Qué provincia está resaltada?",
+      "prompt_capital": "¿Cuál es la capital de {name}?",
+      "figure_label": "Mapa de España con una zona resaltada"
+    },
     "hints_used": "{used} de {total} usadas",
     "hints_legend": "Pistas usadas: {used} de {total}"
   },

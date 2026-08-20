@@ -104,6 +104,35 @@ export async function getDueWords(language: Language, count: number): Promise<st
 }
 
 /**
+ * Geo counterpart of {@link getDueWords}: ids from the static geo banks that
+ * are due for review, oldest `next_review` first. Geo ids reach the SR table
+ * through the same recordTrial path as words; membership in `geoIds` is what
+ * separates them (they are never in db.words).
+ */
+export async function getDueGeoIds(
+  language: Language,
+  geoIds: ReadonlySet<string>,
+  count: number
+): Promise<string[]> {
+  const now = new Date();
+  const entries = await db.spacedRepetition
+    .where('language')
+    .equals(language)
+    .filter((e) => {
+      const reviewDate = e.next_review instanceof Date ? e.next_review : new Date(e.next_review);
+      return geoIds.has(e.word_id) && reviewDate <= now;
+    })
+    .toArray();
+
+  entries.sort((a, b) => {
+    const aT = a.next_review instanceof Date ? a.next_review.getTime() : new Date(a.next_review).getTime();
+    const bT = b.next_review instanceof Date ? b.next_review.getTime() : new Date(b.next_review).getTime();
+    return aT - bT;
+  });
+  return entries.slice(0, count).map((e) => e.word_id);
+}
+
+/**
  * Update the spaced repetition entry for a word after an attempt.
  *
  * Uses SM-2 algorithm:

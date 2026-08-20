@@ -26,7 +26,9 @@ export type ExerciseType =
   | 'opposites-synonyms'
   | 'odd-one-out'
   | 'listen-choose'
-  | 'yes-no';
+  | 'yes-no'
+  | 'world-map'
+  | 'spain-map';
 
 export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
 

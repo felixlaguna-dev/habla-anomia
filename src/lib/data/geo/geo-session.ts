@@ -1,0 +1,221 @@
+/**
+ * Pure session helpers for the map exercises — no DB, no DOM, fully testable.
+ *
+ * The trick that keeps the engine unduplicated: geo entities are mapped to
+ * pseudo-Words (`id` == GeoEntity.id), so the runner page, results screen,
+ * attempts, SM-2, retry-mistakes and updateDifficultyAfterSession all work
+ * unchanged. The generator branch in session-generator.ts feeds these helpers;
+ * geo sessions come purely from the static banks and work on a fresh DB.
+ */
+
+import type { GeoEntity, GeoMapData } from '$lib/types/geo-types';
+import type { ExerciseType, Language, Word } from '$lib/types';
+import { GEO_BANKS, getGeoEntity, geoName } from './geo-data';
+import { wordDifficultyWeight } from '$lib/engine/adaptive-difficulty';
+import { shuffleArray } from '$lib/utils/shuffle';
+
+/** The static entity bank of a map exercise. */
+export function getGeoBank(exerciseType: ExerciseType): readonly GeoEntity[] {
+  return GEO_BANKS[exerciseType as 'world-map' | 'spain-map'] ?? [];
+}
+
+/** Map a geo entity to the pseudo-Word shape every exercise consumes. */
+export function toPseudoWord(entity: GeoEntity, language: Language): Word {
+  return {
+    id: entity.id,
+    word: geoName(entity, language),
+    categories: [],
+    language,
+    image_url: '',
+    has_image: false,
+    definition: '',
+    features: { category: '', function: '', location: '', properties: '', associations: '' },
+    phonetic: { first_sound: '', syllables: 1, rhyming_word: '', first_phonemes: '' },
+    difficulty: entity.difficulty,
+    tags: [],
+  };
+}
+
+/**
+ * Build a geo session: SM-2-due entities first (bypass the difficulty cap,
+ * exactly like due words), then a Gaussian-weighted fill around `level`.
+ * Callers sort the result easy-to-hard (session-generator.sortByDifficulty).
+ */
+export function generateGeoSessionPlan(
+  bank: readonly GeoEntity[],
+  level: number,
+  wordCount: number,
+  dueIds: readonly string[],
+  language: Language
+): Word[] {
+  const bankIds = new Set(bank.map((e) => e.id));
+  const taken = new Set<string>();
+  const chosen: GeoEntity[] = [];
+
+  for (const id of dueIds) {
+    if (chosen.length >= wordCount) break;
+    if (!bankIds.has(id) || taken.has(id)) continue;
+    taken.add(id);
+    chosen.push(getGeoEntity(id)!);
+  }
+
+  // Repeat until full: a pass can drop slots to dried-out tiers (e.g. all
+  // seven continents taken); the next pass re-weights over what remains.
+  while (chosen.length < wordCount) {
+    const before = chosen.length;
+    takeWeightedByTier(bank, level, wordCount - chosen.length, taken, chosen);
+    if (chosen.length === before) break; // bank exhausted
+  }
+
+  return chosen.map((e) => toPseudoWord(e, language));
+}
+
+/**
+ * Fill a session from the bank, tier-aware.
+ *
+ * weightedSampleByDifficulty weights ENTITIES, which assumes roughly balanced
+ * pools per difficulty — true for the word bank, false here (7 continents vs
+ * 167 countries vs 120 capitals). Weighting entities directly would drown the
+ * continents statistically even at level 1.0. Instead we weight the five
+ * TIERS with the very same Gaussian weight function (no new difficulty
+ * machinery — the same σ and level semantics), then draw an unused entity
+ * uniformly within the chosen tier. A dried-out tier drops out of the draw,
+ * so its slots flow to the neighbouring tiers naturally.
+ */
+function takeWeightedByTier(
+  bank: readonly GeoEntity[],
+  level: number,
+  count: number,
+  taken: Set<string>,
+  chosen: GeoEntity[]
+): void {
+  const byTier = new Map<number, GeoEntity[]>();
+  for (const e of bank) {
+    if (taken.has(e.id)) continue;
+    const arr = byTier.get(e.difficulty) ?? [];
+    arr.push(e);
+    byTier.set(e.difficulty, arr);
+  }
+  // One tier per slot, drawn with the same Gaussian weight function (per-slot
+  // draws, i.e. with replacement across slots — the tier distribution is the
+  // point, not entity uniqueness). Dried-out tiers drop out of the draw.
+  for (let i = 0; i < count; i++) {
+    const available = [...byTier.entries()].filter(([, pool]) => pool.length > 0);
+    if (available.length === 0) break;
+    const weights = available.map(([t]) => wordDifficultyWeight(t, level));
+    const total = weights.reduce((sum, w) => sum + w, 0);
+    let r = Math.random() * total;
+    let pick = available.length - 1;
+    for (let j = 0; j < available.length; j++) {
+      r -= weights[j];
+      if (r <= 0) {
+        pick = j;
+        break;
+      }
+    }
+    const pool = available[pick][1];
+    const entity = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    taken.add(entity.id);
+    chosen.push(entity);
+  }
+}
+
+/** i18n prompt for an entity; capital questions name the parent shape. */
+export function geoQuestionKey(
+  entity: GeoEntity,
+  language: Language
+): { key: string; params?: Record<string, string> } {
+  switch (entity.kind) {
+    case 'continent':
+      return { key: 'exercises.world_map.prompt_continent' };
+    case 'country':
+      return { key: 'exercises.world_map.prompt_country' };
+    case 'capital':
+      return {
+        key: 'exercises.world_map.prompt_capital',
+        params: { name: parentName(entity, language) },
+      };
+    case 'community':
+      return { key: 'exercises.spain_map.prompt_community' };
+    case 'province':
+      return { key: 'exercises.spain_map.prompt_province' };
+    case 'province-capital':
+      return {
+        key: 'exercises.spain_map.prompt_capital',
+        params: { name: parentName(entity, language) },
+      };
+  }
+}
+
+function parentName(entity: GeoEntity, language: Language): string {
+  const parent = entity.parentId ? getGeoEntity(entity.parentId) : undefined;
+  // Capital entities always have a resolvable parent (tested invariant).
+  return geoName(parent!, language);
+}
+
+/**
+ * Build the 4-option multiple choice for an entity (answer + 3 distractors).
+ *
+ * Distractors are same-kind entities, preferring same parent (same continent /
+ * community) and nearby tier, and — when the same-parent pool allows it —
+ * avoiding names that share the answer's first letters (España/Eslovaquia/
+ * Eslovenia). Sibling accepted capitals (Pretoria vs Ciudad del Cabo) are never
+ * offered in the same round.
+ */
+export function buildGeoOptions(
+  answer: GeoEntity,
+  bank: readonly GeoEntity[],
+  language: Language,
+  count = 3
+): string[] {
+  const answerName = geoName(answer, language);
+  const answerLower = answerName.toLowerCase();
+  const forbidden = new Set<string>((answer.capitals ?? []).map((c) => c.toLowerCase()));
+
+  const candidates = bank.filter((e) => {
+    if (e.kind !== answer.kind || e.id === answer.id) return false;
+    const name = geoName(e, language).toLowerCase();
+    if (name === answerLower || forbidden.has(name)) return false;
+    if (e.capitals?.some((c) => c.toLowerCase() === answerLower)) return false;
+    // Sibling capitals of the same country never co-appear.
+    if (answer.kind === 'capital' && e.parentId === answer.parentId) return false;
+    return true;
+  });
+
+  // Two shared initial letters (Es-paña / Es-lovaquia / Es-lovenia) is the
+  // confusion signal for this audience — three would miss the ticket's own
+  // canonical example.
+  const sharesPrefix = (a: string, b: string) =>
+    a.length > 2 && b.length > 2 && a.slice(0, 2).toLowerCase() === b.slice(0, 2).toLowerCase();
+  const score = (e: GeoEntity) =>
+    (e.parentId === answer.parentId ? 0 : 100) +
+    Math.abs(e.difficulty - answer.difficulty) * 10 +
+    // Prefix-sharers (España/Eslovaquia/Eslovenia) rank below every non-sharer,
+    // even cross-parent ones — the confusion cost beats the proximity gain.
+    (sharesPrefix(geoName(e, language), answerName) ? 500 : 0);
+
+  // Shuffle first: the subsequent stable sort keeps a random order within each
+  // preference class, so sessions vary while distractor quality holds.
+  const distractors = shuffleArray(candidates)
+    .sort((a, b) => score(a) - score(b))
+    .slice(0, count)
+    .map((e) => geoName(e, language));
+
+  return shuffleArray([answerName, ...distractors]);
+}
+
+/**
+ * Region ids to highlight for an entity on its map. World continents/`rus`
+ * resolve through generated groups (the Urals split means Europe/Asia own
+ * different halves of Russia); Spanish communities resolve through their
+ * member provinces.
+ */
+export function highlightRegionIds(entity: GeoEntity, map: GeoMapData): string[] {
+  if (map.groups?.[entity.mapRegionId]) return map.groups[entity.mapRegionId];
+  if (entity.kind === 'community') {
+    return getGeoBank('spain-map')
+      .filter((e) => e.kind === 'province' && e.parentId === entity.id)
+      .map((e) => e.mapRegionId);
+  }
+  return [entity.mapRegionId];
+}

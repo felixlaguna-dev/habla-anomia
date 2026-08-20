@@ -104,7 +104,7 @@ describe('buildGeoOptions', () => {
 });
 
 describe('generateGeoSessionPlan', () => {
-  it('serves mostly tier-1 at level 1.0', () => {
+  it('serves almost only tier-1 at level 1.0 (the 2-3 gap drills continents)', () => {
     for (const bank of [world, spain]) {
       let tier1 = 0;
       let total = 0;
@@ -115,13 +115,13 @@ describe('generateGeoSessionPlan', () => {
           if (w.difficulty === 1) tier1++;
         }
       }
-      // The Gaussian (σ = 0.8) puts ~64% of level-1.0 draws on tier 1 — same
-      // shape as word difficulty 1 at level 1.0. Assert a clear majority.
-      expect(tier1 / total).toBeGreaterThan(0.55);
+      // The stretched ladder leaves a 2-3 gap below the country tiers, so at
+      // level 1.0 the nearest competitor (tier 4) carries ~0.001 weight.
+      expect(tier1 / total).toBeGreaterThan(0.95);
     }
   });
 
-  it('reaches tiers 4-5 at level 5.0', () => {
+  it('reaches the country/capital tiers at level 5.0', () => {
     for (const bank of [world, spain]) {
       let high = 0;
       let total = 0;
@@ -132,16 +132,18 @@ describe('generateGeoSessionPlan', () => {
           if (w.difficulty >= 4) high++;
         }
       }
-      expect(high / total).toBeGreaterThan(0.55);
+      // At max level the tier-1 weight is ~0: almost everything is 4–7.
+      expect(high / total).toBeGreaterThan(0.9);
     }
   });
 
   it('prioritizes SM-2-due ids and never exceeds the session length', () => {
     const due = ['capital-zaf', 'continent-europe', 'province-vi', 'country-xxx'];
-    const words = generateGeoSessionPlan(world, 1.0, 10, due, 'es');
+    const words = generateGeoSessionPlan(world, 5.0, 10, due, 'es');
     expect(words.map((w) => w.id)).toContain('capital-zaf');
     expect(words.map((w) => w.id)).toContain('continent-europe');
     expect(words).toHaveLength(10);
+    // At a high level every tier pool is deep, so no repeats are needed.
     expect(new Set(words.map((w) => w.id)).size).toBe(10);
     // Ids outside the bank are ignored.
     expect(words.map((w) => w.id)).not.toContain('country-xxx');
@@ -153,7 +155,7 @@ describe('generateGeoSessionPlan', () => {
     expect(w.word).toBe('Spain');
     expect(w.categories).toEqual([]);
     expect(w.has_image).toBe(false);
-    expect(w.difficulty).toBe(2);
+    expect(w.difficulty).toBe(4);
     expect(w.language).toBe('en');
     const wEu = toPseudoWord(getGeoEntity('country-esp')!, 'eu');
     expect(wEu.word).toBe('Espainia');

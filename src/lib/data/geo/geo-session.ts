@@ -89,23 +89,39 @@ function takeWeightedByTier(
   taken: Set<string>,
   chosen: GeoEntity[]
 ): void {
-  const byTier = new Map<number, GeoEntity[]>();
+  const byTier = new Map<number, { unused: GeoEntity[]; used: GeoEntity[] }>();
+  const bucketOf = (e: GeoEntity) => {
+    let b = byTier.get(e.difficulty);
+    if (!b) {
+      b = { unused: [], used: [] };
+      byTier.set(e.difficulty, b);
+    }
+    return b;
+  };
   for (const e of bank) {
-    if (taken.has(e.id)) continue;
-    const arr = byTier.get(e.difficulty) ?? [];
-    arr.push(e);
-    byTier.set(e.difficulty, arr);
+    const b = bucketOf(e);
+    if (taken.has(e.id)) b.used.push(e);
+    else b.unused.push(e);
   }
   // One tier per slot, drawn with the same Gaussian weight function (per-slot
   // draws, i.e. with replacement across slots — the tier distribution is the
-  // point, not entity uniqueness). Dried-out tiers drop out of the draw.
+  // point, not entity uniqueness). A tier whose entities are all taken stays
+  // in the draw and REPEATS one — with only seven continents, a level-1
+  // session must drill continents again rather than leaking country
+  // questions to fill the session.
   for (let i = 0; i < count; i++) {
-    const available = [...byTier.entries()].filter(([, pool]) => pool.length > 0);
+    const available = [...byTier.entries()].filter(
+      ([, b]) => b.unused.length > 0 || b.used.length > 0
+    );
     if (available.length === 0) break;
     const pick = weightedPickIndex(available.map(([t]) => wordDifficultyWeight(t, level)));
-    const pool = available[pick][1];
-    const entity = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    const bucket = available[pick][1];
+    const entity =
+      bucket.unused.length > 0
+        ? bucket.unused.splice(Math.floor(Math.random() * bucket.unused.length), 1)[0]
+        : bucket.used[Math.floor(Math.random() * bucket.used.length)];
     taken.add(entity.id);
+    bucket.used.push(entity);
     chosen.push(entity);
   }
 }

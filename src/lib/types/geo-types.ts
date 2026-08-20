@@ -24,7 +24,12 @@ export interface GeoEntity {
   id: string;
   kind: GeoKind;
   names: LocaleNames;
-  difficulty: 1 | 2 | 3 | 4 | 5;
+  /**
+   * The tier, stretched so the ramp drills the simple concepts hard:
+   * 1 = continents/communities · 4–5 = countries/provinces · 6–7 = capitals.
+   * The gap below 4 keeps early levels serving continents almost exclusively.
+   */
+  difficulty: number;
   /** country → continent, capital → country, province → community. */
   parentId?: string;
   /**

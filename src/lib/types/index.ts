@@ -120,7 +120,8 @@ export interface Word {
   definition: string;
   features: SemanticFeatures;
   phonetic: PhoneticCues;
-  difficulty: DifficultyLevel;
+  /** 1–5 for word-bank words; geo pseudo-words carry tier values up to 7. */
+  difficulty: number;
   tags: string[];
   sentence?: string;
   opposite?: string;

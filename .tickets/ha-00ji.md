@@ -81,3 +81,7 @@ Review loop complete. /simplify (4 parallel agents: reuse/simplification/efficie
 **2026-08-20T13:13:21Z**
 
 Merged to master (db8068d) after simplify + adversarial review loop converged: all fixes verified, 104 tests green, svelte-check 0/0, build ok, paths lazy-loaded, insets/arctic/acceptance regressions covered by tests. Known accepted notes: geo bank rides the runner chunk (~25KB gzip, architecture-forced); getSRStats/getDistinctWordsPracticed count geo entries (intended); splitAtDateline has a LOW latent weakness for hypothetical future datasets (documented).
+
+**2026-08-20T14:18:03Z**
+
+Follow-up (Félix request): stretched the tier ladder — continents/communities stay 1, countries/provinces 4-5, capitals 6-7; the 2-3 gap makes early levels pure continent drilling (verified: level 1.0 → 10/10 continents incl. repeats, 2.5 → 5+5, 3.5 → all countries, 5.0 → +capitals). Dry tiers repeat entities instead of leaking harder questions. Word.difficulty widened to number. Reviewed: engine consumers numeric-only, persistence/EMA verified, repeat bookkeeping fix applied.

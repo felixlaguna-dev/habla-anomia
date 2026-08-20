@@ -1,4 +1,5 @@
 import { db } from '$lib/db/database';
+import { isGeoEntityId } from '$lib/data/geo/geo-data';
 import type { Language, SpacedRepetitionEntry } from '$lib/types';
 
 // SM-2 algorithm parameters
@@ -70,10 +71,13 @@ export async function getDueWords(language: Language, count: number): Promise<st
       const reviewDate = e.next_review instanceof Date ? e.next_review : new Date(e.next_review);
       return reviewDate <= now;
     })
-    .limit(count)
     .toArray();
 
+  // Geo pseudo-words share this table but have their own queue
+  // (getDueGeoIds) — never let them consume the word budget.
   for (const entry of dueEntries) {
+    if (isGeoEntityId(entry.word_id)) continue;
+    if (dueIds.length >= count) break;
     dueIds.push(entry.word_id);
   }
 
@@ -114,21 +118,15 @@ export async function getDueGeoIds(
   geoIds: ReadonlySet<string>,
   count: number
 ): Promise<string[]> {
-  const now = new Date();
+  const now = Date.now();
   const entries = await db.spacedRepetition
     .where('language')
     .equals(language)
-    .filter((e) => {
-      const reviewDate = e.next_review instanceof Date ? e.next_review : new Date(e.next_review);
-      return geoIds.has(e.word_id) && reviewDate <= now;
-    })
+    .filter((e) => geoIds.has(e.word_id) && +e.next_review <= now)
     .toArray();
 
-  entries.sort((a, b) => {
-    const aT = a.next_review instanceof Date ? a.next_review.getTime() : new Date(a.next_review).getTime();
-    const bT = b.next_review instanceof Date ? b.next_review.getTime() : new Date(b.next_review).getTime();
-    return aT - bT;
-  });
+  // Oldest due first (the + coerces both Date and legacy date-strings).
+  entries.sort((a, b) => +a.next_review - +b.next_review);
   return entries.slice(0, count).map((e) => e.word_id);
 }
 

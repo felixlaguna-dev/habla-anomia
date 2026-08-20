@@ -1,4 +1,6 @@
 import { db } from './database';
+import { getGeoEntity } from '$lib/data/geo/geo-data';
+import { toPseudoWord } from '$lib/data/geo/geo-session';
 import type { Attempt, Language, ExerciseType, Category, Word } from '$lib/types';
 import { getWordCategories } from '$lib/types';
 
@@ -267,11 +269,18 @@ export async function getTodaysFailures(
     failingByType.get(exerciseType)!.add(wordId);
   }
 
-  // Resolve word_ids to Word objects in a single bulkGet round-trip
+  // Resolve word_ids to Word objects in a single bulkGet round-trip. Map-exercise
+  // attempts store geo pseudo-word ids that never live in db.words — resolve
+  // those from the static geo bank so today's map failures stay reviewable.
   const allWordIds = [...new Set([...failingByType.values()].flatMap(s => [...s]))];
   const wordMap = new Map<string, Word>();
   for (const word of await db.words.bulkGet(allWordIds)) {
     if (word) wordMap.set(word.id, word);
+  }
+  for (const id of allWordIds) {
+    if (wordMap.has(id)) continue;
+    const entity = getGeoEntity(id);
+    if (entity) wordMap.set(id, toPseudoWord(entity, language));
   }
 
   const result = new Map<ExerciseType, Word[]>();

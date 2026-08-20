@@ -95,6 +95,22 @@ export function wordDifficultyWeight(
 }
 
 /**
+ * Single weighted draw: return an index into `weights`, picked with
+ * probability proportional to its weight. The one-draw primitive behind
+ * {@link weightedSampleByDifficulty} — also used directly by callers that
+ * sample WITH replacement across draws (e.g. the geo tier picker).
+ */
+export function weightedPickIndex(weights: number[]): number {
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  let r = Math.random() * totalWeight;
+  for (let j = 0; j < weights.length; j++) {
+    r -= weights[j];
+    if (r <= 0) return j;
+  }
+  return weights.length - 1;
+}
+
+/**
  * Pick `n` items from `pool` via weighted sampling without replacement.
  *
  * Each item's selection probability is proportional to its Gaussian weight
@@ -121,16 +137,7 @@ export function weightedSampleByDifficulty<T extends { difficulty: number }>(
   const remaining = [...weighted];
 
   for (let i = 0; i < n && remaining.length > 0; i++) {
-    const totalWeight = remaining.reduce((sum, w) => sum + w.weight, 0);
-    let r = Math.random() * totalWeight;
-    let pickedIdx = remaining.length - 1;
-    for (let j = 0; j < remaining.length; j++) {
-      r -= remaining[j].weight;
-      if (r <= 0) {
-        pickedIdx = j;
-        break;
-      }
-    }
+    const pickedIdx = weightedPickIndex(remaining.map((w) => w.weight));
     result.push(remaining[pickedIdx].item);
     remaining.splice(pickedIdx, 1);
   }

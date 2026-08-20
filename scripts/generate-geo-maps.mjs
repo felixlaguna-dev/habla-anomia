@@ -293,6 +293,7 @@ const INSET_GAP = 0.55;
 const PAD = 0.35;
 
 async function buildSpain() {
+  const insetIds = new Set(INSET_DEFS.flatMap((d) => d.regionIds));
   const gj = await loadGeoJSON('spain');
   const raw = {};
   for (const f of gj.features) {
@@ -307,13 +308,12 @@ async function buildSpain() {
     throw new Error(`expected ${expected} Spanish admin-1 units, got ${Object.keys(raw).length}`);
   }
 
-  const insetIds = new Set(INSET_DEFS.flatMap((d) => d.regionIds));
   const mainIds = Object.keys(raw).filter((id) => !insetIds.has(id));
 
   // Simplify main-frame provinces once to find the shared main bbox.
   const simplified = {};
   for (const [id, rings] of Object.entries(raw)) {
-    const inset = INSET_DEFS.some((d) => d.regionIds.includes(id));
+    const inset = insetIds.has(id);
     simplified[id] = finishRings(rings, inset ? SPAIN_INSET_SIM : SPAIN_SIM, 2);
   }
 
@@ -345,7 +345,7 @@ async function buildSpain() {
     return {
       id: def.id,
       frame: { x: round6(fx), y: round6(fy), w: round6(frameW), h: round6(frameH) },
-      transform: `translate(${round6(tx - r0x * s)} ${round6(ty + r1y * s)}) scale(${round6s(s)})`,
+      transform: `translate(${round6(tx - r0x * s)} ${round6(ty + r1y * s)}) scale(${round6(s)})`,
       regions: Object.fromEntries(
         def.regionIds.map((id) => [id, toPath(simplified[id])])
       ),
@@ -380,7 +380,6 @@ function finishRings(rings, visThreshold, decimals) {
 }
 
 const round6 = (v) => Math.round(v * 1e6) / 1e6;
-const round6s = round6;
 
 // ── Emission ───────────────────────────────────────────────────────────
 
@@ -397,31 +396,31 @@ function moduleBanner(name, sourceNote) {
 `;
 }
 
+async function emit(fileName, constName, sourceNote, data) {
+  const ts =
+    moduleBanner(fileName, sourceNote) +
+    `import type { GeoMapData } from '$lib/types/geo-types';\n\n` +
+    `export const ${constName}: GeoMapData = ${JSON.stringify(data)};\n`;
+  await writeFile(path.join(OUT_DIR, fileName), ts);
+  const insets = (data.insets ?? []).length;
+  console.log(
+    `${fileName}: ${ts.length / 1024} KB, ${Object.keys(data.regions).length} regions` +
+      (insets ? `, ${insets} insets` : '')
+  );
+}
+
 async function emitWorld() {
   const data = await buildWorld();
-  const body = JSON.stringify(
-    { viewBox: data.viewBox, regions: data.regions, groups: data.groups },
-    null,
-    0
-  );
-  const ts =
-    moduleBanner('geo-paths-world.ts', '110m admin-0 countries') +
-    `import type { GeoMapData } from '$lib/types/geo-types';\n\n` +
-    `export const GEO_MAP_WORLD: GeoMapData = ${body};\n`;
-  await writeFile(path.join(OUT_DIR, 'geo-paths-world.ts'), ts);
-  console.log(`geo-paths-world.ts: ${ts.length / 1024} KB, ${Object.keys(data.regions).length} regions`);
+  await emit('geo-paths-world.ts', 'GEO_MAP_WORLD', '110m admin-0 countries', {
+    viewBox: data.viewBox,
+    regions: data.regions,
+    groups: data.groups,
+  });
 }
 
 async function emitSpain() {
-  const data = await buildSpain();
-  const body = JSON.stringify(data, null, 0);
-  const ts =
-    moduleBanner('geo-paths-spain.ts', '10m admin-1 states/provinces (ES)') +
-    `import type { GeoMapData } from '$lib/types/geo-types';\n\n` +
-    `export const GEO_MAP_SPAIN: GeoMapData = ${body};\n`;
-  await writeFile(path.join(OUT_DIR, 'geo-paths-spain.ts'), ts);
-  console.log(`geo-paths-spain.ts: ${ts.length / 1024} KB, ${Object.keys(data.regions).length} regions, ${(data.insets ?? []).length} insets`);
+  await emit('geo-paths-spain.ts', 'GEO_MAP_SPAIN', '10m admin-1 states/provinces (ES)', await buildSpain());
 }
 
-await emitWorld();
-await emitSpain();
+// Independent sources and outputs — build both concurrently.
+await Promise.all([emitWorld(), emitSpain()]);

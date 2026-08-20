@@ -10,13 +10,13 @@
 
 import type { GeoEntity, GeoMapData } from '$lib/types/geo-types';
 import type { ExerciseType, Language, Word } from '$lib/types';
-import { GEO_BANKS, getGeoEntity, geoName } from './geo-data';
-import { wordDifficultyWeight } from '$lib/engine/adaptive-difficulty';
+import { GEO_BANKS, getGeoEntity, geoName, type MapExerciseType } from './geo-data';
+import { wordDifficultyWeight, weightedPickIndex } from '$lib/engine/adaptive-difficulty';
 import { shuffleArray } from '$lib/utils/shuffle';
 
-/** The static entity bank of a map exercise. */
-export function getGeoBank(exerciseType: ExerciseType): readonly GeoEntity[] {
-  return GEO_BANKS[exerciseType as 'world-map' | 'spain-map'] ?? [];
+/** The static entity bank of a map exercise (empty for non-map types). */
+export function getGeoBank(exerciseType: ExerciseType | MapExerciseType): readonly GeoEntity[] {
+  return (GEO_BANKS as Record<string, readonly GeoEntity[]>)[exerciseType] ?? [];
 }
 
 /** Map a geo entity to the pseudo-Word shape every exercise consumes. */
@@ -102,17 +102,7 @@ function takeWeightedByTier(
   for (let i = 0; i < count; i++) {
     const available = [...byTier.entries()].filter(([, pool]) => pool.length > 0);
     if (available.length === 0) break;
-    const weights = available.map(([t]) => wordDifficultyWeight(t, level));
-    const total = weights.reduce((sum, w) => sum + w, 0);
-    let r = Math.random() * total;
-    let pick = available.length - 1;
-    for (let j = 0; j < available.length; j++) {
-      r -= weights[j];
-      if (r <= 0) {
-        pick = j;
-        break;
-      }
-    }
+    const pick = weightedPickIndex(available.map(([t]) => wordDifficultyWeight(t, level)));
     const pool = available[pick][1];
     const entity = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
     taken.add(entity.id);
@@ -172,34 +162,41 @@ export function buildGeoOptions(
   const answerLower = answerName.toLowerCase();
   const forbidden = new Set<string>((answer.capitals ?? []).map((c) => c.toLowerCase()));
 
-  const candidates = bank.filter((e) => {
-    if (e.kind !== answer.kind || e.id === answer.id) return false;
-    const name = geoName(e, language).toLowerCase();
-    if (name === answerLower || forbidden.has(name)) return false;
-    if (e.capitals?.some((c) => c.toLowerCase() === answerLower)) return false;
-    // Sibling capitals of the same country never co-appear.
-    if (answer.kind === 'capital' && e.parentId === answer.parentId) return false;
-    return true;
-  });
-
+  // Precompute each candidate's display name + score exactly once (the sort
+  // comparator would otherwise recompute them ~n·log n times per question).
   // Two shared initial letters (Es-paña / Es-lovaquia / Es-lovenia) is the
-  // confusion signal for this audience — three would miss the ticket's own
-  // canonical example.
+  // confusion signal for this audience — three would miss the canonical example.
   const sharesPrefix = (a: string, b: string) =>
     a.length > 2 && b.length > 2 && a.slice(0, 2).toLowerCase() === b.slice(0, 2).toLowerCase();
-  const score = (e: GeoEntity) =>
-    (e.parentId === answer.parentId ? 0 : 100) +
-    Math.abs(e.difficulty - answer.difficulty) * 10 +
-    // Prefix-sharers (España/Eslovaquia/Eslovenia) rank below every non-sharer,
-    // even cross-parent ones — the confusion cost beats the proximity gain.
-    (sharesPrefix(geoName(e, language), answerName) ? 500 : 0);
+
+  type Scored = { entity: GeoEntity; name: string; score: number };
+  const candidates: Scored[] = [];
+  for (const e of bank) {
+    if (e.kind !== answer.kind || e.id === answer.id) continue;
+    const name = geoName(e, language);
+    const lower = name.toLowerCase();
+    if (lower === answerLower || forbidden.has(lower)) continue;
+    if (e.capitals?.some((c) => c.toLowerCase() === answerLower)) continue;
+    // Sibling capitals of the same country never co-appear.
+    if (answer.kind === 'capital' && e.parentId === answer.parentId) continue;
+    candidates.push({
+      entity: e,
+      name,
+      score:
+        (e.parentId === answer.parentId ? 0 : 100) +
+        Math.abs(e.difficulty - answer.difficulty) * 10 +
+        // Prefix-sharers rank below every non-sharer, even cross-parent ones —
+        // the confusion cost beats the proximity gain.
+        (sharesPrefix(name, answerName) ? 500 : 0),
+    });
+  }
 
   // Shuffle first: the subsequent stable sort keeps a random order within each
   // preference class, so sessions vary while distractor quality holds.
   const distractors = shuffleArray(candidates)
-    .sort((a, b) => score(a) - score(b))
+    .sort((a, b) => a.score - b.score)
     .slice(0, count)
-    .map((e) => geoName(e, language));
+    .map((c) => c.name);
 
   return shuffleArray([answerName, ...distractors]);
 }

@@ -8,6 +8,7 @@ import { db } from '$lib/db/database';
 import { getDifficultyLevel, weightedSampleByDifficulty } from './adaptive-difficulty';
 import { shuffleArray } from '$lib/utils/shuffle';
 import { getGeoBank, generateGeoSessionPlan } from '$lib/data/geo/geo-session';
+import { GEO_EXERCISE_TYPES, type MapExerciseType } from '$lib/data/geo/geo-data';
 import { getDueGeoIds } from './spaced-repetition';
 
 export interface SessionPlan {
@@ -85,8 +86,8 @@ export async function generateSession(
   // like due words; the rest is Gaussian-weighted by the adaptive level so
   // tiers ramp exactly like word difficulty. `options.category` is ignored:
   // the practice chooser offers word categories only.
-  if (exerciseType === 'world-map' || exerciseType === 'spain-map') {
-    const bank = getGeoBank(exerciseType);
+  if ((GEO_EXERCISE_TYPES as readonly string[]).includes(exerciseType)) {
+    const bank = getGeoBank(exerciseType as MapExerciseType);
     const dueIds = await getDueGeoIds(language, new Set(bank.map((e) => e.id)), wordCount);
     return {
       exerciseType,

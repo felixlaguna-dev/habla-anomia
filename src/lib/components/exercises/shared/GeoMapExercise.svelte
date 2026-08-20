@@ -1,14 +1,27 @@
 <script module lang="ts">
+  import type { Language, Word } from '$lib/types';
   import type { GeoMapData } from '$lib/types/geo-types';
+  import type { MapExerciseType } from '$lib/data/geo/geo-data';
 
   export interface GeoMapExerciseConfig {
-    exerciseType: 'world-map' | 'spain-map';
-    /** Accent CSS var for the map highlight + identity. */
-    accent: string;
-    /** Neutral, answer-free label for the map figure. */
-    figureLabelKey: string;
+    exerciseType: MapExerciseType;
     /** Lazy path-module import — keeps the geo data out of the main bundle. */
     loadMap: () => Promise<GeoMapData>;
+  }
+
+  /** The props every map wrapper forwards verbatim — declared once here. */
+  export interface GeoMapExerciseProps {
+    words: Word[];
+    language?: Language;
+    speechRate?: number;
+    ttsVoiceUri?: string | null;
+    speakButtonsEnabled?: boolean;
+    oncomplete?: (results: {
+      score: number;
+      total: number;
+      details: Array<{ word: Word; correct: boolean }>;
+    }) => void;
+    onrestart?: () => void;
   }
 </script>
 
@@ -25,8 +38,8 @@
   // answer reveals the correct name while the highlight stays visible.
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
-  import type { ExerciseType, Language, Word } from '$lib/types';
   import { getGeoEntity, geoName } from '$lib/data/geo/geo-data';
+  import { getExerciseMeta } from '$lib/exercises/registry';
   import {
     getGeoBank,
     buildGeoOptions,
@@ -45,21 +58,6 @@
   import './exercise-common.css';
   import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
 
-  type Props = {
-    config: GeoMapExerciseConfig;
-    words: Word[];
-    language?: Language;
-    speechRate?: number;
-    ttsVoiceUri?: string | null;
-    speakButtonsEnabled?: boolean;
-    oncomplete?: (results: {
-      score: number;
-      total: number;
-      details: Array<{ word: Word; correct: boolean }>;
-    }) => void;
-    onrestart?: () => void;
-  };
-
   let {
     config,
     words,
@@ -69,16 +67,20 @@
     speakButtonsEnabled = true,
     oncomplete,
     onrestart,
-  }: Props = $props();
+  }: GeoMapExerciseProps & { config: GeoMapExerciseConfig } = $props();
 
-  const EXERCISE_TYPE = config.exerciseType as ExerciseType;
+  const EXERCISE_TYPE = config.exerciseType;
   const bank = getGeoBank(config.exerciseType);
+  // Identity (accent colour, figure-label key) comes from the registry — the
+  // single source of truth everywhere else in the app.
+  const meta = getExerciseMeta(config.exerciseType)!;
+  const accent = meta.color;
+  const figureLabelKey = `exercises.${meta.i18nKey}.figure_label`;
 
   // --- State ---
   let currentIndex = $state(0);
   let selectedIndex = $state<number | null>(null);
   let feedbackState = $state<'none' | 'correct' | 'incorrect'>('none');
-  let options = $state<string[]>([]);
   let results = $state<Array<{ word: Word; correct: boolean }>>([]);
   let score = $derived(results.filter((r) => r.correct).length);
   let startTime = $state(Date.now());
@@ -131,6 +133,9 @@
     entity && map ? highlightRegionIds(entity, map) : []
   );
 
+  // Options are a pure function of the current entity — derive, don't store.
+  let options = $derived(entity ? buildGeoOptions(entity, bank, language) : []);
+
   // Reset per-word state when the question changes.
   $effect(() => {
     if (!entity) return;
@@ -138,7 +143,6 @@
     selectedIndex = null;
     feedbackState = 'none';
     startTime = Date.now();
-    options = buildGeoOptions(entity, bank, language);
   });
 
   let correctIndex = $derived(
@@ -148,26 +152,29 @@
   // Pending feedback→advance timer (reveal mode: one tap per question).
   const advanceTimer = createCancellableTimer();
 
+  /** One attempt row + one SM-2 update — the single recording path. */
+  function finishTrial(correct: boolean, response: string) {
+    if (!currentWord) return;
+    results.push({ word: currentWord, correct });
+    recordTrial({
+      wordId: currentWord.id,
+      exerciseType: EXERCISE_TYPE,
+      language,
+      correct,
+      response,
+      responseTimeMs: Date.now() - startTime,
+    });
+  }
+
   function handleSelect(index: number) {
     if (feedbackState !== 'none' || !currentWord) return;
     selectedIndex = index;
 
     const isCorrect = validAnswers.includes(options[index]?.toLowerCase() ?? '');
-    const word = currentWord;
-
     feedbackState = isCorrect ? 'correct' : 'incorrect';
     playFeedback(isCorrect);
 
-    results.push({ word, correct: isCorrect });
-    recordTrial({
-      wordId: word.id,
-      exerciseType: EXERCISE_TYPE,
-      language,
-      correct: isCorrect,
-      response: options[index] ?? '',
-      responseTimeMs: Date.now() - startTime,
-    });
-
+    finishTrial(isCorrect, options[index] ?? '');
     advanceTimer.schedule(
       nextWord,
       isCorrect ? FEEDBACK_TIMINGS.correctAdvance : FEEDBACK_TIMINGS.incorrectRevealAdvance
@@ -176,16 +183,7 @@
 
   function skipWord() {
     if (!currentWord || feedbackState !== 'none') return;
-    const word = currentWord;
-    results.push({ word, correct: false });
-    recordTrial({
-      wordId: word.id,
-      exerciseType: EXERCISE_TYPE,
-      language,
-      correct: false,
-      response: '',
-      responseTimeMs: Date.now() - startTime,
-    });
+    finishTrial(false, '');
     nextWord();
   }
 
@@ -199,8 +197,8 @@
 
   let keyboardNavParams = $derived<KeyboardNavParams>({
     getFeedbackState: () => feedbackState,
-    optionCount: Math.min(options.length, 4),
-    onSelectOption: (index) => handleSelect(index),
+    optionCount: options.length,
+    onSelectOption: handleSelect,
     onConfirm: () => {
       if (feedbackState !== 'none') nextWord();
     },
@@ -232,17 +230,9 @@
 
     <!-- Feedback -->
     <div class="feedback-slot">
-      {#if feedbackState === 'correct'}
+      {#if feedbackState !== 'none'}
         <FeedbackBanner
-          state="correct"
-          text={$t('feedback.the_answer_was', { answer: answerName })}
-          speakEnabled={speakButtonsEnabled}
-          isSpeaking={tts.isSpeaking}
-          onSpeak={() => speak(answerName)}
-        />
-      {:else if feedbackState === 'incorrect'}
-        <FeedbackBanner
-          state="incorrect"
+          state={feedbackState}
           text={$t('feedback.the_answer_was', { answer: answerName })}
           speakEnabled={speakButtonsEnabled}
           isSpeaking={tts.isSpeaking}
@@ -253,13 +243,7 @@
 
     <!-- Map + options -->
     <div class="map-slot">
-      <MapFigure
-        {map}
-        {highlight}
-        figureLabel={$t(config.figureLabelKey)}
-        accent={config.accent}
-        loading={mapLoading}
-      />
+      <MapFigure {map} {highlight} figureLabel={$t(figureLabelKey)} {accent} loading={mapLoading} />
     </div>
 
     <div class="options-slot">
@@ -279,7 +263,7 @@
     <!-- Skip -->
     <button
       type="button"
-      class="skip-button"
+      class="exercise-skip-button"
       onclick={skipWord}
       disabled={feedbackState !== 'none'}
       aria-label={$t('common.skip')}
@@ -311,35 +295,11 @@
     line-height: 1.4;
   }
 
-  .skip-button {
-    min-height: 56px;
-    padding: var(--space-sm, 8px) var(--space-md, 16px);
-    font-size: var(--font-size-md, 16px);
-    font-weight: 600;
-    font-family: var(--font-family, sans-serif);
-    background: transparent;
-    color: var(--text-muted, #6b7280);
-    border: 2px solid var(--border, #e5e7eb);
-    border-radius: var(--radius-md, 12px);
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-  }
-
-  .skip-button:hover:not(:disabled) {
-    background: var(--surface-2, #f3f4f6);
-  }
-
-  .skip-button:focus-visible {
-    outline: 3px solid var(--primary-light, #93c5fd);
-    outline-offset: 2px;
-  }
-
   /* Tablet (grid provided by ExerciseShell): map left, options right. */
   @media (min-width: 768px) {
     .prompt-area,
     .feedback-slot,
-    .skip-button {
+    .exercise-skip-button {
       grid-column: 1 / -1;
     }
 

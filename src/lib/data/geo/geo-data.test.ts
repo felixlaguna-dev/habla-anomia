@@ -72,11 +72,12 @@ describe('geo-data integrity', () => {
   });
 
   it('gives every community at least one province whose regions exist', () => {
+    const spainRegions = allRegionsIn(GEO_MAP_SPAIN);
     for (const c of spain.filter((e) => e.kind === 'community')) {
       const provinces = spain.filter((e) => e.kind === 'province' && e.parentId === c.id);
       expect(provinces.length, c.id).toBeGreaterThan(0);
       for (const p of provinces) {
-        expect(allRegionsIn(GEO_MAP_SPAIN), p.id).toContain(p.mapRegionId);
+        expect(spainRegions, p.id).toContain(p.mapRegionId);
       }
     }
   });

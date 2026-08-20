@@ -1,14 +1,10 @@
 // Types for the static geography data (map-naming exercises).
 
-export type { ExerciseType, Language } from '$lib/types';
+import type { Language } from '$lib/types';
+export type { Language } from '$lib/types';
 
 /** The four app locales. A missing locale falls back to `es` (baked by `n()` in geo-data.ts). */
-export interface LocaleNames {
-  es: string;
-  ca: string;
-  eu: string;
-  en: string;
-}
+export type LocaleNames = Record<Language, string>;
 
 export type GeoKind =
   | 'continent'
@@ -43,7 +39,7 @@ export interface GeoEntity {
 
 /** Shared viewBox + region/group/inset layout emitted by scripts/generate-geo-maps.mjs. */
 export interface GeoMapInset {
-  /** Inset id — used to resolve its i18n frame label. */
+  /** Inset id — the keyed-each key; frames carry no label (labels would leak answers). */
   id: string;
   /** Frame rectangle in the parent SVG's coordinate space. */
   frame: { x: number; y: number; w: number; h: number };

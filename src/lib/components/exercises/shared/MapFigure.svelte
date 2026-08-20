@@ -29,6 +29,21 @@
   let insets = $derived(map?.insets ?? []);
 </script>
 
+{#snippet regionLayers(entries: [string, string][], transform = '')}
+  <!-- Base shapes first; highlighted regions re-drawn on top so a group
+       highlight always renders above ALL its neighbours. -->
+  <g class="base" transform={transform} aria-hidden="true">
+    {#each entries as [id, d]}
+      <path {d} />
+    {/each}
+  </g>
+  <g class="hl" transform={transform} aria-hidden="true">
+    {#each entries as [id, d]}
+      {#if highlightSet.has(id)}<path {d} class="hl-region" />{/if}
+    {/each}
+  </g>
+{/snippet}
+
 <div class="map-figure" style="--geo-accent: {accent}">
   {#if map}
     <svg
@@ -37,16 +52,7 @@
       aria-label={figureLabel}
       preserveAspectRatio="xMidYMid meet"
     >
-      <g class="base" aria-hidden="true">
-        {#each mainEntries as [id, d]}
-          <path {d} />
-        {/each}
-      </g>
-      <g class="hl" aria-hidden="true">
-        {#each mainEntries as [id, d]}
-          {#if highlightSet.has(id)}<path {d} class="hl-region" />{/if}
-        {/each}
-      </g>
+      {@render regionLayers(mainEntries)}
       {#each insets as ins (ins.id)}
         <g aria-hidden="true">
           <rect
@@ -56,16 +62,7 @@
             width={ins.frame.w}
             height={ins.frame.h}
           />
-          <g class="base" transform={ins.transform}>
-            {#each Object.entries(ins.regions) as [id, d]}
-              <path {d} />
-            {/each}
-          </g>
-          <g class="hl" transform={ins.transform}>
-            {#each Object.entries(ins.regions) as [id, d]}
-              {#if highlightSet.has(id)}<path {d} class="hl-region" />{/if}
-            {/each}
-          </g>
+          {@render regionLayers(Object.entries(ins.regions), ins.transform)}
         </g>
       {/each}
     </svg>

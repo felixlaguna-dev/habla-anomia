@@ -48,6 +48,8 @@
   --exercise-odd-one-out: #f97316;
   --exercise-listen-choose: #14b8a6;
   --exercise-yes-no: #a855f7;
+  --exercise-world-map: #0ea5e9;
+  --exercise-spain-map: #f43f5e;
 
   /* Decorative gradient for the streak (🔥) badge — identity colour, theme-invariant */
   --streak-gradient: linear-gradient(135deg, #ff6b35, #f59e0b);

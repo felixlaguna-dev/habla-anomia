@@ -1,4 +1,5 @@
 import { db } from '$lib/db/database';
+import { isGeoEntityId } from '$lib/data/geo/geo-data';
 import type { Language, SpacedRepetitionEntry } from '$lib/types';
 
 // SM-2 algorithm parameters
@@ -70,10 +71,13 @@ export async function getDueWords(language: Language, count: number): Promise<st
       const reviewDate = e.next_review instanceof Date ? e.next_review : new Date(e.next_review);
       return reviewDate <= now;
     })
-    .limit(count)
     .toArray();
 
+  // Geo pseudo-words share this table but have their own queue
+  // (getDueGeoIds) — never let them consume the word budget.
   for (const entry of dueEntries) {
+    if (isGeoEntityId(entry.word_id)) continue;
+    if (dueIds.length >= count) break;
     dueIds.push(entry.word_id);
   }
 
@@ -101,6 +105,29 @@ export async function getDueWords(language: Language, count: number): Promise<st
   }
 
   return dueIds;
+}
+
+/**
+ * Geo counterpart of {@link getDueWords}: ids from the static geo banks that
+ * are due for review, oldest `next_review` first. Geo ids reach the SR table
+ * through the same recordTrial path as words; membership in `geoIds` is what
+ * separates them (they are never in db.words).
+ */
+export async function getDueGeoIds(
+  language: Language,
+  geoIds: ReadonlySet<string>,
+  count: number
+): Promise<string[]> {
+  const now = Date.now();
+  const entries = await db.spacedRepetition
+    .where('language')
+    .equals(language)
+    .filter((e) => geoIds.has(e.word_id) && +e.next_review <= now)
+    .toArray();
+
+  // Oldest due first (the + coerces both Date and legacy date-strings).
+  entries.sort((a, b) => +a.next_review - +b.next_review);
+  return entries.slice(0, count).map((e) => e.word_id);
 }
 
 /**

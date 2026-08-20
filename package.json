@@ -11,7 +11,8 @@
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "optimize:images": "node scripts/optimize-images.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate:geo-maps": "node scripts/generate-geo-maps.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "3.0.8",

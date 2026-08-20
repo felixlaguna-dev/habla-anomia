@@ -7,6 +7,9 @@ import { getAccuracyByCategory } from '$lib/db/attempts';
 import { db } from '$lib/db/database';
 import { getDifficultyLevel, weightedSampleByDifficulty } from './adaptive-difficulty';
 import { shuffleArray } from '$lib/utils/shuffle';
+import { getGeoBank, generateGeoSessionPlan } from '$lib/data/geo/geo-session';
+import { GEO_EXERCISE_TYPES, type MapExerciseType } from '$lib/data/geo/geo-data';
+import { getDueGeoIds } from './spaced-repetition';
 
 export interface SessionPlan {
   exerciseType: ExerciseType;
@@ -76,6 +79,24 @@ export async function generateSession(
   const needsImage = IMAGE_DEPENDENT_EXERCISES.includes(exerciseType);
   const difficultyLevel = await getDifficultyLevel(exerciseType, language);
   const inCategory = (w: Word) => !category || getWordCategories(w).includes(category);
+
+  // ── Special handling for the map exercises: pure static geo data ──
+  // Pool = the exercise's geo bank (geo-data.ts), never db.words — sessions
+  // work on a fresh DB with zero seeded words. SM-2-due geo ids get priority
+  // like due words; the rest is Gaussian-weighted by the adaptive level so
+  // tiers ramp exactly like word difficulty. `options.category` is ignored:
+  // the practice chooser offers word categories only.
+  if ((GEO_EXERCISE_TYPES as readonly string[]).includes(exerciseType)) {
+    const bank = getGeoBank(exerciseType as MapExerciseType);
+    const dueIds = await getDueGeoIds(language, new Set(bank.map((e) => e.id)), wordCount);
+    return {
+      exerciseType,
+      words: sortByDifficulty(
+        generateGeoSessionPlan(bank, difficultyLevel, wordCount, dueIds, language)
+      ),
+      difficultyLevel,
+    };
+  }
 
   // ── Special handling for category-sorting: need >= 2 categories ──
   // A single forced category can't populate ≥ 2 bins, so this exercise ignores

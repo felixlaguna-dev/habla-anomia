@@ -9,3 +9,4 @@ dist/
 .DS_Store
 test-results/
 /.worktree-manager/
+scripts/.geo-cache/

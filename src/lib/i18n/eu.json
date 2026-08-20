@@ -167,6 +167,24 @@
       "correction_true": "Bai — {text}",
       "correction_false": "Ez — {text}"
     },
+    "world_map": {
+      "name": "Munduko mapa",
+      "short_name": "Munduko mapa",
+      "description": "Eman izena kontinentei, herrialdeei eta hiriburuei mapan",
+      "prompt_continent": "Zein kontinente dago nabarmenduta?",
+      "prompt_country": "Zein herrialde dago nabarmenduta?",
+      "prompt_capital": "Zein da {name}(r)en hiriburua?",
+      "figure_label": "Eremu bat nabarmenduta duen munduko mapa"
+    },
+    "spain_map": {
+      "name": "Espainiako mapa",
+      "short_name": "Espainiako mapa",
+      "description": "Eman izena erkidegoei, probintziei eta hiriburuei mapan",
+      "prompt_community": "Zein autonomia erkidego dago nabarmenduta?",
+      "prompt_province": "Zein probintzia dago nabarmenduta?",
+      "prompt_capital": "Zein da {name}(r)en hiriburua?",
+      "figure_label": "Eremu bat nabarmenduta duen Espainiako mapa"
+    },
     "hints_used": "{used} / {total} erabilita",
     "hints_legend": "Erabilitako laguntzak: {used} / {total}"
   },

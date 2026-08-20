@@ -15,7 +15,7 @@
   import { ExerciseIcon, Spinner, Modal, Button } from '$lib/components/ui';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { ExerciseType, Language, Word, AppSettings, Category } from '$lib/types';
-  import { CATEGORIES } from '$lib/types';
+  import { CATEGORIES, getWordCategories } from '$lib/types';
 
   import {
     EXERCISE_COMPONENTS
@@ -41,6 +41,15 @@
   let planCategory: string | undefined = $state();
   let allWords = $state<Word[]>([]);
   let difficultyTracker: DifficultyTracker | null = null;
+
+  // "Reintentar errores" viability: category-sorting needs the mistaken words
+  // to span >= 2 categories to form 2 bins; otherwise the exercise dead-ends
+  // on its "need more categories" error screen. A single multi-category word
+  // legitimately counts as >= 2 (getWordCategories flattens multi-membership).
+  let retryMistakesViable = $derived(
+    exerciseType !== 'category-sorting' ||
+    new Set(incorrectWords.flatMap((w) => getWordCategories(w))).size >= 2
+  );
 
   // TTS for results overlay
   let resultSynthesis: SpeechSynthesisService | null = $state(null);
@@ -416,7 +425,7 @@
         <button class="repeat-btn" onclick={handleRepeatExercise}>
           🔄 {$t('common.restart')}
         </button>
-        {#if incorrectWords.length > 0}
+        {#if incorrectWords.length > 0 && retryMistakesViable}
           <button class="retry-btn" onclick={handleRetryMistakes}>
             🔁 {$t('feedback.retry_mistakes')}
           </button>

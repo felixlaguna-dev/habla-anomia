@@ -94,6 +94,19 @@
   // Pending per-word timer.
   const wordTimer = createCancellableTimer();
 
+  // Reset per-word state when the current item changes (same pattern as the
+  // other exercises). Without this, a correct answer leaves feedbackState on
+  // 'correct', which disables every category button and hides the skip button
+  // for the NEXT word — the game freezes after the first answer.
+  $effect(() => {
+    if (!currentItem) return;
+    wordTimer.clear();
+    selectedCategory = null;
+    feedbackState = 'none';
+    trialRecorded = false;
+    startTime = Date.now();
+  });
+
   function recordCurrentTrial(correct: boolean, response: string) {
     if (!currentItem || trialRecorded) return;
     trialRecorded = true;

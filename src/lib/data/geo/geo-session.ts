@@ -116,13 +116,16 @@ function takeWeightedByTier(
     if (available.length === 0) break;
     const pick = weightedPickIndex(available.map(([t]) => wordDifficultyWeight(t, level)));
     const bucket = available[pick][1];
-    const entity =
-      bucket.unused.length > 0
-        ? bucket.unused.splice(Math.floor(Math.random() * bucket.unused.length), 1)[0]
-        : bucket.used[Math.floor(Math.random() * bucket.used.length)];
-    taken.add(entity.id);
-    bucket.used.push(entity);
-    chosen.push(entity);
+    if (bucket.unused.length > 0) {
+      const entity = bucket.unused.splice(Math.floor(Math.random() * bucket.unused.length), 1)[0];
+      taken.add(entity.id);
+      bucket.used.push(entity);
+      chosen.push(entity);
+    } else {
+      // Dry tier: repeat one of its taken entities. It is already in `used`
+      // (and `taken`) — re-pushing would bias future repeat picks.
+      chosen.push(bucket.used[Math.floor(Math.random() * bucket.used.length)]);
+    }
   }
 }
 

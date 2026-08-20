@@ -110,6 +110,17 @@ function takeWeightedByTier(
   }
 }
 
+/**
+ * Every accepted answer spelling for an entity in a session: the localized
+ * display name plus (for capitals) all sibling spellings in `capitals`, which
+ * hold the Spanish forms — e.g. Vienna (en display) is accepted alongside the
+ * canonical "Viena".
+ */
+export function acceptedAnswers(entity: GeoEntity, language: Language): string[] {
+  const display = geoName(entity, language).toLowerCase();
+  return [...new Set([display, ...(entity.capitals ?? []).map((c) => c.toLowerCase())])];
+}
+
 /** i18n prompt for an entity; capital questions name the parent shape. */
 export function geoQuestionKey(
   entity: GeoEntity,

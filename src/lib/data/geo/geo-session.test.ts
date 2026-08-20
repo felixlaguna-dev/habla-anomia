@@ -6,6 +6,7 @@ import {
   buildGeoOptions,
   geoQuestionKey,
   highlightRegionIds,
+  acceptedAnswers,
 } from './geo-session';
 import { getGeoEntity, geoName } from './geo-data';
 import { GEO_MAP_WORLD } from './geo-paths-world';
@@ -156,6 +157,30 @@ describe('generateGeoSessionPlan', () => {
     expect(w.language).toBe('en');
     const wEu = toPseudoWord(getGeoEntity('country-esp')!, 'eu');
     expect(wEu.word).toBe('Espainia');
+  });
+});
+
+describe('acceptedAnswers', () => {
+  const LOCALES = ['es', 'ca', 'eu', 'en'] as const;
+
+  it('accepts the localized display name for EVERY entity in EVERY locale', () => {
+    // Regression: capitals[] holds Spanish spellings — in en, "Vienna" was
+    // rejected because the list only contained "Viena" (84 world entities
+    // were unanswerable in en before this).
+    for (const bank of [world, spain]) {
+      for (const e of bank) {
+        for (const lang of LOCALES) {
+          const accepted = acceptedAnswers(e, lang);
+          expect(accepted, `${e.id}/${lang}`).toContain(geoName(e, lang).toLowerCase());
+        }
+      }
+    }
+  });
+
+  it('accepts sibling spellings for multi-capital countries', () => {
+    expect(acceptedAnswers(getGeoEntity('capital-zaf')!, 'es')).toEqual(
+      expect.arrayContaining(['ciudad del cabo', 'bloemfontein'])
+    );
   });
 });
 

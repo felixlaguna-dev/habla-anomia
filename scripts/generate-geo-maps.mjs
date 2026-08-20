@@ -138,6 +138,44 @@ const bbox = (ring) => {
   return [minX, minY, maxX, maxY];
 };
 
+/**
+ * Split a ring at the antimeridian when consecutive vertices wrap (> 180°
+ * apart in longitude) — otherwise SVG fills the wrap segment as one giant
+ * polygon, painting a band across the whole map (Russia's far-east ring mixes
+ * x=180 and x=−179 vertices). Each half closes on its own dateline edge.
+ */
+function splitAtDateline(ring) {
+  const wraps = [];
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    if (Math.abs(b[0] - a[0]) > 180) wraps.push(i);
+  }
+  if (wraps.length === 0) return [ring];
+
+  // Cut the ring into open chains at each wrap, interpolating the crossing
+  // point at ±180 on both sides.
+  const chains = [];
+  let chain = [ring[0]];
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    if (Math.abs(b[0] - a[0]) > 180) {
+      const t = (180 - a[0]) / (b[0] - a[0]);
+      const y = a[1] + t * (b[1] - a[1]);
+      const east = a[0] > 0 ? 180 : -180;
+      const west = -east;
+      chain.push([east, y]);
+      chains.push(chain);
+      chain = [[west, y]];
+    } else if (i + 1 < ring.length) {
+      chain.push(b);
+    }
+  }
+  chains.push(chain);
+  return chains.filter((c) => c.length >= 3);
+}
+
 /** Quantize + dedupe consecutive duplicates; drops rings that collapse. */
 function quantize(ring, decimals) {
   const f = 10 ** decimals;
@@ -345,7 +383,7 @@ async function buildSpain() {
     return {
       id: def.id,
       frame: { x: round6(fx), y: round6(fy), w: round6(frameW), h: round6(frameH) },
-      transform: `translate(${round6(tx - r0x * s)} ${round6(ty + r1y * s)}) scale(${round6(s)})`,
+      transform: `translate(${round6(tx - r0x * s)} ${round6(ty - r0y * s)}) scale(${round6(s)})`,
       regions: Object.fromEntries(
         def.regionIds.map((id) => [id, toPath(simplified[id])])
       ),
@@ -360,9 +398,11 @@ async function buildSpain() {
 function finishRings(rings, visThreshold, decimals) {
   const finished = [];
   for (const ring of rings) {
-    const simplified = visvalingam(ring, visThreshold);
-    const q = quantize(simplified.map(([lon, lat]) => [lon, -lat]), decimals);
-    if (q) finished.push(q);
+    for (const piece of splitAtDateline(ring)) {
+      const simplified = visvalingam(piece, visThreshold);
+      const q = quantize(simplified.map(([lon, lat]) => [lon, -lat]), decimals);
+      if (q) finished.push(q);
+    }
   }
   // Keep the largest ring if everything got too small (a region never
   // disappears entirely).

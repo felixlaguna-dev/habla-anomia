@@ -30,12 +30,13 @@
  */
 import type { GeoEntity, Language, LocaleNames } from '$lib/types/geo-types';
 
-const n = (es: string, o: Partial<LocaleNames> = {}): LocaleNames => ({
-  es,
-  ca: o.ca ?? es,
-  eu: o.eu ?? es,
-  en: o.en ?? es,
-});
+const n = (defaultEs: string, o: Partial<LocaleNames> = {}): LocaleNames => {
+  // o.es overrides the positional name (Intl-baked forms that aren't the
+  // wanted Spanish name, e.g. "Côte d'Ivoire" → "Costa de Marfil") and becomes
+  // the fallback for the other locales.
+  const es = o.es ?? defaultEs;
+  return { es, ca: o.ca ?? es, eu: o.eu ?? es, en: o.en ?? es };
+};
 
 /** All geo entities (world + Spain) — the banks below are views of this. */
 export const GEO_ENTITIES: GeoEntity[] = [

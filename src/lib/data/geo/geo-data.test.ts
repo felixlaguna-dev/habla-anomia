@@ -124,6 +124,56 @@ describe('geo-data integrity', () => {
   });
 });
 
+describe('generated path data sanity', () => {
+  /** All subpaths of a region, as coordinate arrays. */
+  function subpaths(d: string): number[][][] {
+    return d
+      .split('M')
+      .filter(Boolean)
+      .map((sub) =>
+        sub
+          .replace('Z', '')
+          .split('L')
+          .map((pt) => pt.split(' ').map(Number))
+      );
+  }
+
+  it('never leaves antimeridian wraps inside a subpath', () => {
+    // Regression: Russia's far-east ring mixed x=180 and x=−179 vertices,
+    // painting a spurious band across the whole Arctic.
+    for (const [id, d] of Object.entries({ ...GEO_MAP_WORLD.regions })) {
+      for (const pts of subpaths(d)) {
+        for (let i = 0; i < pts.length - 1; i++) {
+          expect(Math.abs(pts[i + 1][0] - pts[i][0]), id).toBeLessThanOrEqual(180);
+        }
+      }
+    }
+  });
+
+  it('places every inset region inside its frame', () => {
+    // Regression: the inset transform Y anchor was wrong, so Canarias/Ceuta/
+    // Melilla painted far outside the SVG canvas (invisible questions).
+    for (const ins of GEO_MAP_SPAIN.insets ?? []) {
+      const m = ins.transform.match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/);
+      expect(m, ins.id).toBeTruthy();
+      const [tx, ty, s] = [Number(m![1]), Number(m![2]), Number(m![3])];
+      // round6 rounding of the emitted transform can overshoot the frame by
+      // ~1e-6 — tolerate that, nothing more.
+      const EPSILON = 1e-3;
+      for (const pts of subpaths(Object.values(ins.regions).join('M'))) {
+        for (const [x, y] of pts) {
+          const px = x * s + tx;
+          const py = y * s + ty;
+          expect(px, `${ins.id} x`).toBeGreaterThanOrEqual(ins.frame.x - EPSILON);
+          expect(px, `${ins.id} x`).toBeLessThanOrEqual(ins.frame.x + ins.frame.w + EPSILON);
+          expect(py, `${ins.id} y`).toBeGreaterThanOrEqual(ins.frame.y - EPSILON);
+          expect(py, `${ins.id} y`).toBeLessThanOrEqual(ins.frame.y + ins.frame.h + EPSILON);
+        }
+      }
+    }
+  });
+});
+
 describe('geo-data exports', () => {
   it('exports every entity exactly once', () => {
     const ids = GEO_ENTITIES.map((e) => e.id);

@@ -45,6 +45,7 @@
     buildGeoOptions,
     geoQuestionKey,
     highlightRegionIds,
+    acceptedAnswers,
   } from '$lib/data/geo/geo-session';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
@@ -118,10 +119,7 @@
   let isFinished = $derived(currentIndex >= words.length);
 
   let answerName = $derived(entity ? geoName(entity, language) : '');
-  let validAnswers = $derived.by(() => {
-    if (!entity) return [] as string[];
-    return (entity.capitals ?? [answerName]).map((c) => c.toLowerCase());
-  });
+  let validAnswers = $derived(entity ? acceptedAnswers(entity, language) : []);
 
   let prompt = $derived.by(() => {
     if (!entity) return '';
@@ -136,8 +134,11 @@
   // Options are a pure function of the current entity — derive, don't store.
   let options = $derived(entity ? buildGeoOptions(entity, bank, language) : []);
 
-  // Reset per-word state when the question changes.
+  // Reset per-question state when the question changes. Keyed on the index,
+  // not entity identity: a repeated entity (retry lists can theoretically
+  // carry one) must still get a fresh round.
   $effect(() => {
+    void currentIndex;
     if (!entity) return;
     advanceTimer.clear();
     selectedIndex = null;

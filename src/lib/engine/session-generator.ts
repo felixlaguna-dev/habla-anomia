@@ -39,6 +39,29 @@ export function sortByDifficulty(words: Word[]): Word[] {
 }
 
 /**
+ * Merge per-category buckets into a category-sorting word list.
+ *
+ * Each bucket is sampled from its own category pool, so a multi-category
+ * word can land in two buckets — sorting it twice would record two attempts
+ * and two SM-2 updates for one stimulus, so dedupe by id across buckets.
+ * Shuffle before capping so trimming to `wordCount` doesn't systematically
+ * drop words from the later buckets. The component derives the bins from
+ * the final words' own categories, so deduping can never collapse the list
+ * below the >= 2 categories rule (a cross-bucket word carries both).
+ */
+export function mergeCategoryBuckets(buckets: Word[][], wordCount: number): Word[] {
+  const seen = new Set<string>();
+  const unique: Word[] = [];
+  for (const word of buckets.flat()) {
+    if (!seen.has(word.id)) {
+      seen.add(word.id);
+      unique.push(word);
+    }
+  }
+  return shuffleArray(unique).slice(0, wordCount);
+}
+
+/**
  * Pick `n` words from a pool using Gaussian-weighted sampling centered on the
  * adaptive difficulty `level`, then order easy-to-hard. Words near the level
  * are most likely; harder/easier words become progressively rarer. If the pool
@@ -111,16 +134,16 @@ export async function generateSession(
       return { exerciseType, words: [], difficultyLevel };
     }
     const perCat = Math.max(2, Math.ceil(wordCount / categories.length));
-    const sortingWords: Word[] = [];
-    for (const cat of categories) {
-      const catWords = (await getWordsByCategory(cat, language))
-        .filter(w => !needsImage || wordHasImage(w));
-      // The component re-shuffles presentation, so keep a shuffle here to avoid
-      // biasing which category gets trimmed when slicing to wordCount.
-      const capped = weightedSampleByDifficulty(catWords, difficultyLevel, perCat);
-      sortingWords.push(...shuffleArray(capped).slice(0, perCat));
-    }
-    return { exerciseType, words: shuffleArray(sortingWords).slice(0, wordCount), difficultyLevel };
+    // Fetch each category's pool in parallel (same shape as the weak-category
+    // step below); mergeCategoryBuckets dedupes cross-bucket words and caps.
+    const buckets = await Promise.all(categories.map(async (cat) =>
+      weightedSampleByDifficulty(
+        (await getWordsByCategory(cat, language)).filter(w => !needsImage || wordHasImage(w)),
+        difficultyLevel,
+        perCat
+      )
+    ));
+    return { exerciseType, words: mergeCategoryBuckets(buckets, wordCount), difficultyLevel };
   }
 
   // ── Special handling for opposites-synonyms: need words with opposite data ──

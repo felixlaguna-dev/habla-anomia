@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType, Category } from '$lib/types';
-  import { getWordCategories } from '$lib/types';
+  import { getWordCategories, hasCategorySpread } from '$lib/types';
   import { resolveImageUrl, shuffleArray } from '$lib/utils/exercise-helpers';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
@@ -42,7 +42,7 @@
 
   // Derive categories from the word list (flatten multi-category)
   let categories = $derived([...new Set(words.flatMap((w) => getWordCategories(w)))]);
-  let hasEnoughCategories = $derived(categories.length >= 2);
+  let hasEnoughCategories = $derived(hasCategorySpread(words));
 
   // --- State ---
   let shuffledItems = $state<Word[]>([]);

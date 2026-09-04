@@ -7,7 +7,7 @@
   import { awaitSeedReady } from '$lib/db/words';
   import { getTodaysFailures } from '$lib/db/attempts';
   import { db } from '$lib/db/database';
-  import { getWordCategories, type Word, type Language, type ExerciseType, type Category } from '$lib/types';
+  import { getWordCategories, hasCategorySpread, type Word, type Language, type ExerciseType, type Category } from '$lib/types';
   import { EXERCISE_REGISTRY, type ExerciseMeta } from '$lib/exercises/registry';
   import { EXERCISE_COMPONENTS } from '$lib/components/exercises';
   import { ExerciseIcon, Spinner } from '$lib/components/ui';
@@ -43,9 +43,27 @@
   let ExerciseComponent = $derived(currentGroup ? EXERCISE_COMPONENTS[currentGroup.type] : null);
 
   let cumulativeCleared = $state(0);
+  // Words dropped from the retry rounds because they lost viability for
+  // their exercise (e.g. category-sorting collapsed to one category). They
+  // are still failed today, so they keep counting as pending — they just
+  // can never re-run. Without this, dropping them would let the "all
+  // cleared" celebration fire with failures outstanding.
+  let unretriableCount = $state(0);
 
   let totalStarted = $derived(groups.reduce((sum, g) => sum + g.words.length, 0));
   let totalRemaining = $derived(groups.reduce((sum, g) => sum + g.remainingWords.length, 0));
+  /** All still-wrong words: retryable (in groups) + dropped-unretriable. */
+  let totalPending = $derived(totalRemaining + unretriableCount);
+  /** Still-wrong words that can actually re-run their exercise. */
+  let retriableCount = $derived(
+    groups.reduce(
+      (sum, g) =>
+        g.remainingWords.length > 0 && isRunnable(g.meta, g.remainingWords)
+          ? sum + g.remainingWords.length
+          : sum,
+      0
+    )
+  );
   let totalCleared = $derived(cumulativeCleared + (totalStarted - totalRemaining));
   let overallProgress = $derived(
     groups.length > 0
@@ -96,10 +114,19 @@
   });
 
   /**
+   * A word list can (re)run as this exercise type only if it meets the
+   * exercise's constraints — the registry's requiresCategorySpread exercises
+   * dead-end on their "need more categories" screen otherwise.
+   */
+  function isRunnable(meta: ExerciseMeta, words: Word[]): boolean {
+    return !meta.requiresCategorySpread || hasCategorySpread(words);
+  }
+
+  /**
    * Convert the failures map into ordered FailureGroups, handling exercise-
    * specific requirements:
    * - generative-naming: split by category (the exercise shows one category prompt)
-   * - category-sorting: skip if < 2 categories among the failed words
+   * - requiresCategorySpread exercises: only if the failed words still span >= 2 categories
    * Groups follow EXERCISE_REGISTRY order for a predictable sequence.
    */
   function buildGroups(failures: Map<ExerciseType, Word[]>): FailureGroup[] {
@@ -121,12 +148,7 @@
         for (const [cat, catWords] of byCat) {
           result.push({ type: meta.type, meta, words: catWords, remainingWords: [], category: cat });
         }
-      } else if (meta.type === 'category-sorting') {
-        const cats = new Set(words.flatMap(w => getWordCategories(w)));
-        if (cats.size >= 2) {
-          result.push({ type: meta.type, meta, words, remainingWords: [] });
-        }
-      } else {
+      } else if (isRunnable(meta, words)) {
         result.push({ type: meta.type, meta, words, remainingWords: [] });
       }
     }
@@ -154,11 +176,23 @@
   function handleRetryRemaining() {
     // Accumulate words cleared this round before rebuilding groups
     cumulativeCleared += totalStarted - totalRemaining;
-    groups = groups
-      .filter(g => g.remainingWords.length > 0)
-      .map(g => ({ ...g, words: g.remainingWords, remainingWords: [] }));
+    const kept: FailureGroup[] = [];
+    for (const g of groups) {
+      if (g.remainingWords.length === 0) continue;
+      // Same viability rule as buildGroups (via isRunnable): a group whose
+      // remaining words no longer meet its exercise's constraints would
+      // dead-end on the exercise's error screen, so drop it instead.
+      if (isRunnable(g.meta, g.remainingWords)) {
+        kept.push({ ...g, words: g.remainingWords, remainingWords: [] });
+      } else {
+        unretriableCount += g.remainingWords.length;
+      }
+    }
+    groups = kept;
     currentGroupIndex = 0;
-    phase = 'exercising';
+    // No group survives (everything cleared, or all remaining were
+    // non-viable for their exercise) — go straight to the summary.
+    phase = groups.length > 0 ? 'exercising' : 'summary';
   }
 
   function goBack() {
@@ -233,7 +267,7 @@
   {:else if phase === 'summary'}
     <div class="summary-overlay" role="dialog" aria-modal="true" aria-label={$t('review.title')}>
       <div class="summary-card scale-in">
-        {#if totalRemaining === 0}
+        {#if totalPending === 0}
           <div class="celebration-emoji" aria-hidden="true">🎉</div>
           <h2 class="summary-title">{$t('review.all_cleared')}</h2>
           <div class="summary-score">
@@ -251,12 +285,14 @@
             </div>
             <div class="stat-row">
               <span class="stat-icon" aria-hidden="true">📌</span>
-              <span>{$t('review.remaining', { count: String(totalRemaining) })}</span>
+              <span>{$t('review.remaining', { count: String(totalPending) })}</span>
             </div>
           </div>
-          <button class="primary-btn retry-btn" onclick={handleRetryRemaining}>
-            🔁 {$t('review.retry_remaining', { count: String(totalRemaining) })}
-          </button>
+          {#if retriableCount > 0}
+            <button class="primary-btn retry-btn" onclick={handleRetryRemaining}>
+              🔁 {$t('review.retry_remaining', { count: String(retriableCount) })}
+            </button>
+          {/if}
         {/if}
 
         <button class="secondary-btn" onclick={goBack}>

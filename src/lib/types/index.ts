@@ -92,6 +92,17 @@ export function getWordCategories(word: { categories?: Category[]; category?: Ca
   return [];
 }
 
+/**
+ * Category-sorting feasibility rule: a word list must span >= 2 distinct
+ * categories to form two bins. A single multi-category word counts as >= 2
+ * (getWordCategories flattens multi-membership). Single home for the rule so
+ * the exercise component, the session-page retry check, and review-failures
+ * grouping can't drift apart.
+ */
+export function hasCategorySpread(words: Array<{ categories?: Category[]; category?: Category }>): boolean {
+  return new Set(words.flatMap((w) => getWordCategories(w))).size >= 2;
+}
+
 export interface SemanticFeatures {
   category: string;
   function: string;

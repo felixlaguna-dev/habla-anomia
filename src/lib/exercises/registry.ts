@@ -21,6 +21,13 @@ export interface ExerciseMeta {
   imageDependent: boolean;
   /** Whether the exercise requires text-to-speech (TTS) support. */
   requiresTts?: boolean;
+  /**
+   * Whether the exercise needs its word list to span >= 2 categories
+   * (checked via hasCategorySpread in $lib/types). Consumers gate entry and
+   * retries on this so the exercise never renders its "need more categories"
+   * dead-end screen with a list that can't satisfy it.
+   */
+  requiresCategorySpread?: boolean;
 }
 
 /**
@@ -55,7 +62,8 @@ export const EXERCISE_REGISTRY: ExerciseMeta[] = [
     i18nKey: 'category_sorting',
     icon: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z',
     color: 'var(--exercise-category-sorting)',
-    imageDependent: true
+    imageDependent: true,
+    requiresCategorySpread: true
   },
   {
     type: 'generative-naming',

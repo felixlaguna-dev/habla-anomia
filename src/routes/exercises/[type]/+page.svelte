@@ -15,7 +15,7 @@
   import { ExerciseIcon, Spinner, Modal, Button } from '$lib/components/ui';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { ExerciseType, Language, Word, AppSettings, Category } from '$lib/types';
-  import { CATEGORIES, getWordCategories } from '$lib/types';
+  import { CATEGORIES, hasCategorySpread } from '$lib/types';
 
   import {
     EXERCISE_COMPONENTS
@@ -42,14 +42,33 @@
   let allWords = $state<Word[]>([]);
   let difficultyTracker: DifficultyTracker | null = null;
 
-  // "Reintentar errores" viability: category-sorting needs the mistaken words
-  // to span >= 2 categories to form 2 bins; otherwise the exercise dead-ends
-  // on its "need more categories" error screen. A single multi-category word
-  // legitimately counts as >= 2 (getWordCategories flattens multi-membership).
+  let exerciseMeta = $derived(getExerciseMeta(exerciseType));
+
+  // "Reintentar errores" viability: exercises flagged requiresCategorySpread
+  // need the mistaken words to span >= 2 categories to form 2 bins; otherwise
+  // the exercise dead-ends on its "need more categories" error screen.
+  // hasCategorySpread is the single home for that rule.
   let retryMistakesViable = $derived(
-    exerciseType !== 'category-sorting' ||
-    new Set(incorrectWords.flatMap((w) => getWordCategories(w))).size >= 2
+    !exerciseMeta?.requiresCategorySpread || hasCategorySpread(incorrectWords)
   );
+
+  // Results-overlay action buttons fire async handlers that swap the session
+  // (startSession / initExercise). Their guards check state that is only
+  // updated after the awaits, so two rapid taps both pass and the second
+  // startSession overwrites sessionId — orphaning an open sessions row the
+  // unmount cleanup will never see. runResultsAction runs one action at a
+  // time and disables every overlay button while it is in flight.
+  let resultsBusy = $state(false);
+
+  async function runResultsAction(action: () => Promise<void>) {
+    if (resultsBusy) return;
+    resultsBusy = true;
+    try {
+      await action();
+    } finally {
+      resultsBusy = false;
+    }
+  }
 
   // TTS for results overlay
   let resultSynthesis: SpeechSynthesisService | null = $state(null);
@@ -66,8 +85,6 @@
 
   // Resolve component in script block, not template
   let ExerciseComponent = $derived(EXERCISE_COMPONENTS[exerciseType] ?? null);
-
-  let exerciseMeta = $derived(getExerciseMeta(exerciseType));
 
   // Title i18n key comes from the registry (single source of truth). Fall back
   // to `common.no_words` for an unrecognised URL slug so the auto-focused
@@ -227,15 +244,18 @@
     navigateBack();
   }
 
-  function handleCloseResults() {
+  function dismissResults() {
     showResults = false;
     showConfetti = false;
+  }
+
+  function handleCloseResults() {
+    dismissResults();
     goto(`${base}/`);
   }
 
   async function handleRepeatExercise() {
-    showResults = false;
-    showConfetti = false;
+    dismissResults();
     await handleRestart();
   }
 
@@ -244,15 +264,19 @@
       // Reload settings so the challenge-mode toggle reflects any change
       // the user made in the exercise's start screen during the prior run.
       settings = await getAllSettings();
-      // Start the new session before swapping words so sessionId is set
-      // before the remounted ExerciseComponent can fire oncomplete.
-      // settings is guaranteed non-null — handleRetryMistakes is only
-      // reachable from the results overlay, which requires initExercise.
-      sessionId = await startSession(settings!.language, exerciseType);
+      // Start the new session (and read the difficulty level for the fresh
+      // tracker — independent reads, so parallel) before swapping words so
+      // sessionId is set before the remounted ExerciseComponent can fire
+      // oncomplete. settings is guaranteed non-null — handleRetryMistakes is
+      // only reachable from the results overlay, which requires initExercise.
+      const [id, level] = await Promise.all([
+        startSession(settings!.language, exerciseType),
+        getDifficultyLevel(exerciseType, settings!.language)
+      ]);
+      sessionId = id;
       // Fresh tracker for the retry — the previous session's streaks must not
       // bleed into the retry's EMA update. Seed from the stored level (the
       // words are already-selected mistakes, so no plan.difficultyLevel).
-      const level = await getDifficultyLevel(exerciseType, settings!.language);
       difficultyTracker = new DifficultyTracker(level);
       words = [...incorrectWords];
       incorrectWords = [];
@@ -261,8 +285,7 @@
     }
     // Close the overlay only after the new words are ready — avoids a flash
     // where the old completed component briefly shows before the swap.
-    showResults = false;
-    showConfetti = false;
+    dismissResults();
   }
 
   function getEncouragement(accuracy: number): string {
@@ -422,15 +445,15 @@
 
       <!-- Actions -->
       <div class="results-actions">
-        <button class="repeat-btn" onclick={handleRepeatExercise}>
+        <button class="repeat-btn" onclick={() => runResultsAction(handleRepeatExercise)} disabled={resultsBusy}>
           🔄 {$t('common.restart')}
         </button>
         {#if incorrectWords.length > 0 && retryMistakesViable}
-          <button class="retry-btn" onclick={handleRetryMistakes}>
+          <button class="retry-btn" onclick={() => runResultsAction(handleRetryMistakes)} disabled={resultsBusy}>
             🔁 {$t('feedback.retry_mistakes')}
           </button>
         {/if}
-        <button class="results-close-btn" onclick={handleCloseResults}>
+        <button class="results-close-btn" onclick={handleCloseResults} disabled={resultsBusy}>
           {$t('common.finish')}
         </button>
       </div>
@@ -730,6 +753,13 @@
     flex-direction: column;
     gap: var(--space-sm);
     margin-top: var(--space-lg);
+  }
+
+  /* While an action handler is in flight (session swap pending). Matches the
+     shared Button component's busy dimming. */
+  .results-actions button:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
 
   .repeat-btn {

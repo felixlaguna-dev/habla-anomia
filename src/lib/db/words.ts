@@ -94,6 +94,9 @@ export async function getRandomWords(
   return shuffleArray(result).slice(0, count);
 }
 
+/** Settings key prefix, per language, of the word-bank version stored on this device. */
+export const SEED_VERSION_PREFIX = 'seed_version_';
+
 /**
  * Seed/sync the word bank from a source list, keyed by `seed_version_<lang>`.
  *
@@ -117,7 +120,7 @@ export async function seedWords(words: Word[], version: number): Promise<void> {
   await db.transaction('rw', db.words, db.spacedRepetition, db.settings, async () => {
     for (const lang of languages) {
       const langWords = words.filter(w => w.language === lang);
-      const versionKey = `seed_version_${lang}`;
+      const versionKey = SEED_VERSION_PREFIX + lang;
       const storedVersion = await getSetting<number>(versionKey);
       // One index-only read: the id list feeds both the fast-path count check
       // and the removed-id diff in syncLanguage().

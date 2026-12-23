@@ -1,23 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fakeTable } from '../../../tests/fake-table';
+import { resetDb } from '../../../tests/test-db';
 import type { Category, SpacedRepetitionEntry, Word } from '$lib/types';
 
-// Real scheduler + real session generator over in-memory tables, so the due
+// Real scheduler + real session generator over a real database, so the due
 // queue and the session's category filter are tested together.
-const tables = vi.hoisted(() => ({ db: {} as Record<string, unknown> }));
-vi.mock('$lib/db/database', () => tables);
 vi.mock('./adaptive-difficulty', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./adaptive-difficulty')>()),
   getDifficultyLevel: vi.fn(async () => 1),
 }));
 
+import { addDays } from './spaced-repetition';
 import { generateSession } from './session-generator';
-import { getDueGeoIds, getDueWords } from './spaced-repetition';
+import { getDueGeoIds, getDueWords } from '$lib/db/cards';
 import { getGeoBank } from '$lib/data/geo/geo-session';
 import { WORDS_ES } from '$lib/data/words-es';
 
 const PAST = new Date(2020, 0, 1);
-const FUTURE = new Date(2999, 0, 1);
+const FUTURE = addDays(new Date(), 1);
 
 function word(id: string, category: Category): Word {
   return {
@@ -35,25 +34,22 @@ function word(id: string, category: Category): Word {
 }
 
 function card(word_id: string, next_review: Date): SpacedRepetitionEntry {
-  return { word_id, next_review, interval: 1, ease_factor: 2.5, repetitions: 1, language: 'es' };
+  return { word_id, next_review, interval: 1, ease_factor: 2.5, language: 'es' };
 }
 
 const many = (prefix: string, category: Category, n: number) =>
   Array.from({ length: n }, (_, i) => word(`${prefix}${i}`, category));
 
-function seed(words: Word[], cards: SpacedRepetitionEntry[]) {
-  tables.db.words = fakeTable(words);
-  tables.db.spacedRepetition = fakeTable(cards);
-  tables.db.attempts = fakeTable([]);
-}
+const seed = (words: Word[], spacedRepetition: SpacedRepetitionEntry[]) =>
+  resetDb({ words, spacedRepetition });
 
 describe('due words in a category session', () => {
   const animals = many('animal', 'animals', 10);
   const food = many('food', 'food', 20);
 
-  beforeEach(() => {
+  beforeEach(async () => {
     // Ten due animals come first in the queue; three foods are due after them.
-    seed(
+    await seed(
       [...animals, ...food],
       [
         ...animals.map((w) => card(w.id, PAST)),
@@ -76,8 +72,9 @@ describe('due words in a category session', () => {
   });
 });
 
-describe('never-seen words are new, not due', () => {
-  const RUNS = 30;
+// Many sessions over the whole word bank: slow on fake-indexeddb, so more time.
+describe('never-seen words are new, not due', { timeout: 60_000 }, () => {
+  const RUNS = 8;
   const sessions = (options = {}) =>
     Promise.all(
       Array.from({ length: RUNS }, async () =>
@@ -92,10 +89,7 @@ describe('never-seen words are new, not due', () => {
 
   it('leaves unseen words out of the due queue', async () => {
     expect(await getDueWords('es', 10)).toEqual([]);
-    tables.db.spacedRepetition = fakeTable([
-      card(WORDS_ES[3].id, PAST),
-      card(WORDS_ES[4].id, FUTURE),
-    ]);
+    await seed(WORDS_ES, [card(WORDS_ES[3].id, PAST), card(WORDS_ES[4].id, FUTURE)]);
     expect((await getDueWords('es', 10)).map((w) => w.id)).toEqual([WORDS_ES[3].id]);
   });
 
@@ -123,15 +117,25 @@ describe('scheduler rows of removed geo entities', () => {
   const removed = ['capital-province-c', 'capital-province-ba'];
 
   it('are ignored by the geo queue', async () => {
-    seed([], [...removed, 'capital-province-o'].map((id) => card(id, PAST)));
+    await seed([], [...removed, 'capital-province-o'].map((id) => card(id, PAST)));
     const bankIds = new Set(getGeoBank('spain-map').map((e) => e.id));
     expect(await getDueGeoIds('es', bankIds, 10)).toEqual(['capital-province-o']);
   });
 
   it('never consume the word queue budget', async () => {
-    seed(many('w', 'food', 2), [...removed, 'w0', 'w1'].map((id) => card(id, PAST)));
+    await seed(many('w', 'food', 2), [...removed, 'w0', 'w1'].map((id) => card(id, PAST)));
     const { words } = await generateSession('es', 'picture-naming', 2);
     expect(words.map((w) => w.id).sort()).toEqual(['w0', 'w1']);
     expect((await getDueWords('es', 2)).map((w) => w.id)).toEqual(['w0', 'w1']);
+  });
+});
+
+describe('the due map queue', () => {
+  it('returns the longest overdue first and leaves out what is not due', async () => {
+    const overdue = (id: string, days: number) => card(id, addDays(new Date(), -days));
+    await seed([], [overdue('b', 2), card('later', FUTURE), overdue('c', 1), overdue('a', 9)]);
+    const ids = new Set(['a', 'b', 'c', 'later']);
+    expect(await getDueGeoIds('es', ids, 10)).toEqual(['a', 'b', 'c']);
+    expect(await getDueGeoIds('es', ids, 2)).toEqual(['a', 'b']);
   });
 });

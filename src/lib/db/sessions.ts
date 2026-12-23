@@ -12,8 +12,7 @@ export function completedTypesToday(sessions: Session[]): Set<ExerciseType> {
   const types = new Set<ExerciseType>();
   for (const s of sessions) {
     if (!s.ended_at) continue;
-    const d = s.ended_at instanceof Date ? s.ended_at : new Date(s.ended_at);
-    if (formatDate(d) === todayKey) {
+    if (formatDate(s.ended_at) === todayKey) {
       for (const t of s.exercise_types ?? []) types.add(t);
     }
   }
@@ -119,20 +118,14 @@ export async function getDailyStats(
   const sessions = await db.sessions
     .where('language')
     .equals(language)
-    .filter(s => {
-      const ts = s.started_at instanceof Date ? s.started_at : new Date(s.started_at);
-      return ts >= startDate;
-    })
+    .filter(s => s.started_at >= startDate)
     .toArray();
 
   // Also get attempts for unique words count per day
   const attempts = await db.attempts
     .where('language')
     .equals(language)
-    .filter(a => {
-      const ts = a.timestamp instanceof Date ? a.timestamp : new Date(a.timestamp);
-      return ts >= startDate;
-    })
+    .filter(a => a.timestamp >= startDate)
     .toArray();
 
   // Initialize all days in range
@@ -157,8 +150,7 @@ export async function getDailyStats(
   }
 
   for (const session of sessions) {
-    const ts = session.started_at instanceof Date ? session.started_at : new Date(session.started_at);
-    const key = formatDate(ts);
+    const key = formatDate(session.started_at);
     const entry = grouped.get(key);
     if (entry) {
       entry.sessions++;
@@ -171,8 +163,7 @@ export async function getDailyStats(
   }
 
   for (const attempt of attempts) {
-    const ts = attempt.timestamp instanceof Date ? attempt.timestamp : new Date(attempt.timestamp);
-    const key = formatDate(ts);
+    const key = formatDate(attempt.timestamp);
     const entry = grouped.get(key);
     if (entry) {
       entry.wordIds.add(attempt.word_id);

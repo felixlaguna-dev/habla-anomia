@@ -229,12 +229,11 @@
       selectedIndex !== null ? currentRound.cards[selectedIndex].word : '';
     results.push({ word: intruder, correct });
     recordTrial({
-      wordId: intruder.id,
+      itemId: intruder.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
     });
   }
 

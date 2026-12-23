@@ -16,7 +16,7 @@
 import type { ExerciseType, Language } from '$lib/types';
 import { EXERCISE_TYPES } from '$lib/exercises/registry';
 import { getSetting, setSetting } from '$lib/db/settings';
-import { getRecentAttempts } from '$lib/db/attempts';
+import { getRecentFirstTries } from '$lib/db/attempts';
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
@@ -175,7 +175,7 @@ export async function getDifficultyLevel(
 
   // Seed missing types from accuracy, falling back to MIN_LEVEL for new users.
   const lang = language ?? 'es';
-  const recent = await getRecentAttempts(50, lang);
+  const recent = await getRecentFirstTries(50, lang);
   let seedLevel: number;
   if (recent.length > 0) {
     const correct = recent.filter(a => a.correct).length;

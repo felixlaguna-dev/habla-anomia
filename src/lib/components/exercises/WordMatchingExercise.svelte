@@ -118,12 +118,11 @@
 
     results.push({ word, correct });
     recordTrial({
-      wordId: word.id,
+      itemId: word.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response: options[index] ?? '',
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
     });
 
     advanceTimer.schedule(
@@ -139,12 +138,11 @@
     const word = currentWord;
     results.push({ word, correct: false });
     recordTrial({
-      wordId: word.id,
+      itemId: word.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct: false,
       response: '',
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct: false, responseMs: Date.now() - startTime },
     });
     nextWord();
   }

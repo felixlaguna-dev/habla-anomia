@@ -1,9 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fakeTable } from '../../../tests/fake-table';
+import { resetDb } from '../../../tests/test-db';
 import type { Attempt, ExerciseType } from '$lib/types';
-
-const tables = vi.hoisted(() => ({ db: {} as Record<string, unknown> }));
-vi.mock('$lib/db/database', () => tables);
 
 import { getDailyPlan } from './daily-plan';
 
@@ -22,14 +19,13 @@ function attempt(exercise_type: ExerciseType, timestamp: Date, correct = true): 
 }
 
 async function planTypes(attempts: Attempt[]) {
-  tables.db.attempts = fakeTable(attempts);
+  await resetDb({ attempts });
   return (await getDailyPlan('es', TYPES)).map((p) => p.type);
 }
 
 describe('getDailyPlan', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 11, 23, 20, 0));
+    vi.useFakeTimers({ now: new Date(2026, 11, 23, 20, 0), toFake: ['Date'] });
   });
   afterEach(() => vi.useRealTimers());
 
@@ -67,7 +63,7 @@ describe('getDailyPlan', () => {
   });
 
   it('marks types tried before today', async () => {
-    tables.db.attempts = fakeTable(TYPES.slice(0, 4).map((t) => attempt(t, YESTERDAY)));
+    await resetDb({ attempts: TYPES.slice(0, 4).map((t) => attempt(t, YESTERDAY)) });
     const plan = await getDailyPlan('es', TYPES);
     expect(plan.map((p) => p.tried)).toEqual([false, true, true]);
   });

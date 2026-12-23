@@ -1,136 +1,216 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import {
-  computeSM2Update,
-  normalizeQuality,
+  schedule,
+  isDue,
+  addDays,
+  INITIAL_EASE,
+  LEARNED,
+  MASTERED,
+  MAX_EASE,
+  MAX_INTERVAL,
   MIN_EASE,
-  DEFAULT_EASE,
-  INITIAL_INTERVAL,
-  type SM2State,
+  type Card,
 } from './spaced-repetition';
+import type { Grade } from './grading';
 
-describe('normalizeQuality', () => {
-  it('maps true → 5', () => {
-    expect(normalizeQuality(true)).toBe(5);
+const TODAY = new Date(2026, 5, 10, 10, 0);
+const INTERVALS = Array.from({ length: MAX_INTERVAL }, (_, i) => i + 1);
+const EASES = Array.from({ length: 25 }, (_, i) => (130 + 5 * i) / 100); // 1.30, 1.35 … 2.50
+
+const dueCard = (interval: number, ease_factor = INITIAL_EASE): Card => ({
+  interval,
+  ease_factor,
+  next_review: TODAY,
+});
+const intervalAfter = (interval: number, grade: Grade, ease?: number) =>
+  schedule(dueCard(interval, ease), grade, TODAY).interval;
+
+/** Name the item on every day it is due; returns [day, interval] after each trial. */
+function run(grades: Grade[]): Array<[day: number, interval: number]> {
+  let card: Card | undefined;
+  let day = 0;
+  return grades.map((grade) => {
+    card = schedule(card, grade, addDays(TODAY, day));
+    const step: [number, number] = [day, card.interval];
+    day += card.interval;
+    return step;
+  });
+}
+
+describe('constants', () => {
+  it('are the approved values', () => {
+    expect([LEARNED, MASTERED, MAX_INTERVAL]).toEqual([7, 28, 90]);
+    expect([MIN_EASE, INITIAL_EASE, MAX_EASE]).toEqual([1.3, 2.5, 2.5]);
+  });
+});
+
+describe('first encounter', () => {
+  it.each([
+    ['full', 7],
+    ['partial', 1],
+    ['lapse', 1],
+  ] as const)('%s creates a card due in %i day(s) with the initial ease', (grade, interval) => {
+    const card = schedule(undefined, grade, TODAY);
+    expect(card).toMatchObject({ interval, ease_factor: 2.5 });
+    expect(card.next_review.toDateString()).toBe(addDays(TODAY, interval).toDateString());
+  });
+});
+
+describe('grading table on a due card', () => {
+  it.each([
+    // grade, interval, ease → interval, ease
+    ['full', 1, 2.5, 3, 2.5],
+    ['full', 3, 2.0, 6, 2.1],
+    ['full', 1, 1.3, 3, 1.4], // always longer than a partial would give
+    ['full', 4, 1.3, 6, 1.4],
+    ['full', 20, 2.5, 28, 2.5], // stops at 28 on the way up
+    ['full', 27, 2.5, 28, 2.5],
+    ['full', 28, 2.5, 70, 2.5],
+    ['full', 70, 2.5, 90, 2.5], // ceiling
+    ['full', 90, 2.5, 90, 2.5],
+    ['partial', 1, 2.0, 2, 2.0],
+    ['partial', 26, 2.0, 27, 2.0],
+    ['partial', 27, 2.0, 27, 2.0],
+    ['partial', 90, 2.0, 27, 2.0], // no longer mastered
+    ['lapse', 1, 2.5, 1, 2.3],
+    ['lapse', 7, 2.5, 3, 2.3],
+    ['lapse', 12, 2.5, 6, 2.3],
+    ['lapse', 90, 2.5, 6, 2.3],
+    ['lapse', 5, 1.4, 2, 1.3], // ease floor
+  ] as const)('%s: interval %i, ease %f → %i, %f', (grade, i, ease, interval, newEase) => {
+    const next = schedule(dueCard(i, ease), grade, TODAY);
+    expect(next.interval).toBe(interval);
+    expect(next.ease_factor).toBeCloseTo(newEase, 10);
+    expect(next.next_review.toDateString()).toBe(addDays(TODAY, interval).toDateString());
   });
 
-  it('maps false → 0', () => {
-    expect(normalizeQuality(false)).toBe(0);
+  it('counts the new interval from the day of practice, not from the missed due day', () => {
+    const overdue = { ...dueCard(3), next_review: addDays(TODAY, -20) };
+    expect(schedule(overdue, 'full', TODAY).next_review.toDateString()).toBe(
+      addDays(TODAY, 8).toDateString()
+    );
+  });
+});
+
+describe('paths', () => {
+  it('failed first encounter, then only full successes', () => {
+    const path = run(['lapse', 'full', 'full', 'full', 'full', 'full', 'full']);
+    expect(path.map(([, interval]) => interval)).toEqual([1, 3, 8, 20, 28, 70, 90]);
   });
 
-  it('passes through valid integers 0–5', () => {
-    for (let q = 0; q <= 5; q++) {
-      expect(normalizeQuality(q)).toBe(q);
+  it('always partial leaves the learning set at the 7th naming trial, on day 21', () => {
+    const path = run(Array(7).fill('partial'));
+    expect(path.map(([day]) => day)).toEqual([0, 1, 3, 6, 10, 15, 21]);
+    expect(path.findIndex(([, interval]) => interval >= LEARNED)).toBe(6);
+  });
+});
+
+describe('invariants for every interval and ease', () => {
+  const all = EASES.flatMap((ease) => INTERVALS.map((i) => ({ ease, i })));
+
+  /** Interval/ease pairs that break a rule, in one assertion: there are thousands of pairs. */
+  const violations = (holds: (i: number, ease: number) => boolean) => all.filter(({ i, ease }) => !holds(i, ease));
+
+  it('orders lapse < partial < full, with no exception: no cap ever levels two grades', () => {
+    expect(
+      violations((i, ease) => {
+        const partial = intervalAfter(i, 'partial', ease);
+        return intervalAfter(i, 'lapse', ease) < partial && partial < intervalAfter(i, 'full', ease);
+      })
+    ).toEqual([]);
+  });
+
+  it('stops at exactly 28 before going past it', () => {
+    expect(violations((i, ease) => i >= MASTERED || intervalAfter(i, 'full', ease) <= MASTERED)).toEqual([]);
+  });
+
+  it('keeps ease within 1.3–2.5 and the interval within 1–90', () => {
+    const inRange = ({ interval, ease_factor }: Card) =>
+      ease_factor >= MIN_EASE && ease_factor <= MAX_EASE && interval >= 1 && interval <= MAX_INTERVAL;
+    expect(
+      violations((i, ease) =>
+        (['full', 'partial', 'lapse'] as const).every((grade) => inRange(schedule(dueCard(i, ease), grade, TODAY)))
+      )
+    ).toEqual([]);
+  });
+});
+
+describe('a card moves only when it is due', () => {
+  it.each(['full', 'partial', 'lapse'] as const)('%s leaves a card due tomorrow unchanged', (grade) => {
+    const card = { ...dueCard(8), next_review: addDays(TODAY, 1) };
+    expect(schedule(card, grade, TODAY)).toBe(card);
+  });
+
+  it('is due from 00:00 of the due day, whatever the time of practice', () => {
+    for (const practisedAt of [new Date(2026, 5, 10, 0, 0), TODAY, new Date(2026, 5, 10, 23, 59, 59)]) {
+      const card = schedule(undefined, 'lapse', practisedAt);
+      expect(isDue(card, new Date(2026, 5, 10, 23, 59, 59))).toBe(false);
+      expect(isDue(card, new Date(2026, 5, 11, 0, 0))).toBe(true);
     }
   });
 
-  it('clamps values above 5 to 5', () => {
-    expect(normalizeQuality(10)).toBe(5);
-    expect(normalizeQuality(100)).toBe(5);
+  it('waits from the day after the last review until the due day', () => {
+    const waiting = (daysAhead: number, interval: number) =>
+      !isDue({ ...dueCard(interval), next_review: addDays(TODAY, daysAhead) }, TODAY);
+    expect([-1, 0, 1, 6, 7, 8].map((d) => waiting(d, 7))).toEqual([false, false, true, true, true, false]);
   });
 
-  it('clamps negative values to 0', () => {
-    expect(normalizeQuality(-1)).toBe(0);
-    expect(normalizeQuality(-50)).toBe(0);
+  it.each([
+    ['an unusable date', { interval: 120_000_000, next_review: new Date(NaN) }],
+    ['a date further away than its interval', { interval: 7, next_review: new Date(2031, 0, 1) }],
+  ])('is due, and moves again, with %s', (_, over) => {
+    const stuck = { ...dueCard(7), ...over };
+    expect(isDue(stuck, TODAY)).toBe(true);
+    const next = schedule(stuck, 'lapse', TODAY);
+    expect(isDue(next, TODAY)).toBe(false);
+    expect(isDue(next, addDays(TODAY, next.interval))).toBe(true);
+  });
+
+  it('stays due on every later day', () => {
+    expect(isDue(schedule(undefined, 'lapse', TODAY), new Date(2027, 0, 1))).toBe(true);
   });
 });
 
-describe('computeSM2Update — successful recall (quality ≥ 3)', () => {
-  it('first success (reps=0): interval → 1', () => {
-    const state: SM2State = { interval: INITIAL_INTERVAL, ease_factor: DEFAULT_EASE, repetitions: 0 };
-    const result = computeSM2Update(state, 5);
-    expect(result.interval).toBe(1);
-    expect(result.repetitions).toBe(1);
+describe('daylight saving changes (Europe/Madrid)', () => {
+  const originalTz = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = originalTz;
+    if (originalTz === undefined) delete process.env.TZ;
   });
 
-  it('second success (reps=1): interval → 6', () => {
-    const state: SM2State = { interval: 1, ease_factor: DEFAULT_EASE, repetitions: 1 };
-    const result = computeSM2Update(state, 5);
-    expect(result.interval).toBe(6);
-    expect(result.repetitions).toBe(2);
-  });
+  it.each([
+    ['spring, a 23-hour day', [2026, 2, 28], [2026, 2, 29], [2026, 2, 30]],
+    ['autumn, a 25-hour day', [2026, 9, 24], [2026, 9, 25], [2026, 9, 26]],
+  ] as const)('%s counts as one day', (_, before, change, after) => {
+    process.env.TZ = 'Europe/Madrid';
+    const at = ([y, m, d]: readonly [number, number, number], h: number, min = 0) =>
+      new Date(y, m, d, h, min);
+    // Guard: the clock really changes on that day.
+    expect(at(before, 12).getTimezoneOffset()).not.toBe(at(after, 12).getTimezoneOffset());
 
-  it('third success (reps=2): interval → round(prevInterval × ease)', () => {
-    const state: SM2State = { interval: 6, ease_factor: 2.5, repetitions: 2 };
-    const result = computeSM2Update(state, 5);
-    expect(result.interval).toBe(15); // round(6 * 2.5) = 15
-    expect(result.repetitions).toBe(3);
-  });
+    for (const hour of [0, 10, 23]) {
+      const first = schedule(undefined, 'lapse', at(before, hour, 30)); // 1 day
+      expect(isDue(first, at(before, 23, 59))).toBe(false);
+      expect(isDue(first, at(change, 0))).toBe(true);
 
-  it('subsequent successes keep multiplying by ease', () => {
-    let state: SM2State = { interval: 1, ease_factor: 2.5, repetitions: 0 };
-    // Simulate 4 successes. Ease factor increases by 0.1 each perfect recall,
-    // so the interval growth accelerates: 1 → 6 → 16 → 45.
-    for (const expected of [1, 6, 16, 45]) {
-      state = computeSM2Update(state, 5);
-      expect(state.interval).toBe(expected);
+      const second = schedule({ ...first, interval: 1, ease_factor: 1.3 }, 'partial', at(change, hour, 30)); // 2 days
+      expect(second.interval).toBe(2);
+      expect(isDue(second, at(after, 23, 59))).toBe(false);
+      expect(isDue(second, addDays(at(after, 0), 1))).toBe(true);
     }
   });
 
-  it('increases ease factor on perfect recall (quality=5)', () => {
-    const state: SM2State = { interval: 6, ease_factor: 2.5, repetitions: 2 };
-    const result = computeSM2Update(state, 5);
-    // EF formula: EF + 0.1 - (5-5)*(0.08 + (5-5)*0.02) = EF + 0.1
-    expect(result.ease_factor).toBeCloseTo(2.6, 5);
+  it('stores the due day at local noon on both sides of the change', () => {
+    process.env.TZ = 'Europe/Madrid';
+    const card = schedule(undefined, 'full', new Date(2026, 2, 26, 23, 30)); // change on the 29th
+    expect([card.next_review.getDate(), card.next_review.getHours()]).toEqual([2, 12]);
   });
 
-  it('decreases ease factor on marginal pass (quality=3)', () => {
-    const state: SM2State = { interval: 6, ease_factor: 2.5, repetitions: 2 };
-    const result = computeSM2Update(state, 3);
-    // EF formula: 2.5 + 0.1 - 2*(0.08 + 2*0.02) = 2.5 + 0.1 - 0.24 = 2.36
-    expect(result.ease_factor).toBeCloseTo(2.36, 5);
-  });
-
-  it('adjusts ease for quality=4 between q=3 and q=5', () => {
-    const state: SM2State = { interval: 6, ease_factor: 2.5, repetitions: 2 };
-    const result = computeSM2Update(state, 4);
-    // EF formula: 2.5 + 0.1 - 1*(0.08 + 1*0.02) = 2.5 + 0.1 - 0.10 = 2.5
-    expect(result.ease_factor).toBeCloseTo(2.5, 5);
-  });
-
-  it('never lets ease factor drop below 1.3', () => {
-    let state: SM2State = { interval: 6, ease_factor: 1.35, repetitions: 5 };
-    // Quality=3 repeatedly to drive EF down
-    state = computeSM2Update(state, 3);
-    // 1.35 + 0.1 - 2*(0.08 + 0.04) = 1.35 + 0.1 - 0.24 = 1.21 → clamped to 1.3
-    expect(state.ease_factor).toBe(MIN_EASE);
-  });
-});
-
-describe('computeSM2Update — failed recall (quality < 3)', () => {
-  it('resets interval to 1', () => {
-    const state: SM2State = { interval: 15, ease_factor: 2.5, repetitions: 5 };
-    const result = computeSM2Update(state, 0);
-    expect(result.interval).toBe(1);
-    expect(result.repetitions).toBe(0);
-  });
-
-  it('keeps the ease factor unchanged', () => {
-    const state: SM2State = { interval: 15, ease_factor: 2.36, repetitions: 5 };
-    const result = computeSM2Update(state, 0);
-    expect(result.ease_factor).toBe(2.36);
-  });
-
-  it('keeps the ease factor unchanged at quality=2', () => {
-    const state: SM2State = { interval: 15, ease_factor: 2.0, repetitions: 3 };
-    const result = computeSM2Update(state, 2);
-    expect(result.ease_factor).toBe(2.0);
-    expect(result.interval).toBe(1);
-    expect(result.repetitions).toBe(0);
-  });
-});
-
-describe('computeSM2Update — boolean back-compat path', () => {
-  it('true behaves as quality=5', () => {
-    const state: SM2State = { interval: 6, ease_factor: 2.5, repetitions: 2 };
-    const fromBool = computeSM2Update(state, normalizeQuality(true));
-    const fromInt = computeSM2Update(state, 5);
-    expect(fromBool).toEqual(fromInt);
-  });
-
-  it('false behaves as quality=0', () => {
-    const state: SM2State = { interval: 6, ease_factor: 2.5, repetitions: 2 };
-    const fromBool = computeSM2Update(state, normalizeQuality(false));
-    const fromInt = computeSM2Update(state, 0);
-    expect(fromBool).toEqual(fromInt);
+  it('keeps the due day when the device moves to the next time zone', () => {
+    process.env.TZ = 'Europe/Madrid';
+    const card = schedule(undefined, 'lapse', new Date(2026, 2, 28, 10)); // due on the 29th
+    process.env.TZ = 'Atlantic/Canary';
+    expect(isDue(card, new Date(2026, 2, 28, 22))).toBe(false);
+    expect(isDue(card, new Date(2026, 2, 29, 8))).toBe(true);
   });
 });

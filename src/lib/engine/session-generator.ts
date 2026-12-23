@@ -1,7 +1,7 @@
 import type { Language, ExerciseType, Category, Word } from '$lib/types';
 import { getWordCategories, wordHasImage } from '$lib/types';
 import { IMAGE_DEPENDENT_EXERCISES } from '$lib/exercises/registry';
-import { getDueWords } from './spaced-repetition';
+import { getDueGeoIds, getDueWords } from '$lib/db/cards';
 import { getRandomWords, getWordsByCategory, getCategoryWordCounts } from '$lib/db/words';
 import { getAccuracyByCategory } from '$lib/db/attempts';
 import { db } from '$lib/db/database';
@@ -9,7 +9,6 @@ import { getDifficultyLevel, weightedSampleByDifficulty } from './adaptive-diffi
 import { shuffleArray } from '$lib/utils/shuffle';
 import { getGeoBank, generateGeoSessionPlan } from '$lib/data/geo/geo-session';
 import { GEO_EXERCISE_TYPES, type MapExerciseType } from '$lib/data/geo/geo-data';
-import { getDueGeoIds } from './spaced-repetition';
 
 export interface SessionPlan {
   exerciseType: ExerciseType;
@@ -43,7 +42,7 @@ export function sortByDifficulty(words: Word[]): Word[] {
  *
  * Each bucket is sampled from its own category pool, so a multi-category
  * word can land in two buckets — sorting it twice would record two attempts
- * and two SM-2 updates for one stimulus, so dedupe by id across buckets.
+ * for one stimulus, so dedupe by id across buckets.
  * Shuffle before capping so trimming to `wordCount` doesn't systematically
  * drop words from the later buckets. The component derives the bins from
  * the final words' own categories, so deduping can never collapse the list

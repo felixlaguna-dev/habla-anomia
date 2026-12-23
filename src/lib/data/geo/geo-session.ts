@@ -12,6 +12,7 @@ import type { GeoEntity, FigureData } from '$lib/types/figure-types';
 import type { ExerciseType, Language, Word } from '$lib/types';
 import { GEO_BANKS, getGeoEntity, geoName, type MapExerciseType } from './geo-data';
 import { wordDifficultyWeight, weightedPickIndex } from '$lib/engine/adaptive-difficulty';
+import { regionIdsOf } from '$lib/utils/figure';
 import { shuffleArray } from '$lib/utils/shuffle';
 
 /** The static entity bank of a map exercise (empty for non-map types). */
@@ -236,11 +237,10 @@ export function buildGeoOptions(
  * member provinces.
  */
 export function highlightRegionIds(entity: GeoEntity, map: FigureData): string[] {
-  if (map.groups?.[entity.regionId]) return map.groups[entity.regionId];
   if (entity.kind === 'community') {
     return getGeoBank('spain-map')
       .filter((e) => e.kind === 'province' && e.parentId === entity.id)
       .map((e) => e.regionId);
   }
-  return [entity.regionId];
+  return regionIdsOf(entity.regionId, map);
 }

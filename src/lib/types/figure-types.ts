@@ -49,8 +49,14 @@ export interface GeoEntity extends FigureEntity<GeoKind> {
   parentId?: string;
 }
 
-/** One askable bone. Its body region is the figure view that frames it (see `boneViews`). */
+/** One askable bone. Its body region is the figure view that frames it (see `viewsShowing`). */
 export type BoneEntity = FigureEntity<'bone'>;
+
+/**
+ * Region paths keyed by region id (e.g. 'esp', 'femur'). Regions of one layer
+ * never cover each other; at most they share a border.
+ */
+export type FigureLayer = Record<string, string>;
 
 /**
  * Shared figure layout, emitted by scripts/generate-geo-maps.mjs and
@@ -61,23 +67,29 @@ export interface FigureInset {
   id: string;
   /** Frame rectangle in the parent SVG's coordinate space. */
   frame: { x: number; y: number; w: number; h: number };
-  /** Transform placing the inset regions into the frame. */
-  transform: string;
-  regions: Record<string, string>;
+  /** Placement of the inset regions in the frame: scaled, then moved by x, y. */
+  transform: { x: number; y: number; scale: number };
+  regions: FigureLayer;
 }
 
 export interface FigureView {
   /** Replaces the figure's viewBox to show this part enlarged. */
   viewBox: string;
-  /** Regions framed whole; of a paired region, at least one side. */
+  /**
+   * The regions this view is made for. Of a paired bone it may frame one side
+   * only; a region too far-flung for it is not framed whole (see `viewsShowing`).
+   */
   regions: string[];
 }
 
 export interface FigureData {
   /** SVG viewBox for the whole figure. */
   viewBox: string;
-  /** Main-frame region paths keyed by region id (e.g. 'esp', 'vi'). */
-  regions: Record<string, string>;
+  /**
+   * Main-frame regions as a stack of layers, back to front. A map is a single
+   * layer; every bone is a layer of its own, because bones cover each other.
+   */
+  layers: FigureLayer[];
   /** Group ids → member region ids (world: continents + the Russia pair). */
   groups?: Record<string, string[]>;
   /** Extra frames (Canarias; Ceuta; Melilla) with their own zoomed regions. */

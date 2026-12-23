@@ -304,9 +304,8 @@ function buildSkeleton(svg) {
 
   return {
     viewBox: viewBoxOf(Object.values(subpathsOf).flat()),
-    regions: Object.fromEntries(
-      Object.entries(subpathsOf).map(([region, subpaths]) => [region, toPath(subpaths)])
-    ),
+    // Neighbouring bones all overlap a little, so each one is its own layer.
+    layers: Object.entries(subpathsOf).map(([region, subpaths]) => ({ [region]: toPath(subpaths) })),
     groups: GROUPS,
     views: Object.fromEntries(views),
   };
@@ -321,7 +320,7 @@ const banner = `/**
  * version by Mikael Häggström. Public domain, via Wikimedia Commons. Modified.
  * https://commons.wikimedia.org/wiki/File:Human_skeleton_front_-_no_labels.svg
  *
- * One path per bone, both sides merged, in drawing order. Region ids are
+ * One path per bone, both sides merged, stacked back to front. Region ids are
  * documented in src/lib/data/anatomy/bone-data.ts; \`context\` is scenery no
  * bone refers to. Import this module dynamically so the main bundle never
  * pays for it.
@@ -337,5 +336,5 @@ await mkdir(OUT_DIR, { recursive: true });
 await writeFile(path.join(OUT_DIR, OUT_FILE), ts);
 console.log(
   `${OUT_FILE}: ${(Buffer.byteLength(ts) / 1024).toFixed(1)} KB, ` +
-    `${Object.keys(skeleton.regions).length} regions, ${Object.keys(skeleton.views).length} views`
+    `${skeleton.layers.length} regions, ${Object.keys(skeleton.views).length} views`
 );

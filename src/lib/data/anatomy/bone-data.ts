@@ -20,7 +20,7 @@
  * in Euskaltzaindiaren Hiztegia. `ipurtezurra` is left out on purpose: it is
  * used for the sacrum but defined as the bone where the spine ends (coccyx).
  */
-import type { BoneEntity, FigureData, LocaleNames } from '$lib/types/figure-types';
+import type { BoneEntity, LocaleNames } from '$lib/types/figure-types';
 
 export const BONES: readonly BoneEntity[] = [
   // ── Tier 1 ──
@@ -60,18 +60,6 @@ export const CONFUSABLE_BONES: readonly (readonly [string, string])[] = [
   ['bone-radius', 'bone-ulna'],
   ['bone-metacarpals', 'bone-metatarsals'],
 ];
-
-/**
- * The close-up views that show a bone. The figure is the only record of this,
- * because its view boxes are computed from the regions they frame. The phalanges
- * have two views (hand and foot), every other bone one.
- */
-export function boneViews(bone: BoneEntity, figure: FigureData): string[] {
-  const regionIds = figure.groups?.[bone.regionId] ?? [bone.regionId];
-  return Object.entries(figure.views ?? {})
-    .filter(([, view]) => regionIds.some((id) => view.regions.includes(id)))
-    .map(([id]) => id);
-}
 
 function bone(
   regionId: string, difficulty: 1 | 2 | 3, names: LocaleNames, acceptedNames?: string[]

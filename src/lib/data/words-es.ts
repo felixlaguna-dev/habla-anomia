@@ -7,7 +7,7 @@ import type { Word } from '$lib/types';
  * changes, so existing installs pick up changes to this file. See
  * src/lib/db/words.ts seedWords().
  */
-export const WORDS_ES_VERSION = 3;
+export const WORDS_ES_VERSION = 4;
 
 export const WORDS_ES: Word[] = [
   // ==========================================
@@ -1304,7 +1304,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/esparrago.webp',
-    definition: 'Brote tierno de la planta del espárrago, largo y delgado, de color verde o blanco.',
+    definition: 'Brote tierno y comestible de una planta de huerta, largo y delgado, de color verde o blanco.',
     features: {
       category: 'food',
       function: 'alimentar, guarnición',
@@ -1388,7 +1388,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/judia.webp',
-    definition: 'Legumbre de vaina verde alargada, también llamada judía verde.',
+    definition: 'Legumbre de vaina verde, larga y estrecha, que se come cocida.',
     features: {
       category: 'food',
       function: 'alimentar, guarnición',
@@ -2863,7 +2863,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/contenedor.webp',
-    definition: 'Contenedor grande de basura situado en la calle o en espacios exteriores.',
+    definition: 'Recipiente grande para tirar la basura, situado en la calle o en espacios exteriores.',
     features: {
       category: 'household',
       function: 'recoger basura a gran escala',
@@ -7933,34 +7933,6 @@ export const WORDS_ES: Word[] = [
 ,
 
 {
-  id: 'es-emotions-010',
-    word: 'enfadado',
-    categories: ['emotions'],
-    language: 'es',
-    image_url: '/images/words/enfadado.webp',
-    has_image: true,
-    definition: 'Que siente enfado, furia o irritación ante algo.',
-  features: {
-    category: 'emotions',
-    function: 'Expresa enfado o molestia ante una situación injusta.',
-    location: 'Se siente en el cuerpo y la mente.',
-    properties: 'Es una emoción intensa, desagradable y activa.',
-    associations: 'furia, rabia, ira, gritar, puño',
-  },
-  phonetic: {
-    first_sound: '/e/',
-    syllables: 4,
-    rhyming_word: 'cruzado',
-    first_phonemes: '/eno/',
-  },
-  difficulty: 1,
-  tags: ['emociones', 'negativo', 'básico', 'estado de ánimo', 'frecuente'],
-  sentence: 'Está muy _____ porque lo criticaron sin razón.',
-  opposite: 'tranquilo',
-  synonyms: ['furioso', 'irritado', 'indignado'],
-},
-
-{
   id: 'es-emotions-018',
   word: 'aburrido',
   categories: ['emotions'],
@@ -8063,7 +8035,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["familia", "parientes", "nacimientos"],
     sentence: 'Mi _____ y yo somos exactamente iguales.',
-    opposite: 'gemela',
+    opposite: '',
     synonyms: ["mellizo"],
   },
 
@@ -8293,7 +8265,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["herramientas", "seguridad", "ferreter\u00eda"],
     sentence: 'Puse un _____ en la puerta del jardín para mayor seguridad.',
-    opposite: 'llave',
+    opposite: '',
     synonyms: ["cerradura port\u00e1til"],
   },
 
@@ -8454,7 +8426,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["clima", "fr\u00edo", "invierno"],
     sentence: 'Esta mañana había _____ en el parabrisas del coche.',
-    opposite: 'deshielo',
+    opposite: '',
     synonyms: ["hielo cristalino", "congelaci\u00f3n"],
   },
 
@@ -8477,7 +8449,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["clima", "nieve", "tormenta"],
     sentence: 'La _____ de ayer dejó medio metro de nieve en la calle.',
-    opposite: 'brisa',
+    opposite: '',
     synonyms: ["tormenta de nieve", "nevasca"],
   },
 
@@ -8523,7 +8495,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["clima", "tiempo", "atardecer"],
     sentence: 'El _____ de hoy fue el más hermoso del año.',
-    opposite: 'alba',
+    opposite: '',
     synonyms: ["atardecer", "ocaso", "anochecer"],
   },
 
@@ -8592,7 +8564,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["clima", "polvo", "desierto"],
     sentence: 'La _____ del Sahara cubrió la ciudad de polvo rojizo.',
-    opposite: 'claridad',
+    opposite: '',
     synonyms: ["polvo en suspensi\u00f3n"],
   },
 
@@ -8615,7 +8587,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["clima", "lluvia", "naturaleza"],
     sentence: 'Está cayendo una _____ desde primera hora de la mañana.',
-    opposite: 'tormenta',
+    opposite: '',
     synonyms: ["lloviznilla", "gar\u00faa", "orvallo"],
   },
 
@@ -9003,7 +8975,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["ropa", "calzado", "verano"],
     sentence: 'En verano me gusta llevar _____ porque son muy fresquitas.',
-    opposite: 'botas',
+    opposite: '',
     synonyms: ["esparte\u00f1as"],
   },
 
@@ -9026,7 +8998,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ["ropa", "calzado", "deporte"],
     sentence: 'Me compré unas _____ nuevas para ir al gimnasio.',
-    opposite: 'tacones',
+    opposite: '',
     synonyms: ["deportivas", "zapatillas de deporte"],
   },
 
@@ -9611,7 +9583,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/carpeta.webp',
     has_image: true,
-    definition: 'Carpeta para guardar hojas y documentos.',
+    definition: 'Funda de cartón o plástico para guardar hojas y documentos.',
     features: {
       category: 'school',
       function: 'Se usa en la escuela para aprender.',
@@ -9703,7 +9675,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/cuerda.webp',
     has_image: true,
-    definition: 'Cuerda para saltar o trepar en deportes.',
+    definition: 'Conjunto de hilos trenzados, largo y flexible, que sirve para atar, saltar o trepar.',
     features: {
       category: 'sports',
       function: 'Para practicar deporte.',
@@ -10776,7 +10748,7 @@ export const WORDS_ES: Word[] = [
     categories: ['school'],
     language: 'es',
     image_url: '/images/words/colores.webp',
-    definition: 'Lápices de diferentes colores para pintar.',
+    definition: 'Lápices de distintos tonos para pintar y dibujar.',
     features: { category: 'school', function: 'Pintar dibujos con colores.', location: 'En el estuche del alumno.', properties: 'Caja con muchos lápices de colores.', associations: 'lápiz, pintar, dibujar, rojo, azul' },
     phonetic: { first_sound: '/k/', syllables: 3, rhyming_word: 'valores', first_phonemes: '/ko/' },
     difficulty: 1,

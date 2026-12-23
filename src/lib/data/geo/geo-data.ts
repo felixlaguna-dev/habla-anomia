@@ -137,13 +137,13 @@ export const GEO_ENTITIES: GeoEntity[] = [
   provinceCapital('vi', 6, n('Vitoria-Gasteiz', { eu: 'Gasteiz' })),
   provinceCapital('bi', 6, n('Bilbao', { eu: 'Bilbo' })),
   provinceCapital('ss', 6, n('Donostia-San Sebastián', { ca: 'Sant Sebastià', eu: 'Donostia', en: 'San Sebastián' })),
-  provinceCapital('c', 6, n('Santiago de Compostela')),
   provinceCapital('o', 6, n('Oviedo')),
   provinceCapital('s', 6, n('Santander')),
   provinceCapital('na', 6, n('Pamplona', { eu: 'Iruña' })),
   provinceCapital('pm', 6, n('Palma')),
-  provinceCapital('ba', 7, n('Mérida')),
+  provinceCapital('gc', 6, n('Las Palmas de Gran Canaria')),
   provinceCapital('lo', 7, n('Logroño')),
+  provinceCapital('cs', 7, n('Castellón de la Plana', { ca: 'Castelló de la Plana' })),
 
   // ── World · Tiers 4/5: countries (sovereign states in the 110m basemap) ──
 
@@ -556,15 +556,6 @@ export type MapExerciseType = keyof typeof GEO_BANKS;
 export const GEO_EXERCISE_TYPES: readonly MapExerciseType[] = Object.keys(GEO_BANKS) as MapExerciseType[];
 
 const ENTITIES_BY_ID = new Map(GEO_ENTITIES.map((e) => [e.id, e]));
-
-/**
- * True when `id` belongs to the static geo banks — the one cheap predicate the
- * word-side queries use to keep geo pseudo-words out of word budgets
- * (see getDueWords) while geo sessions keep their own queue (getDueGeoIds).
- */
-export function isGeoEntityId(id: string): boolean {
-  return ENTITIES_BY_ID.has(id);
-}
 
 /** Look up a geo entity by id (pseudo-Word.id == GeoEntity.id). */
 export function getGeoEntity(id: string): GeoEntity | undefined {

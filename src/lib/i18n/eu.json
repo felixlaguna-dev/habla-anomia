@@ -41,6 +41,7 @@
       "short_name": "Izendatu",
       "description": "Begiratu irudia eta esan edo idatzi zer den",
       "what_is_this": "Zer da hau?",
+      "what_action": "Zer ekintza da hau?",
       "hint": "Pista",
       "hints": {
         "category": "Kategoria: {value}",
@@ -129,8 +130,8 @@
       "name": "Aurkakoak eta sinonimoak",
       "short_name": "Aurkakoak",
       "description": "Bilatu hitz aurkakoak edo antzeko esanahia dutenak",
-      "opposite_of": "Zein da honen aurkakoa?",
-      "synonym_of": "Zein hitzek esan nahi du gauza bera?",
+      "opposite_of": "Zein da '{word}' hitzaren aurkakoa?",
+      "synonym_of": "Zein hitzek du '{word}' hitzaren esanahi bera?",
       "what_means_same": "Zein hitzek esan nahi du gauza bera?",
       "opposites": "Aurkakoak",
       "synonyms": "Sinonimoak"
@@ -165,7 +166,9 @@
       "statement_location": "Hemen aurkitzen da: {value}",
       "statement_function": "Bere funtzioa da: {value}",
       "correction_true": "Bai — {text}",
-      "correction_false": "Ez — {text}"
+      "correction_false_category": "Ez. Egia esan, kategoria hau da: {value}",
+      "correction_false_location": "Ez. Egia esan, hemen aurkitzen da: {value}",
+      "correction_false_function": "Ez. Egia esan, bere funtzioa da: {value}"
     },
     "world_map": {
       "name": "Munduko mapa",

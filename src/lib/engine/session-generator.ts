@@ -2,7 +2,7 @@ import type { Language, ExerciseType, Category, Word } from '$lib/types';
 import { getWordCategories, wordHasImage } from '$lib/types';
 import { IMAGE_DEPENDENT_EXERCISES } from '$lib/exercises/registry';
 import { getDueWords } from './spaced-repetition';
-import { getRandomWords, getWordsByCategory, getWordById, getCategoryWordCounts } from '$lib/db/words';
+import { getRandomWords, getWordsByCategory, getCategoryWordCounts } from '$lib/db/words';
 import { getAccuracyByCategory } from '$lib/db/attempts';
 import { db } from '$lib/db/database';
 import { getDifficultyLevel, weightedSampleByDifficulty } from './adaptive-difficulty';
@@ -76,9 +76,10 @@ function pickWeighted(words: Word[], level: number, n: number): Word[] {
  *
  * Priority order:
  *   1. Due words from the spaced repetition queue (these BYPASS the difficulty
- *      cap — if SM-2 says a hard word is due, the user has seen it before)
+ *      cap — only words the user has already practised can be due)
  *   2. Words from the user's weakest categories
  *   3. Random words to fill the remaining slots
+ * Never-seen words are new, not due: they enter through steps 2 and 3.
  *
  * Candidate pools (except due words) are drawn via Gaussian-weighted sampling
  * centered on the user's per-exercise-type adaptive difficulty level (see
@@ -216,17 +217,17 @@ export async function generateSession(
   let weightedCategoryPool: Word[] | null = null;
 
   // ── 1. Priority: due words from spaced repetition (bypass cap) ───────
-  // SM-2 already deemed these due — the user has seen them, so difficulty is
-  // secondary to review timing. When drilling a category, only due words from
-  // it qualify.
-  const dueIds = await getDueWords(language, wordCount);
-  for (const id of dueIds) {
-    if (selectedIds.size >= wordCount) break;
-    const word = await getWordById(id);
-    if (word && (!needsImage || wordHasImage(word)) && inCategory(word)) {
-      selectedIds.add(id);
-      words.push(word);
-    }
+  // Only words with an SR card can be due, i.e. the user has practised them, so
+  // difficulty is secondary to review timing. When drilling a category, only
+  // due words from it qualify.
+  const dueWords = await getDueWords(
+    language,
+    wordCount,
+    (w) => (!needsImage || wordHasImage(w)) && inCategory(w)
+  );
+  for (const word of dueWords) {
+    selectedIds.add(word.id);
+    words.push(word);
   }
 
   // ── 2. Fill from weak categories ─────────────────────────────────────

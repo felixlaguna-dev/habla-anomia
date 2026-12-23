@@ -41,6 +41,7 @@
       "short_name": "Name",
       "description": "Look at the picture and say or write what it is",
       "what_is_this": "What is this?",
+      "what_action": "What action is this?",
       "hint": "Hint",
       "hints": {
         "category": "Category: {value}",
@@ -129,8 +130,8 @@
       "name": "Opposites and synonyms",
       "short_name": "Opposites",
       "description": "Find opposite words or words with similar meanings",
-      "opposite_of": "What is the opposite of?",
-      "synonym_of": "What word means the same as?",
+      "opposite_of": "What is the opposite of '{word}'?",
+      "synonym_of": "What word means the same as '{word}'?",
       "what_means_same": "What word means the same?",
       "opposites": "Opposites",
       "synonyms": "Synonyms"
@@ -165,7 +166,9 @@
       "statement_location": "It is found in: {value}",
       "statement_function": "Its function is: {value}",
       "correction_true": "Yes — {text}",
-      "correction_false": "No — {text}"
+      "correction_false_category": "No. Actually, it belongs to the category: {value}",
+      "correction_false_location": "No. Actually, it is found in: {value}",
+      "correction_false_function": "No. Actually, its function is: {value}"
     },
     "world_map": {
       "name": "The world map",

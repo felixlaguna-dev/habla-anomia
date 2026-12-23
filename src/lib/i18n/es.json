@@ -41,6 +41,7 @@
       "short_name": "Nombra",
       "description": "Mira la imagen y elige la palabra correcta",
       "what_is_this": "¿Qué es esto?",
+      "what_action": "¿Qué acción es esta?",
       "hint": "Pista",
       "hints": {
         "category": "Categoría: {value}",
@@ -129,8 +130,8 @@
       "name": "Opuestos y sinónimos",
       "short_name": "Opuestos",
       "description": "Encuentra palabras relacionadas",
-      "opposite_of": "¿Cuál es lo opuesto de?",
-      "synonym_of": "¿Qué palabra significa lo mismo que?",
+      "opposite_of": "¿Cuál es el opuesto de '{word}'?",
+      "synonym_of": "¿Qué palabra significa lo mismo que '{word}'?",
       "what_means_same": "¿Qué palabra significa lo mismo?",
       "opposites": "Opuestos",
       "synonyms": "Sinónimos"
@@ -165,7 +166,9 @@
       "statement_location": "Se encuentra en: {value}",
       "statement_function": "Su función es: {value}",
       "correction_true": "Sí — {text}",
-      "correction_false": "No — {text}"
+      "correction_false_category": "No. En realidad, es de la categoría: {value}",
+      "correction_false_location": "No. En realidad, se encuentra en: {value}",
+      "correction_false_function": "No. En realidad, su función es: {value}"
     },
     "world_map": {
       "name": "El mapa del mundo",

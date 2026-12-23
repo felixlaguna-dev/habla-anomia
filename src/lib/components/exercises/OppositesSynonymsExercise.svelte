@@ -103,9 +103,9 @@
   let promptText = $derived.by(() => {
     if (!currentWord) return '';
     if (mode === 'opposites') {
-      return `${$t('exercises.opposites_synonyms.opposite_of')} '${currentWord.word}'?`;
+      return $t('exercises.opposites_synonyms.opposite_of', { word: currentWord.word });
     }
-    return `${$t('exercises.opposites_synonyms.synonym_of')} '${currentWord.word}'?`;
+    return $t('exercises.opposites_synonyms.synonym_of', { word: currentWord.word });
   });
 
   // Build multiple-choice options. Distractors come from other words'

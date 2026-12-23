@@ -128,15 +128,18 @@ export async function getAccuracyByCategory(
 }
 
 /**
- * Calculate accuracy grouped by exercise type for a language.
+ * Calculate accuracy grouped by exercise type for a language, optionally
+ * counting only attempts made before `before`.
  * Returns an array of { exercise_type, accuracy, correct, total }.
  */
 export async function getAccuracyByExercise(
-  language: Language
+  language: Language,
+  before?: Date
 ): Promise<Array<{ exercise_type: ExerciseType; accuracy: number; correct: number; total: number }>> {
   const attempts = await db.attempts
     .where('language')
     .equals(language)
+    .filter(a => !before || new Date(a.timestamp) < before)
     .toArray();
 
   const grouped = new Map<ExerciseType, { correct: number; total: number }>();

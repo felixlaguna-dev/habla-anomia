@@ -12,7 +12,8 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
     "test": "vitest run",
-    "generate:geo-maps": "node scripts/generate-geo-maps.mjs"
+    "generate:geo-maps": "node scripts/generate-geo-maps.mjs",
+    "generate:skeleton": "node scripts/generate-skeleton.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "3.0.8",

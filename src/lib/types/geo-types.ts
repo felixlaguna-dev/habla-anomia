@@ -1,4 +1,4 @@
-// Types for the static geography data (map-naming exercises).
+// Types for the static figure data: maps (geography) and the skeleton (anatomy).
 
 import type { Language } from '$lib/types';
 export type { Language } from '$lib/types';
@@ -15,21 +15,29 @@ export type GeoKind =
   | 'province-capital';
 
 /**
- * One askable geography fact. `difficulty` IS the tier (see geo-data.ts
- * header). `mapRegionId` links to the generated path data; capital entities
- * reuse their parent's region so the question highlights the parent shape.
+ * One askable part of a figure — the shape every figure game shares, whatever
+ * the figure shows. `mapRegionId` links it to the generated path data.
  */
-export interface GeoEntity {
+export interface FigureEntity<Kind extends string> {
   /** Stable, language-independent id — doubles as the pseudo-Word id. */
   id: string;
-  kind: GeoKind;
+  kind: Kind;
   names: LocaleNames;
-  /**
-   * The tier, stretched so the ramp drills the simple concepts hard:
-   * 1 = continents/communities · 4–5 = countries/provinces · 6–7 = capitals.
-   * The gap below 4 keeps early levels serving continents almost exclusively.
-   */
+  /** The tier; each bank documents its own ladder. */
   difficulty: number;
+  /** Region (or group) id in the figure's generated path module. */
+  mapRegionId: string;
+}
+
+/**
+ * One askable geography fact. The tier ladder is stretched so the ramp drills
+ * the simple concepts hard (see geo-data.ts header):
+ * 1 = continents/communities · 4–5 = countries/provinces · 6–7 = capitals.
+ * The gap below 4 keeps early levels serving continents almost exclusively.
+ * Capital entities reuse their parent's region so the question highlights the
+ * parent shape.
+ */
+export interface GeoEntity extends FigureEntity<GeoKind> {
   /** country → continent, capital → country, province → community. */
   parentId?: string;
   /**
@@ -38,11 +46,18 @@ export interface GeoEntity {
    * is the one displayed; siblings are never offered as distractors.
    */
   capitals?: string[];
-  /** Region (or group) id in geo-paths-world.ts / geo-paths-spain.ts. */
-  mapRegionId: string;
 }
 
-/** Shared viewBox + region/group/inset layout emitted by scripts/generate-geo-maps.mjs. */
+/** One askable bone. Its body region is the figure view that frames it (see `boneViews`). */
+export interface BoneEntity extends FigureEntity<'bone'> {
+  /** Other correct names, in any locale — never offered as distractors. */
+  acceptedNames: string[];
+}
+
+/**
+ * Shared figure layout, emitted by scripts/generate-geo-maps.mjs and
+ * scripts/generate-skeleton.mjs.
+ */
 export interface GeoMapInset {
   /** Inset id — the keyed-each key; frames carry no label (labels would leak answers). */
   id: string;
@@ -51,6 +66,13 @@ export interface GeoMapInset {
   /** Transform placing the inset regions into the frame. */
   transform: string;
   regions: Record<string, string>;
+}
+
+export interface GeoMapView {
+  /** Replaces the figure's viewBox to show this part enlarged. */
+  viewBox: string;
+  /** Regions framed whole; of a paired region, at least one side. */
+  regions: string[];
 }
 
 export interface GeoMapData {
@@ -62,4 +84,6 @@ export interface GeoMapData {
   groups?: Record<string, string[]>;
   /** Extra frames (Canarias; Ceuta; Melilla) with their own zoomed regions. */
   insets?: GeoMapInset[];
+  /** Close-ups: view id → a tighter viewBox on the same regions, and what it frames. */
+  views?: Record<string, GeoMapView>;
 }

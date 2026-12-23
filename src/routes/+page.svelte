@@ -6,8 +6,7 @@
   import { getAllSettings, getStreakInfo } from '$lib/db';
   import { getCategoriesWithEnoughWords, awaitSeedReady, DRILLABLE_CATEGORY_MIN } from '$lib/db/words';
   import { getSRStats } from '$lib/db/cards';
-  import { getLastPracticeDate, getTodaysFailures } from '$lib/db/attempts';
-  import { getWeakCategories } from '$lib/engine/session-generator';
+  import { getLastPracticeDate, getTodaysFailedIds, getWeakestCategory } from '$lib/db/attempts';
   import { isReturning } from '$lib/engine/practice-time';
   import { getDailyPlan, type DailyPlanEntry } from '$lib/engine/daily-plan';
   import { EXERCISE_REGISTRY, EXERCISE_TYPES, getExerciseMeta, TTS_REQUIRED_EXERCISES, type ExerciseMeta } from '$lib/exercises/registry';
@@ -105,14 +104,14 @@
 
       await awaitSeedReady();
 
-      const [streakInfo, sessions, srStats, cats, failures, planEntries, weakCats, lastPractice] = await Promise.all([
+      const [streakInfo, sessions, srStats, cats, failedIds, planEntries, weakest, lastPractice] = await Promise.all([
         getStreakInfo(),
         getSessions(language, 100),
         getSRStats(language),
         getCategoriesWithEnoughWords(language, DRILLABLE_CATEGORY_MIN, true),
-        getTodaysFailures(language),
+        getTodaysFailedIds(language),
         getDailyPlan(language, availableTypes),
-        getWeakCategories(language, 1),
+        getWeakestCategory(language),
         getLastPracticeDate(language)
       ]);
 
@@ -120,7 +119,7 @@
       streakCurrent = streakInfo.current;
       dueCount = srStats.due;
       practiceCategories = cats;
-      todayFailuresCount = [...failures.values()].reduce((sum, words) => sum + words.length, 0);
+      todayFailuresCount = [...failedIds.values()].reduce((sum, ids) => sum + ids.size, 0);
 
       completedTodayTypes = completedTypesToday(sessions);
 
@@ -131,10 +130,7 @@
         accuracy = Math.round(recent10.reduce((sum, s) => sum + s.accuracy, 0) / recent10.length);
       }
 
-      // Weakest category from getWeakCategories (sorted ascending with tie-breaking)
-      if (weakCats.length > 0) {
-        weakestCategory = weakCats[0];
-      }
+      weakestCategory = weakest;
 
       dailyPlan = planEntries.map(toPlanItem);
 

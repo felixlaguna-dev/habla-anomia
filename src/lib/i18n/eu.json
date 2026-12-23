@@ -189,6 +189,14 @@
       "prompt_capital": "Zein da {name}(r)en hiriburua?",
       "figure_label": "Eremu bat nabarmenduta duen Espainiako mapa"
     },
+    "figures": {
+      "prompt_bone": "Zein hezur dago nabarmenduta?",
+      "prompt_place": "Aurkitu: {name}",
+      "belongs_to": {
+        "continent": "Kontinentea: {name}",
+        "community": "Erkidegoa: {name}"
+      }
+    },
     "hints_used": "{used} / {total} erabilita",
     "hints_legend": "Erabilitako laguntzak: {used} / {total}"
   },
@@ -362,6 +370,7 @@
     "skip": "Saltatu",
     "close": "Itxi",
     "loading": "Kargatzen...",
+    "load_failed": "Ezin izan da kargatu. Egiaztatu interneteko konexioa eta saiatu berriro.",
     "of": "-(e)tik",
     "cancel": "Utzi",
     "no_words": "Ez dago hitzik erabilgarri ariketa honetarako.",
@@ -409,6 +418,7 @@
   },
   "review": {
     "title": "Berrikusi gaurko akatsak",
+    "not_loaded": "Kargatu gabe: {count}. Egiaztatu interneteko konexioa.",
     "group_progress": "Ariketa {current} / {total}",
     "cleared": "Gainditutako hitzak: {count}",
     "remaining": "Falta diren hitzak: {count}",

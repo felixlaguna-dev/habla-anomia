@@ -1,4 +1,5 @@
 import { getAccuracyByExercise } from '$lib/db/attempts';
+import { getExerciseMeta } from '$lib/exercises/registry';
 import type { ExerciseType, Language } from '$lib/types';
 
 /** Number of exercises recommended per day. */
@@ -12,7 +13,8 @@ export interface DailyPlanEntry {
 
 /**
  * Today's recommended exercises: untried types first (in `availableTypes`
- * order), then the weakest of the tried ones.
+ * order), then the weakest of the tried ones. Naming exercises are listed before
+ * the others: rehearsing a name first would spoil its review.
  *
  * Derived only from attempts made before today, so practising never changes
  * the plan it belongs to: completed exercises stay in it and count as done.
@@ -32,7 +34,9 @@ export async function getDailyPlan(
     .sort((a, b) => a.accuracy - b.accuracy)
     .map((a) => a.exercise_type);
 
+  const isSupport = (type: ExerciseType) => getExerciseMeta(type)!.trialKind !== 'naming';
   return [...untried, ...weakestFirst]
     .slice(0, PLAN_SIZE)
+    .sort((a, b) => Number(isSupport(a)) - Number(isSupport(b)))
     .map((type) => ({ type, tried: triedTypes.has(type) }));
 }

@@ -189,6 +189,14 @@
       "prompt_capital": "¿Cuál es la capital de {name}?",
       "figure_label": "Mapa de España con una zona resaltada"
     },
+    "figures": {
+      "prompt_bone": "¿Qué hueso está resaltado?",
+      "prompt_place": "Encuentra: {name}",
+      "belongs_to": {
+        "continent": "Continente: {name}",
+        "community": "Comunidad: {name}"
+      }
+    },
     "hints_used": "{used} de {total} usadas",
     "hints_legend": "Pistas usadas: {used} de {total}"
   },
@@ -362,6 +370,7 @@
     "skip": "Saltar",
     "close": "Cerrar",
     "loading": "Cargando...",
+    "load_failed": "No se ha podido cargar. Comprueba la conexión a internet y vuelve a intentarlo.",
     "of": "de",
     "cancel": "Cancelar",
     "no_words": "No hay palabras disponibles para este ejercicio.",
@@ -409,6 +418,7 @@
   },
   "review": {
     "title": "Repasar fallos de hoy",
+    "not_loaded": "Sin cargar: {count}. Comprueba la conexión a internet.",
     "group_progress": "Ejercicio {current} de {total}",
     "cleared": "Palabras superadas: {count}",
     "remaining": "Palabras pendientes: {count}",

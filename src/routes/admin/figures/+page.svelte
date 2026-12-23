@@ -1,50 +1,43 @@
 <script lang="ts">
   import { Figure } from '$lib/components/exercises/shared';
-  import { BONES } from '$lib/data/anatomy/bone-data';
-  import { GEO_BANKS } from '$lib/data/geo/geo-data';
-  import { highlightRegionIds } from '$lib/data/geo/geo-session';
+  import { FIGURE_BANKS, regionsOf, type FigureBank } from '$lib/exercises/sources/figures';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { FigureData } from '$lib/types/figure-types';
-  import { regionIdsOf, viewsShowing } from '$lib/utils/figure';
+  import { viewsShowing } from '$lib/utils/figure';
 
   /** What the page needs of an entity, whichever bank it comes from. */
   type Entry = { id: string; name: string; kind: string; regions: (figure: FigureData) => string[] };
-  type Subject = { title: string; accent: string; load: () => Promise<FigureData>; entries: Entry[] };
+  type Subject = { title: string; accent: string; bank: FigureBank; entries: Entry[] };
 
-  // Capitals highlight the shape of their country or province, already listed.
-  const geoEntries = (type: 'world-map' | 'spain-map'): Entry[] =>
-    GEO_BANKS[type]
+  const entriesOf = (bank: FigureBank, kindOf: (e: FigureBank['entities'][number]) => string): Entry[] =>
+    bank.entities
+      // Capitals highlight the shape of their country or province, already listed.
       .filter((e) => e.kind !== 'capital' && e.kind !== 'province-capital')
       .map((e) => ({
         id: e.id,
         name: e.names.es,
-        kind: e.kind,
-        regions: (figure) => highlightRegionIds(e, figure),
+        kind: kindOf(e),
+        regions: (figure) => regionsOf(e, bank.entities, figure),
       }));
 
   const SUBJECTS: Record<string, Subject> = {
     skeleton: {
       title: 'Skeleton',
       accent: 'var(--primary)',
-      load: () => import('$lib/data/anatomy/skeleton-paths').then((m) => m.SKELETON_FIGURE),
-      entries: BONES.map((b) => ({
-        id: b.id,
-        name: b.names.es,
-        kind: `tier ${b.difficulty}`,
-        regions: (figure) => regionIdsOf(b.regionId, figure),
-      })),
+      bank: FIGURE_BANKS.skeleton,
+      entries: entriesOf(FIGURE_BANKS.skeleton, (e) => `tier ${e.difficulty}`),
     },
     world: {
       title: 'World',
       accent: getExerciseMeta('world-map')!.color,
-      load: () => import('$lib/data/geo/geo-paths-world').then((m) => m.GEO_MAP_WORLD),
-      entries: geoEntries('world-map'),
+      bank: FIGURE_BANKS.world,
+      entries: entriesOf(FIGURE_BANKS.world, (e) => e.kind),
     },
     spain: {
       title: 'Spain',
       accent: getExerciseMeta('spain-map')!.color,
-      load: () => import('$lib/data/geo/geo-paths-spain').then((m) => m.GEO_MAP_SPAIN),
-      entries: geoEntries('spain-map'),
+      bank: FIGURE_BANKS.spain,
+      entries: entriesOf(FIGURE_BANKS.spain, (e) => e.kind),
     },
   };
 
@@ -66,7 +59,7 @@
   $effect(() => {
     let current = true;
     figure = null;
-    subject.load().then((loaded) => {
+    subject.bank.loadFigure().then((loaded) => {
       if (current) figure = loaded;
     });
     return () => (current = false);

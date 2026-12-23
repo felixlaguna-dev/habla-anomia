@@ -1,0 +1,65 @@
+// The wrong options of a trial, chosen on purpose. Pure; the same for every bank.
+
+import type { ItemSource } from '$lib/exercises/sources/source';
+import type { Direction, Item } from '$lib/types';
+import { shuffleArray } from '$lib/utils/shuffle';
+import { rhymeOf, syllableSounds } from '$lib/utils/syllables';
+import { areRelated, type Random } from './selection';
+
+/** From this level on, one foil is close in meaning. */
+const SEMANTIC_FROM = 2;
+/** Above this level, another one is close in sound. */
+const PHONOLOGICAL_ABOVE = 3.5;
+
+type Test = (item: Item) => boolean;
+
+/** Similar in sound: the same length and the same start or end, or a rhyme. */
+export function soundsLike(target: Item): Test {
+  const sounds = syllableSounds(target.word);
+  const rhyme = rhymeOf(target.word);
+  return ({ word }) => {
+    const other = syllableSounds(word);
+    const matches = (i: number) => other.at(i) === sounds.at(i);
+    return (other.length === sounds.length && (matches(0) || matches(-1))) || rhymeOf(word) === rhyme;
+  };
+}
+
+/** The kinds of foil at a level, rarest first so that none takes another's only candidate. */
+function kindsAt(level: number, target: Item): Test[] {
+  const isPhonological = soundsLike(target);
+  const isSemantic: Test = (item) => areRelated(item, target);
+  const isUnrelated: Test = (item) => !isSemantic(item) && !isPhonological(item);
+  if (level < SEMANTIC_FROM) return [isUnrelated, isUnrelated];
+  if (level <= PHONOLOGICAL_ABOVE) return [isSemantic, isUnrelated, isUnrelated];
+  return [isPhonological, isSemantic, isUnrelated];
+}
+
+/**
+ * The foils for a target. When the bank has none of some kind, another valid
+ * foil takes the place. In the name direction no foil starts with the target's
+ * first syllable, because the sound cue must tell them apart; that and validity
+ * are never given up, so a very small bank gives fewer foils.
+ */
+export function buildFoils<T extends Item>(
+  target: T,
+  source: Pick<ItemSource<T>, 'foilPool'>,
+  level: number,
+  direction: Direction,
+  random: Random = Math.random
+): T[] {
+  const pool = shuffleArray(source.foilPool(target), random);
+  const [start] = syllableSounds(target.word);
+  const isAllowed: Test = (item) => direction === 'place' || syllableSounds(item.word)[0] !== start;
+  const anyFoil: Test = () => true;
+  const kinds = kindsAt(level, target);
+
+  const foils: T[] = [];
+  for (const fits of [...kinds, ...kinds.map(() => anyFoil)]) {
+    if (foils.length === kinds.length) break;
+    // Two items may share a name (the fruit and the colour naranja).
+    const isRepeated: Test = (item) => foils.some((foil) => foil.word === item.word);
+    const foil = pool.find((item) => fits(item) && isAllowed(item) && !isRepeated(item));
+    if (foil) foils.push(foil);
+  }
+  return foils;
+}

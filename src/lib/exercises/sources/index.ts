@@ -1,0 +1,46 @@
+// Where each exercise gets its items from, and which of them it can use.
+
+import { db } from '$lib/db/database';
+import type { ExerciseType, Item, Language, Word } from '$lib/types';
+import { wordHasImage } from '$lib/types';
+import { FIGURE_BANKS, figureSource, type FigureBank } from './figures';
+import type { ItemSource } from './source';
+import { wordSource } from './words';
+
+export interface ExerciseContent {
+  source: ItemSource;
+  /** The items of the source that this exercise can ask for. */
+  usable: readonly Item[];
+}
+type Loader = (language: Language) => Promise<ExerciseContent>;
+
+const words = (canUse: (word: Word) => boolean): Loader => async (language) => {
+  const source = wordSource(await db.words.where('language').equals(language).toArray());
+  return { source, usable: source.items.filter(canUse) };
+};
+
+const figures = (bank: FigureBank): Loader => async (language) => {
+  const source = figureSource(bank, await bank.loadFigure(), language);
+  return { source, usable: source.items };
+};
+
+const anyWord = () => true;
+
+const LOADERS: Record<ExerciseType, Loader> = {
+  'picture-naming': words(wordHasImage),
+  'semantic-features': words(wordHasImage),
+  'phonological-cueing': words(wordHasImage),
+  'category-sorting': words(wordHasImage),
+  'generative-naming': words(anyWord),
+  'word-matching': words(anyWord),
+  'sentence-completion': words((word) => !!word.sentence),
+  'opposites-synonyms': words((word) => !!word.opposite),
+  'odd-one-out': words(wordHasImage),
+  'listen-choose': words(wordHasImage),
+  'yes-no': words(wordHasImage),
+  'world-map': figures(FIGURE_BANKS.world),
+  'spain-map': figures(FIGURE_BANKS.spain),
+};
+
+export const loadContent = (type: ExerciseType, language: Language): Promise<ExerciseContent> =>
+  LOADERS[type](language);

@@ -2,56 +2,12 @@ import { db } from './database';
 import { FORMERLY_MASTERED_KEY } from './normalize';
 import { getSetting } from './settings';
 import { MASTERED, isDue } from '$lib/engine/spaced-repetition';
-import type { Language, Word } from '$lib/types';
+import type { Language, SpacedRepetitionEntry } from '$lib/types';
 
-/**
- * Get up to `count` words that are due for review.
- * A word without an SR card has never been practised: it is new, not due.
- *
- * Only words passing `isEligible` are considered, so a constrained session
- * (e.g. one category) gets its own due words rather than whatever is left of
- * the general queue. SR rows whose id is not a word in the bank (geo entities,
- * which have their own queue in getDueGeoIds) never take a slot.
- */
-export async function getDueWords(
-  language: Language,
-  count: number,
-  isEligible: (word: Word) => boolean = () => true
-): Promise<Word[]> {
-  const today = new Date();
-  const [words, entries] = await Promise.all([
-    db.words.where('language').equals(language).filter(isEligible).toArray(),
-    db.spacedRepetition.where('language').equals(language).toArray(),
-  ]);
-
-  const wordsById = new Map(words.map((w) => [w.id, w]));
-  return entries
-    .filter((e) => isDue(e, today))
-    .map((e) => wordsById.get(e.word_id))
-    .filter((w): w is Word => !!w)
-    .slice(0, count);
-}
-
-/**
- * Geo counterpart of {@link getDueWords}: ids from the static geo banks that
- * are due for review, oldest `next_review` first. Geo ids reach the SR table
- * through the same recordTrial path as words; membership in `geoIds` is what
- * separates them (they are never in db.words).
- */
-export async function getDueGeoIds(
-  language: Language,
-  geoIds: ReadonlySet<string>,
-  count: number
-): Promise<string[]> {
-  const today = new Date();
-  const entries = await db.spacedRepetition
-    .where('language')
-    .equals(language)
-    .filter((e) => geoIds.has(e.word_id) && isDue(e, today))
-    .toArray();
-
-  entries.sort((a, b) => +a.next_review - +b.next_review);
-  return entries.slice(0, count).map((e) => e.word_id);
+/** Every scheduler card of a language by item id, whatever bank the item is from. */
+export async function getCards(language: Language): Promise<Map<string, SpacedRepetitionEntry>> {
+  const cards = await db.spacedRepetition.where('language').equals(language).toArray();
+  return new Map(cards.map((card) => [card.word_id, card]));
 }
 
 /**

@@ -1,17 +1,18 @@
 <script module lang="ts">
-  import type { Language, Word } from '$lib/types';
-  import type { FigureData } from '$lib/types/figure-types';
+  import type { Item, Language } from '$lib/types';
+  import type { FigureSource } from '$lib/exercises/sources/figures';
   import type { MapExerciseType } from '$lib/data/geo/geo-data';
 
   export interface GeoMapExerciseConfig {
     exerciseType: MapExerciseType;
-    /** Lazy path-module import — keeps the geo data out of the main bundle. */
-    loadMap: () => Promise<FigureData>;
   }
 
   /** The props every map wrapper forwards verbatim — declared once here. */
   export interface GeoMapExerciseProps {
-    words: Word[];
+    words: Item[];
+    source: FigureSource;
+    /** Difficulty level (1–5): how close the wrong options are. */
+    level: number;
     language?: Language;
     speechRate?: number;
     ttsVoiceUri?: string | null;
@@ -19,7 +20,7 @@
     oncomplete?: (results: {
       score: number;
       total: number;
-      details: Array<{ word: Word; correct: boolean }>;
+      details: Array<{ word: Item; correct: boolean }>;
     }) => void;
     onrestart?: () => void;
   }
@@ -27,26 +28,18 @@
 
 <script lang="ts">
   // Shared engine of the two map-naming exercises (world-map / spain-map).
-  // The thin WorldMapExercise / SpainMapExercise wrappers pass a config:
-  // exercise identity, accent colour, and a lazy loader for the generated
-  // path module — the heavy path data is dynamically imported from HERE so
-  // the main bundle never pays for it.
+  // The thin WorldMapExercise / SpainMapExercise wrappers pass the exercise
+  // identity; the figure and what to highlight come from the item source.
   //
   // Question flow: the highlight->name pattern. A region is highlighted on
-  // the map; the answer is its (or its capital's) localized name among 4
-  // same-kind options (see buildGeoOptions in geo-session.ts). A wrong
+  // the map; the answer is its (or its capital's) localized name among
+  // same-kind options (see buildFoils in engine/foils.ts). A wrong
   // answer reveals the correct name while the highlight stays visible.
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
-  import { getGeoEntity, geoName } from '$lib/data/geo/geo-data';
   import { getExerciseMeta } from '$lib/exercises/registry';
-  import {
-    getGeoBank,
-    buildGeoOptions,
-    geoQuestionKey,
-    highlightRegionIds,
-    acceptedAnswers,
-  } from '$lib/data/geo/geo-session';
+  import { buildFoils } from '$lib/engine/foils';
+  import { shuffleArray } from '$lib/utils/shuffle';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
@@ -62,6 +55,8 @@
   let {
     config,
     words,
+    source,
+    level,
     language = 'es' as Language,
     speechRate = 0.8,
     ttsVoiceUri = null,
@@ -71,7 +66,6 @@
   }: GeoMapExerciseProps & { config: GeoMapExerciseConfig } = $props();
 
   const EXERCISE_TYPE = config.exerciseType;
-  const bank = getGeoBank(config.exerciseType);
   // Identity (accent colour, figure-label key) comes from the registry — the
   // single source of truth everywhere else in the app.
   const meta = getExerciseMeta(config.exerciseType)!;
@@ -82,26 +76,15 @@
   let currentIndex = $state(0);
   let selectedIndex = $state<number | null>(null);
   let feedbackState = $state<'none' | 'correct' | 'incorrect'>('none');
-  let results = $state<Array<{ word: Word; correct: boolean }>>([]);
+  let results = $state<Array<{ word: Item; correct: boolean }>>([]);
   let score = $derived(results.filter((r) => r.correct).length);
   let startTime = $state(Date.now());
-  let map = $state<FigureData | null>(null);
-  let mapLoading = $state(true);
 
   // --- TTS ---
   const tts = useTts();
   let speechLang = $derived(speechLangFor(language));
   onMount(() => {
     tts.init();
-    // Heavy path data arrives as a lazy chunk; the exercise is fully usable
-    // the moment it lands (questions can render against the placeholder).
-    config
-      .loadMap()
-      .then((m) => {
-        map = m;
-      })
-      .catch((e) => console.warn('Failed to load map paths:', e))
-      .finally(() => (mapLoading = false));
     return () => {
       tts.destroy();
       advanceTimer.clear();
@@ -115,40 +98,28 @@
   }
 
   let currentWord = $derived(words[currentIndex]);
-  let entity = $derived(currentWord ? getGeoEntity(currentWord.id) : undefined);
   let isFinished = $derived(currentIndex >= words.length);
+  let answerName = $derived(currentWord?.word ?? '');
+  let content = $derived(currentWord && source.content(currentWord, 'name'));
+  let prompt = $derived(content ? $t(content.prompt.key, content.prompt.params) : '');
+  let highlight = $derived(content?.stimulus.kind === 'figure' ? content.stimulus.regions : []);
 
-  let answerName = $derived(entity ? geoName(entity, language) : '');
-  let validAnswers = $derived(entity ? acceptedAnswers(entity, language) : []);
-
-  let prompt = $derived.by(() => {
-    if (!entity) return '';
-    const { key, params } = geoQuestionKey(entity, language);
-    return params ? $t(key, params) : $t(key);
-  });
-
-  let highlight = $derived(
-    entity && map ? highlightRegionIds(entity, map) : []
+  // Options are a pure function of the current item — derive, don't store.
+  let optionItems = $derived(
+    currentWord ? shuffleArray([currentWord, ...buildFoils(currentWord, source, level, 'name')]) : []
   );
+  let options = $derived(optionItems.map((item) => item.word));
 
-  // Options are a pure function of the current entity — derive, don't store.
-  let options = $derived(entity ? buildGeoOptions(entity, bank, language) : []);
-
-  // Reset per-question state when the question changes. Keyed on the index,
-  // not entity identity: a repeated entity (retry lists can theoretically
-  // carry one) must still get a fresh round.
+  // Reset per-question state when the question changes.
   $effect(() => {
-    void currentIndex;
-    if (!entity) return;
+    if (!currentWord) return;
     advanceTimer.clear();
     selectedIndex = null;
     feedbackState = 'none';
     startTime = Date.now();
   });
 
-  let correctIndex = $derived(
-    options.findIndex((o) => validAnswers.includes(o.toLowerCase()))
-  );
+  let correctIndex = $derived(optionItems.findIndex((item) => item.id === currentWord?.id));
 
   // Pending feedback→advance timer (reveal mode: one tap per question).
   const advanceTimer = createCancellableTimer();
@@ -170,7 +141,7 @@
     if (feedbackState !== 'none' || !currentWord) return;
     selectedIndex = index;
 
-    const isCorrect = validAnswers.includes(options[index]?.toLowerCase() ?? '');
+    const isCorrect = index === correctIndex;
     feedbackState = isCorrect ? 'correct' : 'incorrect';
     playFeedback(isCorrect);
 
@@ -203,7 +174,7 @@
       if (feedbackState !== 'none') nextWord();
     },
     onSkip: skipWord,
-    isActive: !isFinished && !!entity,
+    isActive: !isFinished,
   });
 </script>
 
@@ -243,7 +214,7 @@
 
     <!-- Map + options -->
     <div class="map-slot">
-      <Figure figure={map} {highlight} figureLabel={$t(figureLabelKey)} {accent} loading={mapLoading} />
+      <Figure figure={source.figure} {highlight} figureLabel={$t(figureLabelKey)} {accent} />
     </div>
 
     <div class="options-slot">

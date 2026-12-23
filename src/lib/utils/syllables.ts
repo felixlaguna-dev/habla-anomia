@@ -40,6 +40,16 @@ export function syllabify(text: string): string[] {
   return parse(text).flat().map(textOf);
 }
 
+/**
+ * What each syllable sounds like, spelled as in {@link rhymeOf}: hoja → ['o', 'ja'].
+ * For comparing, not for display.
+ */
+export function syllableSounds(text: string): string[] {
+  return parse(text).flat().map((syllable) =>
+    syllable.map((unit, i) => soundOf(unit, syllable[i + 1])).join('')
+  );
+}
+
 /** First syllable of a name, or '' if it has no letters. */
 export function firstSyllable(text: string): string {
   return syllabify(text)[0] ?? '';

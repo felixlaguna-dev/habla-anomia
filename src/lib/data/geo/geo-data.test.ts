@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { GEO_BANKS, getGeoEntity, GEO_ENTITIES } from './geo-data';
-import { highlightRegionIds } from './geo-session';
+import { GEO_BANKS, GEO_ENTITIES } from './geo-data';
+import { regionsOf } from '$lib/exercises/sources/figures';
 import { GEO_MAP_WORLD } from './geo-paths-world';
 import { GEO_MAP_SPAIN } from './geo-paths-spain';
 import { WORDS_ES } from '$lib/data/words-es';
@@ -9,6 +9,8 @@ import type { GeoEntity } from '$lib/types/figure-types';
 
 const world = GEO_BANKS['world-map'];
 const spain = GEO_BANKS['spain-map'];
+
+const entity = (id: string) => GEO_ENTITIES.find((e) => e.id === id);
 
 const allRegionsIn = (map: typeof GEO_MAP_WORLD) => {
   const ids = new Set(map.layers.flatMap((layer) => Object.keys(layer)));
@@ -35,10 +37,10 @@ describe('geo-data integrity', () => {
     );
     // Ceuta/Melilla are memorable-tier question targets with no parent
     // community.
-    expect(getGeoEntity('province-ce')?.difficulty).toBe(4);
-    expect(getGeoEntity('province-ml')?.difficulty).toBe(4);
-    expect(getGeoEntity('province-ce')?.parentId).toBeUndefined();
-    expect(getGeoEntity('province-ml')?.parentId).toBeUndefined();
+    expect(entity('province-ce')?.difficulty).toBe(4);
+    expect(entity('province-ml')?.difficulty).toBe(4);
+    expect(entity('province-ce')?.parentId).toBeUndefined();
+    expect(entity('province-ml')?.parentId).toBeUndefined();
   });
 
   it('pins the capital of every province named differently from its capital', () => {
@@ -68,17 +70,17 @@ describe('geo-data integrity', () => {
   });
 
   it('gives every entity exactly one valid tier', () => {
-    // Stretched ladder: 1 · 4–5 · 6–7 (the 2–3 gap is the deliberate
+    // Stretched ladder: 1 · 4–5 · 5.5–6 (the 2–3 gap is the deliberate
     // "drill the simple concepts first" buffer).
     for (const e of [...world, ...spain]) {
-      expect([1, 4, 5, 6, 7], e.id).toContain(e.difficulty);
+      expect([1, 4, 5, 5.5, 6], e.id).toContain(e.difficulty);
     }
   });
 
   it('resolves every parentId to an existing entity', () => {
     for (const e of [...world, ...spain]) {
       if (e.parentId) {
-        expect(getGeoEntity(e.parentId), `${e.id} -> ${e.parentId}`).toBeDefined();
+        expect(entity(e.parentId), `${e.id} -> ${e.parentId}`).toBeDefined();
       }
     }
   });
@@ -118,14 +120,14 @@ describe('geo-data integrity', () => {
     });
   });
 
-  it('covers every country with tier 4 or 5 and capitals with 6 or 7', () => {
+  it('covers every country with tier 4 or 5 and capitals with 5.5 or 6', () => {
     for (const e of world) {
       if (e.kind === 'country') expect([4, 5]).toContain(e.difficulty);
-      if (e.kind === 'capital') expect([6, 7]).toContain(e.difficulty);
+      if (e.kind === 'capital') expect([5.5, 6]).toContain(e.difficulty);
     }
     for (const e of spain) {
       if (e.kind === 'province') expect([4, 5]).toContain(e.difficulty);
-      if (e.kind === 'province-capital') expect([6, 7]).toContain(e.difficulty);
+      if (e.kind === 'province-capital') expect([5.5, 6]).toContain(e.difficulty);
     }
   });
 
@@ -192,7 +194,7 @@ describe('generated path data sanity', () => {
 
 describe('continent close-ups', () => {
   const { views = {} } = GEO_MAP_WORLD;
-  const viewsOf = (e: GeoEntity) => viewsShowing(highlightRegionIds(e, GEO_MAP_WORLD), GEO_MAP_WORLD);
+  const viewsOf = (e: GeoEntity) => viewsShowing(regionsOf(e, world, GEO_MAP_WORLD), GEO_MAP_WORLD);
   const kind = (k: GeoEntity['kind']) => world.filter((e) => e.kind === k);
 
   it('has one for every continent but Antarctica', () => {
@@ -218,7 +220,7 @@ describe('continent close-ups', () => {
   it('frames the largest shape of every country it shows', () => {
     const area = (b: Box) => (b.right - b.left) * (b.bottom - b.top);
     for (const e of kind('country')) {
-      const mainland = highlightBoxes(GEO_MAP_WORLD, highlightRegionIds(e, GEO_MAP_WORLD))
+      const mainland = highlightBoxes(GEO_MAP_WORLD, regionsOf(e, world, GEO_MAP_WORLD))
         .reduce((a, b) => (area(b) > area(a) ? b : a));
       for (const id of viewsOf(e)) {
         expect(contains(viewBoxToBox(views[id].viewBox), mainland), `${id}: ${e.id}`).toBe(true);

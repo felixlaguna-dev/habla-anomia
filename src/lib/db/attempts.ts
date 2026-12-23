@@ -1,8 +1,6 @@
 import { db } from './database';
 import { dayKey } from '$lib/utils/day-key';
-import { getGeoEntity } from '$lib/data/geo/geo-data';
-import { toPseudoWord } from '$lib/data/geo/geo-session';
-import type { Attempt, Language, ExerciseType, Category, Word } from '$lib/types';
+import type { Attempt, Language, ExerciseType, Category } from '$lib/types';
 import { getWordCategories } from '$lib/types';
 
 /**
@@ -142,6 +140,14 @@ export async function accuracyByCategory(history: readonly Attempt[]): Promise<C
   return results.sort((a, b) => b.accuracy - a.accuracy);
 }
 
+/** The category with the lowest accuracy; of equals, the most practised. Null without attempts. */
+export async function getWeakestCategory(language: Language): Promise<Category | null> {
+  const [weakest] = (await getAccuracyByCategory(language)).sort(
+    (a, b) => a.accuracy - b.accuracy || b.total - a.total
+  );
+  return weakest?.category ?? null;
+}
+
 export interface ExerciseAccuracy {
   exercise_type: ExerciseType;
   accuracy: number;
@@ -243,19 +249,16 @@ export function accuracyOverTime(
 }
 
 /**
- * Get today's failed words grouped by exercise type.
+ * Ids of today's failed items, grouped by exercise type.
  *
- * A word is included for a given exercise type if its most recent attempt
- * today for that type was incorrect. Words that were later answered correctly
- * (in a retry or a new session) are excluded — only still-failing words
+ * An item is included for a given exercise type if its most recent attempt
+ * today for that type was incorrect. Items that were later answered correctly
+ * (in a retry or a new session) are excluded — only still-failing ones
  * surface so the review card disappears once everything is cleared.
- *
- * Resolves word_ids to full Word objects via db.words.bulkGet; orphaned attempts
- * (word removed from seed) are silently dropped.
  */
-export async function getTodaysFailures(
+export async function getTodaysFailedIds(
   language: Language
-): Promise<Map<ExerciseType, Word[]>> {
+): Promise<Map<ExerciseType, Set<string>>> {
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const todayEnd = new Date();
@@ -290,27 +293,7 @@ export async function getTodaysFailures(
     failingByType.get(exerciseType)!.add(wordId);
   }
 
-  // Resolve word_ids to Word objects in a single bulkGet round-trip. Map-exercise
-  // attempts store geo pseudo-word ids that never live in db.words — resolve
-  // those from the static geo bank so today's map failures stay reviewable.
-  const allWordIds = [...new Set([...failingByType.values()].flatMap(s => [...s]))];
-  const wordMap = new Map<string, Word>();
-  for (const word of await db.words.bulkGet(allWordIds)) {
-    if (word) wordMap.set(word.id, word);
-  }
-  for (const id of allWordIds) {
-    if (wordMap.has(id)) continue;
-    const entity = getGeoEntity(id);
-    if (entity) wordMap.set(id, toPseudoWord(entity, language));
-  }
-
-  const result = new Map<ExerciseType, Word[]>();
-  for (const [exType, wordIds] of failingByType) {
-    const words = [...wordIds].map(id => wordMap.get(id)).filter((w): w is Word => !!w);
-    if (words.length > 0) result.set(exType, words);
-  }
-
-  return result;
+  return failingByType;
 }
 
 /**

@@ -138,10 +138,20 @@ describe('WORDS_ES dataset integrity', () => {
     ]);
   });
 
+  it('accepted names are words of the bank, marked once, and not synonyms already', () => {
+    const texts = new Set(WORDS_ES.map(w => w.word));
+    const synonyms = new Set(WORDS_ES.flatMap(w => (w.synonyms ?? []).map(s => `${w.word}/${s}`)));
+    const pairs = WORDS_ES.flatMap(w => (w.accepted_names ?? []).map(name => [w.word, name]));
+    const marked = pairs.map(pair => [...pair].sort().join('/'));
+    expect(pairs.filter(([a, b]) => a === b || !texts.has(b))).toEqual([]);
+    expect(pairs.filter(([a, b]) => synonyms.has(`${a}/${b}`) || synonyms.has(`${b}/${a}`))).toEqual([]);
+    expect(marked.filter((pair, i) => marked.indexOf(pair) !== i)).toEqual([]);
+  });
+
   it('enough words have opposites and synonyms for the opposites-synonyms exercise', () => {
     const withOpposite = WORDS_ES.filter(w => w.opposite && w.opposite !== '').length;
     const withSynonyms = WORDS_ES.filter(w => w.synonyms && w.synonyms.length > 0).length;
-    // session-generator.ts requires ≥ 3 words with opposites for the exercise to run
+    // Enough different words for a short session.
     expect(withOpposite, 'need ≥ 3 words with opposites').toBeGreaterThanOrEqual(3);
     expect(withSynonyms, 'need ≥ 3 words with synonyms').toBeGreaterThanOrEqual(3);
   });

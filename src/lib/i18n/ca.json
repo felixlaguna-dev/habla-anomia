@@ -189,6 +189,14 @@
       "prompt_capital": "Quina és la capital de {name}?",
       "figure_label": "Mapa d'Espanya amb una zona ressaltada"
     },
+    "figures": {
+      "prompt_bone": "Quin os està ressaltat?",
+      "prompt_place": "Troba: {name}",
+      "belongs_to": {
+        "continent": "Continent: {name}",
+        "community": "Comunitat: {name}"
+      }
+    },
     "hints_used": "{used} de {total} usades",
     "hints_legend": "Pistes usades: {used} de {total}"
   },
@@ -362,6 +370,7 @@
     "skip": "Ometre",
     "close": "Tancar",
     "loading": "Carregant...",
+    "load_failed": "No s'ha pogut carregar. Comprova la connexió a internet i torna-ho a provar.",
     "of": "de",
     "cancel": "Cancel·lar",
     "no_words": "No hi ha paraules disponibles per a aquest exercici.",
@@ -409,6 +418,7 @@
   },
   "review": {
     "title": "Repassar els errors d'avui",
+    "not_loaded": "Sense carregar: {count}. Comprova la connexió a internet.",
     "group_progress": "Exercici {current} de {total}",
     "cleared": "Paraules superades: {count}",
     "remaining": "Paraules pendents: {count}",

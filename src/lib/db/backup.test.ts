@@ -3,11 +3,14 @@ import { resetDb } from '../../../tests/test-db';
 import v3Export from '../../../tests/fixtures/export-v3.json';
 import { db } from './database';
 import { exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup';
-import { getDueGeoIds, getDueWords, getSRStats, isMasteryStillLower } from './cards';
+import { isDue } from '$lib/engine/spaced-repetition';
+import { getCards, getSRStats, isMasteryStillLower } from './cards';
 import { accuracyOverTime, getAttempts } from './attempts';
 import { getAllSettings } from './settings';
 
 const NOW = new Date(2026, 11, 23, 10, 0);
+const dueIds = async () =>
+  [...(await getCards('es'))].filter(([, card]) => isDue(card, NOW)).map(([id]) => id).sort();
 const words = ['gato', 'perro', 'sol'].map((id) => ({ id, language: 'es', categories: ['animals'] }));
 
 /** What this device holds before a restore. Its ids collide with the file's. */
@@ -74,8 +77,7 @@ describe('restoring a v3 export', () => {
   });
 
   it('makes overdue map and word cards come due', async () => {
-    expect(await getDueGeoIds('es', new Set(['country-fra', 'country-ita']), 10)).toEqual(['country-fra']);
-    expect((await getDueWords('es', 10)).map((w) => w.id)).toEqual(['gato']);
+    expect(await dueIds()).toEqual(['country-fra', 'gato']);
     expect(await getSRStats('es')).toEqual({ due: 1, learning: 2, mastered: 0, new: 1 });
   });
 
@@ -125,7 +127,7 @@ describe('restoring odd but valid files', () => {
     await restoreText(
       fileText((f) => Object.assign(f.spacedRepetition[0], { next_review: null, interval: null, ease_factor: null }))
     );
-    expect((await getDueWords('es', 10)).map((w) => w.id)).toContain('gato');
+    expect(await dueIds()).toContain('gato');
   });
 });
 

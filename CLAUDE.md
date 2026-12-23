@@ -8,30 +8,31 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 - `make build` — Docker build only
 - `npm run build` — Vite production build (output to `build/`)
 - `npm run check` — svelte-check type checking
-- `npm test` — vitest unit tests
+- `npm test` — vitest unit tests (DB code runs on real Dexie over fake-indexeddb; seed it with `resetDb` from `tests/test-db.ts`)
 
 ## Architecture
 - SvelteKit static SPA (`ssr: false`, `adapter-static` with `200.html` fallback)
-- All data in IndexedDB via Dexie.js v4 (schema v3) — no backend
+- All data in IndexedDB via Dexie.js v4 (schema v4) — no backend
 - PWA with Service Worker (VitePWA + Workbox)
 - i18n with Svelte stores (es primary, ca/eu/en available)
 - Web Speech API for TTS only (text-to-speak, no speech recognition)
-- SM-2 spaced repetition engine with daily streaks and adaptive difficulty
+- Spaced repetition (SM-2 intervals): only naming trials move a card, graded full / partial / lapse, and only on a day it is due. Daily streaks and adaptive difficulty.
 
 ## Key Paths
 - Exercises: `src/lib/components/exercises/` (13 types, all multiple-choice / tap-to-select)
 - Shared exercise components: `src/lib/components/exercises/shared/` (ExerciseShell, OptionCard, OptionGrid, FeedbackBanner, SpeakButton, exercise-common.css)
-- Exercise registry: `src/lib/exercises/registry.ts` (single source of truth for exercise identity — type, i18nKey, icon SVG path, color token, imageDependent, requiresTts; rendered via `ExerciseIcon` from `src/lib/components/ui/`)
+- Exercise registry: `src/lib/exercises/registry.ts` (single source of truth for exercise identity — type, trialKind, i18nKey, icon SVG path, color token, imageDependent, requiresTts; rendered via `ExerciseIcon` from `src/lib/components/ui/`)
 - Word bank: `src/lib/data/words-es.ts` (522 words across 20 categories, multi-category `categories: Category[]`). All words have images.
 - Geo data (map exercises): `src/lib/data/geo/` — static entity banks (`geo-data.ts`, no DB), pure session helpers (`geo-session.ts`), and generated SVG path modules (`geo-paths-world.ts` / `geo-paths-spain.ts`, ~135 KB, dynamically imported only from the map exercises). Regenerate paths with `npm run generate:geo-maps` (Natural Earth, public domain, cached in `scripts/.geo-cache/`).
 - Figure types: `src/lib/types/figure-types.ts` (`FigureEntity`, `FigureData`; shared by the maps and the skeleton in `src/lib/data/anatomy/`), drawn by `src/lib/components/exercises/shared/Figure.svelte`
-- Database: `src/lib/db/` (Dexie v4, schema v3 — multi-category, no `category` index. Tables: words, attempts, sessions, settings, spacedRepetition. Streaks stored as settings key-values.)
+- Database: `src/lib/db/` (Dexie v4, schema v4 — multi-category, no `category` index. Tables: words, attempts, sessions, settings, spacedRepetition. Streaks stored as settings key-values. Old rows are brought to the current shape in `normalize.ts`, used by the v4 upgrade and by `backup.ts`, whose restore replaces the progress on the device and applies the file's settings over the current ones.)
 - Engine: `src/lib/engine/` (session-generator, spaced-repetition, adaptive-difficulty, statistics)
 - UI components: `src/lib/components/ui/` (shared accessibility-first components; see `index.ts` for the full list)
 - Speech: `src/lib/speech/speech-synthesis.ts` (TTS only — text-to-speak, no speech recognition)
 - Utils: `src/lib/utils/sounds.ts` (Web Audio API sound effects)
 - Keyboard nav: `src/lib/utils/keyboard-nav.ts` (useKeyboardNav Svelte action, all exercises)
 - Exercise helpers: `src/lib/utils/exercise-helpers.ts` (shared restart/completion/feedback logic)
+- Recording: `src/lib/utils/record-trial.ts` — the only way to record a trial and the only place a scheduler card moves; the exercise's `trialKind` in the registry decides whether it can
 - Path helpers: `src/lib/utils/paths.ts` (centralized route paths)
 
 ## Conventions
@@ -53,7 +54,7 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 ## Adding exercises
 1. Create component in `src/lib/components/exercises/`
 2. Add to barrel export `index.ts` in the same directory
-3. Add to `EXERCISE_REGISTRY` in `src/lib/exercises/registry.ts` (type, i18nKey, icon SVG path, color token, imageDependent, requiresTts) and add the matching `--exercise-<type>` token to `src/lib/styles/theme.css`
+3. Add to `EXERCISE_REGISTRY` in `src/lib/exercises/registry.ts` (type, trialKind, i18nKey, icon SVG path, color token, imageDependent, requiresTts) and add the matching `--exercise-<type>` token to `src/lib/styles/theme.css`
 4. Add route mapping in `src/routes/exercises/[type]/+page.svelte`
 5. Add translations to all locale files (`src/lib/i18n/*.json` — es, ca, eu, en)
 6. Use multiple choice / tap-to-select (never require typing)

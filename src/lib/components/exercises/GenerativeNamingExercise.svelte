@@ -194,12 +194,11 @@
     for (const w of words) {
       const found = foundSet.has(w.word.trim().toLowerCase());
       recordTrial({
-        wordId: w.id,
+        itemId: w.id,
         exerciseType: EXERCISE_TYPE,
         language,
-        correct: found,
         response: found ? w.word : '',
-        responseTimeMs: elapsedMs,
+        evidence: { kind: 'legacy', correct: found, responseMs: elapsedMs },
       });
     }
 

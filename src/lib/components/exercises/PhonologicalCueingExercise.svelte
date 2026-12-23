@@ -137,13 +137,11 @@
     const cues = cuesRevealed;
     results.push({ word, correct, cuesUsed: cues });
     recordTrial({
-      wordId: word.id,
+      itemId: word.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response,
-      hintsUsed: cues,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, hintsUsed: cues, responseMs: Date.now() - startTime },
     });
   }
 

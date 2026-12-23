@@ -15,7 +15,7 @@ vi.mock('$lib/db/words', () => ({
 vi.mock('$lib/db/attempts', () => ({
   getAccuracyByCategory: vi.fn(async () => []),
 }));
-vi.mock('./spaced-repetition', () => ({
+vi.mock('$lib/db/cards', () => ({
   getDueWords: vi.fn(async () => []),
   getDueGeoIds: vi.fn(async () => new Set<string>()),
 }));

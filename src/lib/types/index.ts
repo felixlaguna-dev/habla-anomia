@@ -1,5 +1,7 @@
 // Core types for Habla Anomia
 
+import type { Card } from '$lib/engine/spaced-repetition';
+
 export type Language = 'es' | 'ca' | 'eu' | 'en';
 
 /**
@@ -144,16 +146,32 @@ export function wordHasImage(word: Word): boolean {
   return word.has_image !== false;
 }
 
+/** Naming a shown item, or finding the place of a named one. */
+export type Direction = 'name' | 'place';
+
 export interface Attempt {
   id?: number;
   word_id: string;
   exercise_type: ExerciseType;
+  /** Whether the first tap was correct. */
   correct: boolean;
   response: string;
+  /** Help shown before the first tap; absent when there was none. */
   cue_level_used?: number;
+  /** Time to the first tap. */
   response_time_ms?: number;
   timestamp: Date;
   language: Language;
+  /** What was asked: the item's name, or its place in the figure. Absent when the exercise has one direction. */
+  direction?: Direction;
+  /** The item came back after an earlier presentation in the same session. */
+  repeat?: boolean;
+  /** Naming trials: whether the patient said they had the word before seeing the options. */
+  self_report?: 'have' | 'not';
+  report_time_ms?: number;
+  /** Highest cue shown by the end of the trial (see cueLevel in engine/trial.ts). */
+  cue_level_reached?: number;
+  wrong_taps?: number;
 }
 
 export interface Session {
@@ -166,13 +184,10 @@ export interface Session {
   exercise_types: ExerciseType[];
 }
 
-export interface SpacedRepetitionEntry {
+/** One scheduler card per item and language. */
+export interface SpacedRepetitionEntry extends Card {
   id?: number;
   word_id: string;
-  next_review: Date;
-  interval: number;
-  ease_factor: number;
-  repetitions: number;
   language: Language;
 }
 

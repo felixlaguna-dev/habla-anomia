@@ -114,12 +114,11 @@
     trialRecorded = true;
     results.push({ word: currentWord, correct });
     recordTrial({
-      wordId: currentWord.id,
+      itemId: currentWord.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
     });
   }
 

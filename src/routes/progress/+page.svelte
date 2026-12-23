@@ -15,7 +15,7 @@
     getCategoryBreakdown,
     getExerciseBreakdown
   } from '$lib/engine/statistics';
-  import { getSRStats } from '$lib/engine/spaced-repetition';
+  import { getSRStats } from '$lib/db/cards';
   import { browser } from '$app/environment';
   import type { Session, AppSettings } from '$lib/types';
   import {

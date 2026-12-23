@@ -5,7 +5,7 @@
   import { getSessions, completedTypesToday } from '$lib/db/sessions';
   import { getAllSettings, getStreakInfo } from '$lib/db';
   import { getCategoriesWithEnoughWords, awaitSeedReady, DRILLABLE_CATEGORY_MIN } from '$lib/db/words';
-  import { getSRStats } from '$lib/engine/spaced-repetition';
+  import { getSRStats } from '$lib/db/cards';
   import { getTodaysFailures } from '$lib/db/attempts';
   import { getWeakCategories } from '$lib/engine/session-generator';
   import { getDailyPlan, type DailyPlanEntry } from '$lib/engine/daily-plan';

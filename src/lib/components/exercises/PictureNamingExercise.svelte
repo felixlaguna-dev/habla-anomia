@@ -130,13 +130,11 @@
     const hints = hintsUsed;
     results.push({ word, correct, hintsUsed: hints });
     recordTrial({
-      wordId: word.id,
+      itemId: word.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response,
-      hintsUsed: hints,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, hintsUsed: hints, responseMs: Date.now() - startTime },
     });
   }
 

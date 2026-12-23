@@ -153,17 +153,16 @@
   // Pending feedback→advance timer (reveal mode: one tap per question).
   const advanceTimer = createCancellableTimer();
 
-  /** One attempt row + one SM-2 update — the single recording path. */
+  /** Every answer or skip goes through the single recording path. */
   function finishTrial(correct: boolean, response: string) {
     if (!currentWord) return;
     results.push({ word: currentWord, correct });
     recordTrial({
-      wordId: currentWord.id,
+      itemId: currentWord.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
     });
   }
 

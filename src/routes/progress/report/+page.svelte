@@ -7,7 +7,7 @@
   import { getAllSettings, getStreakInfo, getAccuracyOverTime } from '$lib/db';
   import { getDistinctWordsPracticed } from '$lib/db/attempts';
   import { getSummary, getCategoryBreakdown, getExerciseBreakdown } from '$lib/engine/statistics';
-  import { getSRStats } from '$lib/engine/spaced-repetition';
+  import { getSRStats } from '$lib/db/cards';
   import { browser } from '$app/environment';
   import type { AppSettings } from '$lib/types';
   import {

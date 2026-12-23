@@ -197,20 +197,13 @@
     playFeedback(correct);
 
     const featCorrect = featuresCorrectCount;
-    // Richer quality model: partial credit based on features answered correctly.
-    const quality = correct
-      ? featCorrect >= 3 ? 5 : featCorrect >= 2 ? 4 : 3
-      : featCorrect >= 2 ? 2 : 0;
-
     results.push({ word: currentWord, correct, featuresCorrect: featCorrect });
     recordTrial({
-      wordId: currentWord.id,
+      itemId: currentWord.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response: selectedWord?.word ?? '',
-      quality,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
     });
 
     stepTimer.schedule(nextWord, correct ? FEEDBACK_TIMINGS.correctAdvance : FEEDBACK_TIMINGS.incorrectRevealAdvance);
@@ -223,13 +216,11 @@
     const featCorrect = featuresCorrectCount;
     results.push({ word: currentWord, correct: false, featuresCorrect: featCorrect });
     recordTrial({
-      wordId: currentWord.id,
+      itemId: currentWord.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct: false,
       response: '',
-      quality: featCorrect >= 2 ? 2 : 0,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct: false, responseMs: Date.now() - startTime },
     });
 
     nextWord();

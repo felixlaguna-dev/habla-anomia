@@ -1,4 +1,5 @@
 import Dexie, { type Table } from 'dexie';
+import { normalizeAttempt, normalizeCards, normalizeSession } from './normalize';
 import type { Word, Attempt, Session, SpacedRepetitionEntry, AppSettings } from '$lib/types';
 
 export class HablaAnomiaDB extends Dexie {
@@ -34,6 +35,21 @@ export class HablaAnomiaDB extends Dexie {
           delete word.category;
         }
       });
+    });
+
+    // v4: graded scheduler. Cards lose `repetitions`, inflated intervals and
+    // duplicates. Also revives date strings that earlier versions wrote when
+    // importing a backup. No index changes.
+    this.version(4).stores({}).upgrade(async tx => {
+      const rewrite = async (name: string, normalize: (rows: any[]) => object[]) => {
+        const table = tx.table(name);
+        const rows = normalize(await table.toArray());
+        await table.clear();
+        await table.bulkAdd(rows);
+      };
+      await rewrite('spacedRepetition', rows => normalizeCards(rows, new Date()));
+      await rewrite('attempts', rows => rows.map(normalizeAttempt));
+      await rewrite('sessions', rows => rows.map(normalizeSession));
     });
   }
 }

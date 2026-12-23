@@ -113,12 +113,11 @@
     const item = currentItem;
     results.push({ word: item, correct, selectedCategory: selectedCategory });
     recordTrial({
-      wordId: item.id,
+      itemId: item.id,
       exerciseType: EXERCISE_TYPE,
       language,
-      correct,
       response,
-      responseTimeMs: Date.now() - startTime,
+      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
     });
   }
 

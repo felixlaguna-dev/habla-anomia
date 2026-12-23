@@ -1,77 +1,101 @@
 // Single source of truth for persisting an exercise trial.
 //
-// Every exercise trial resolves to exactly one call here — no component should
-// call recordAttempt / updateAfterAttempt directly. This keeps the analytics +
-// SM-2 scheduling contract identical across all 8 exercise types.
+// Every trial of every exercise resolves to exactly one call here, which writes
+// one attempt row and makes the only decision in the app about moving a
+// scheduler card. A wrong first tap is final: retries within a trial are
+// practice and are never recorded again.
 
-import { recordAttempt } from '$lib/db/attempts';
-import { updateAfterAttempt } from '$lib/engine/spaced-repetition';
-import type { ExerciseType, Language } from '$lib/types';
+import { db } from '$lib/db/database';
+import { gradeOf, type Grade } from '$lib/engine/grading';
+import { schedule } from '$lib/engine/spaced-repetition';
+import { cueLevel, type TrialEvidence } from '$lib/engine/trial';
+import { getExerciseMeta } from '$lib/exercises/registry';
+import type { Attempt, Direction, ExerciseType, Language } from '$lib/types';
+import { legacyGrade, type LegacyOutcome } from './legacy-outcome';
 
 export interface TrialInput {
-  wordId: string;
+  itemId: string;
   exerciseType: ExerciseType;
   language: Language;
-  /** Whether the user's FIRST tap was correct. Retries never change this. */
-  correct: boolean;
-  /** What the user selected / the correct word (empty string on skip). */
+  /** What the patient selected first (empty string on skip). */
   response: string;
-  /** Hint or cue levels consumed before the first tap. */
-  hintsUsed?: number;
-  responseTimeMs: number;
-  /**
-   * Explicit SM-2 quality (0-5). Omit to use the standard policy below.
-   * Pass an explicit value only for exercises whose quality model is richer
-   * than "correct minus hints" (e.g. partial credit on multi-feature trials).
-   */
-  quality?: number;
+  evidence: TrialEvidence | LegacyOutcome;
+  /** For exercises that train both directions; 'place' trials never move a card. */
+  direction?: Direction;
+  /** Whether the item came back after an earlier presentation in this session. */
+  repeat?: boolean;
 }
 
-/**
- * Standard SM-2 quality for a trial: full 5 with no hints, reduced by one per
- * hint/cue used, floored at 1 when the first tap is correct; 0 on any incorrect
- * outcome (wrong first tap, skip, or timeout) so the card is rescheduled as a
- * missed recall.
- */
-export function qualityForTrial(correct: boolean, hintsUsed = 0): number {
-  return correct ? Math.max(1, 5 - hintsUsed) : 0;
-}
-
-/**
- * Record a single trial: one attempt row + one SM-2 update, run in parallel
- * (they write to independent tables and share no data).
- *
- * POLICY — every trial records exactly one attempt:
- *  - Correctness is decided by the FIRST tap. A wrong first tap records
- *    `correct: false`; retrying afterwards is practice only and creates no
- *    further attempts and does not revise the recorded result.
- *  - Quality defaults to `qualityForTrial`; pass `quality` to override.
- */
 export async function recordTrial(input: TrialInput): Promise<void> {
-  const {
-    wordId,
-    exerciseType,
-    language,
-    correct,
-    response,
-    hintsUsed = 0,
-    responseTimeMs,
-    quality,
-  } = input;
+  const { itemId, exerciseType, language, response, evidence, direction, repeat } = input;
+  const now = new Date();
 
-  const resolvedQuality = quality ?? qualityForTrial(correct, hintsUsed);
-
-  await Promise.all([
-    recordAttempt({
-      word_id: wordId,
+  await db.transaction('rw', db.attempts, db.spacedRepetition, async () => {
+    await db.attempts.add({
+      word_id: itemId,
       exercise_type: exerciseType,
-      correct,
-      response,
-      cue_level_used: hintsUsed > 0 ? hintsUsed : undefined,
-      response_time_ms: responseTimeMs,
-      timestamp: new Date(),
       language,
+      response,
+      timestamp: now,
+      ...evidenceColumns(evidence),
+      ...(direction && { direction }),
+      ...(repeat && { repeat }),
+    });
+
+    const { trialKind } = getExerciseMeta(exerciseType)!;
+    const grade = nameGrade(evidence);
+    if (trialKind === 'choice' || direction === 'place' || !grade) return;
+
+    const card = await db.spacedRepetition.get({ word_id: itemId, language });
+    const primed = trialKind === 'primed-naming';
+    // The exercise itself just rehearsed the name, so naming it is no proof that
+    // the patient knew it: at most partial, and no basis for a first card.
+    if (primed && !card) return;
+    const next = schedule(card, primed && grade === 'full' ? 'partial' : grade, now);
+    if (next !== card) await db.spacedRepetition.put({ ...next, word_id: itemId, language });
+  });
+}
+
+/** How well the name was retrieved; null when the trial did not ask for it. */
+function nameGrade(evidence: TrialInput['evidence']): Grade | null {
+  switch (evidence.kind) {
+    case 'naming':
+      return gradeOf(evidence);
+    case 'choice':
+      return null;
+    case 'legacy':
+      return legacyGrade(evidence);
+  }
+}
+
+type EvidenceColumns = Pick<
+  Attempt,
+  | 'correct'
+  | 'cue_level_used'
+  | 'response_time_ms'
+  | 'cue_level_reached'
+  | 'wrong_taps'
+  | 'self_report'
+  | 'report_time_ms'
+>;
+
+function evidenceColumns(evidence: TrialInput['evidence']): EvidenceColumns {
+  if (evidence.kind === 'legacy') {
+    return {
+      correct: evidence.correct,
+      cue_level_used: evidence.hintsUsed || undefined,
+      response_time_ms: evidence.responseMs,
+    };
+  }
+  return {
+    correct: evidence.firstTapCorrect,
+    cue_level_used: cueLevel(evidence.cueAtFirstTap) || undefined,
+    response_time_ms: evidence.responseMs,
+    cue_level_reached: cueLevel(evidence.highestCue),
+    wrong_taps: evidence.wrongTaps,
+    ...(evidence.kind === 'naming' && {
+      self_report: evidence.have ? 'have' : 'not',
+      report_time_ms: evidence.reportMs,
     }),
-    updateAfterAttempt(wordId, language, resolvedQuality),
-  ]);
+  };
 }

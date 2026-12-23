@@ -26,8 +26,11 @@ export function generateOptions(
 /** Feedback states used across exercises. */
 export type FeedbackState = 'none' | 'correct' | 'incorrect';
 
-/** Visual state of a choice card. */
-export type CardState = 'default' | 'selected' | 'correct' | 'incorrect';
+/**
+ * Visual state of a choice card. `crossed` is a wrong option that is out of play;
+ * `answer` marks the right one while it is still to be tapped.
+ */
+export type CardState = 'default' | 'selected' | 'correct' | 'incorrect' | 'crossed' | 'answer';
 
 /**
  * Determine the visual state of a multiple-choice card.

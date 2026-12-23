@@ -12,7 +12,7 @@
     disabled?: boolean;
     speakEnabled?: boolean;
     isSpeaking?: boolean;
-    /** Render options in two columns (all screen sizes). */
+    /** Two options per row; one that is too wide for half a row takes a whole one. */
     twoColumns?: boolean;
     onselect: (index: number) => void;
     onspeak?: (text: string) => void;
@@ -54,10 +54,15 @@
     width: 100%;
   }
 
-  /* Two-column layout: enabled on all sizes when twoColumns is set.
-     Each column is ~140px on a 375px phone — wide enough for word-length
-     options and halves the vertical space 4 options occupy. */
+  /* Halves the height four options take. Flex, not grid: a card is never
+     narrower than its longest word, so at large text sizes a long word gets a
+     row of its own instead of being clipped. */
   .options-grid.two-col {
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .options-grid.two-col > :global(*) {
+    flex: 1 1 calc(50% - var(--space-sm, 8px));
   }
 </style>

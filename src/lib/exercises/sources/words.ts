@@ -1,10 +1,9 @@
 import { WORD_RETURNS } from '$lib/engine/session-queue';
 import type { Word } from '$lib/types';
-import { firstSyllable } from '$lib/utils/syllables';
-import { sameName, type ItemSource } from './source';
+import { sameName, soundCue, type ItemSource, type PhotoStimulus } from './source';
 
 /** The word bank: name the photo. */
-export function wordSource(words: readonly Word[]): ItemSource<Word> {
+export function wordSource(words: readonly Word[]): ItemSource<Word, PhotoStimulus> {
   return {
     items: words,
     returns: WORD_RETURNS,
@@ -15,7 +14,7 @@ export function wordSource(words: readonly Word[]): ItemSource<Word> {
           : 'exercises.picture_naming.what_is_this',
       },
       stimulus: { kind: 'photo', url: word.image_url },
-      cues: { meaning: word.definition, sound: firstSyllable(word.word), answer: word.word },
+      cues: { meaning: word.definition, ...soundCue(word.word), answer: word.word },
     }),
     foilPool: (word) =>
       words.filter(

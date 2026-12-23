@@ -243,6 +243,7 @@
     <div class="exercise-content slide-up">
       {#key currentGroup.items}
         <ExerciseComponent
+          exerciseType={currentGroup.meta.type}
           words={currentGroup.items}
           source={currentGroup.source}
           level={currentGroup.level}

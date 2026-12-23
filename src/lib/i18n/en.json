@@ -37,6 +37,17 @@
   "exercises": {
     "title": "Exercises",
     "select_exercise": "Select an exercise",
+    "naming": {
+      "invitation": "Say the word, out loud or in your head.",
+      "have": "I have it",
+      "not_have": "It won't come",
+      "hint": "Hint",
+      "choose": "Choose the word",
+      "starts_with": "It starts with",
+      "tap_this": "Tap this word",
+      "review": "Review",
+      "answer_area": "Your answer"
+    },
     "picture_naming": {
       "name": "Picture naming",
       "short_name": "Name",
@@ -195,7 +206,8 @@
       "belongs_to": {
         "continent": "Continent: {name}",
         "community": "Community: {name}"
-      }
+      },
+      "skeleton_label": "Skeleton with one region highlighted"
     },
     "hints_used": "{used} of {total} used",
     "hints_legend": "Hints used: {used} of {total}"

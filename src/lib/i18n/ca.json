@@ -37,6 +37,17 @@
   "exercises": {
     "title": "Exercicis",
     "select_exercise": "Selecciona un exercici",
+    "naming": {
+      "invitation": "Digues la paraula, en veu alta o mentalment.",
+      "have": "La tinc",
+      "not_have": "No em surt",
+      "hint": "Pista",
+      "choose": "Tria la paraula",
+      "starts_with": "Comença per",
+      "tap_this": "Toca aquesta paraula",
+      "review": "Repàs",
+      "answer_area": "La teva resposta"
+    },
     "picture_naming": {
       "name": "Anomenar imatges",
       "short_name": "Anomena",
@@ -195,7 +206,8 @@
       "belongs_to": {
         "continent": "Continent: {name}",
         "community": "Comunitat: {name}"
-      }
+      },
+      "skeleton_label": "Esquelet amb una zona ressaltada"
     },
     "hints_used": "{used} de {total} usades",
     "hints_legend": "Pistes usades: {used} de {total}"

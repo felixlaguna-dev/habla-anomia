@@ -47,11 +47,11 @@ async function isSoundEnabled(): Promise<boolean> {
 }
 
 /**
- * Play a single tone.
+ * Play a single tone. Resolves when it has ended.
  */
-function playTone(frequency: number, durationMs: number, type: OscillatorType, startDelayMs: number = 0): void {
+function playTone(frequency: number, durationMs: number, type: OscillatorType, startDelayMs: number = 0): Promise<void> {
   const ctx = getContext();
-  if (!ctx) return;
+  if (!ctx) return Promise.resolve();
 
   const oscillator = ctx.createOscillator();
   const gainNode = ctx.createGain();
@@ -68,6 +68,8 @@ function playTone(frequency: number, durationMs: number, type: OscillatorType, s
   const startTime = ctx.currentTime + startDelayMs / 1000;
   oscillator.start(startTime);
   oscillator.stop(startTime + durationMs / 1000);
+  // By the clock, not `onended`: a suspended context never ends anything.
+  return new Promise((resolve) => setTimeout(resolve, startDelayMs + durationMs));
 }
 
 // Musical note frequencies
@@ -78,11 +80,12 @@ const A3 = 220.00;
 
 /**
  * Play a pleasant ascending chime for correct answers (C5 → E5, sine wave).
+ * Resolves when it has ended, so that speech can follow it; at once if it is off.
  */
 export async function playCorrectSound(): Promise<void> {
   if (!(await isSoundEnabled())) return;
   playTone(C5, 200, 'sine', 0);
-  playTone(E5, 200, 'sine', 200);
+  await playTone(E5, 200, 'sine', 200);
 }
 
 /**

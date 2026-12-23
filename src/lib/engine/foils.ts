@@ -3,7 +3,7 @@
 import type { ItemSource } from '$lib/exercises/sources/source';
 import type { Direction, Item } from '$lib/types';
 import { shuffleArray } from '$lib/utils/shuffle';
-import { rhymeOf, syllableSounds } from '$lib/utils/syllables';
+import { rhymeOf, syllableSounds, withoutArticle } from '$lib/utils/syllables';
 import { areRelated, type Random } from './selection';
 
 /** From this level on, one foil is close in meaning. */
@@ -37,7 +37,7 @@ function kindsAt(level: number, target: Item): Test[] {
 /**
  * The foils for a target. When the bank has none of some kind, another valid
  * foil takes the place. In the name direction no foil starts with the target's
- * first syllable, because the sound cue must tell them apart; that and validity
+ * first syllable (articles aside, as in the cue), because the sound cue must tell them apart; that and validity
  * are never given up, so a very small bank gives fewer foils.
  */
 export function buildFoils<T extends Item>(
@@ -48,8 +48,9 @@ export function buildFoils<T extends Item>(
   random: Random = Math.random
 ): T[] {
   const pool = shuffleArray(source.foilPool(target), random);
-  const [start] = syllableSounds(target.word);
-  const isAllowed: Test = (item) => direction === 'place' || syllableSounds(item.word)[0] !== start;
+  const startOf = ({ word }: Item) => syllableSounds(withoutArticle(word))[0];
+  const start = startOf(target);
+  const isAllowed: Test = (item) => direction === 'place' || startOf(item) !== start;
   const anyFoil: Test = () => true;
   const kinds = kindsAt(level, target);
 

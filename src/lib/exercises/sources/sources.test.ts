@@ -5,12 +5,15 @@ import { pickByLevel } from '$lib/engine/selection';
 import ca from '$lib/i18n/ca.json';
 import es from '$lib/i18n/es.json';
 import type { Item, Language, Word } from '$lib/types';
+import type { FigureData } from '$lib/types/figure-types';
 import { FIGURE_BANKS, figureSource, regionsOf, type FigureBank } from './figures';
-import type { ItemSource, Message } from './source';
+import { soundCue, type ItemSource, type Message } from './source';
 import { classOf, wordSource } from './words';
 
 const load = async (bank: FigureBank, language: Language = 'es') =>
   figureSource(bank, await bank.loadFigure(), language);
+const worldFigure = await FIGURE_BANKS.world.loadFigure();
+const spainFigure = await FIGURE_BANKS.spain.loadFigure();
 const world = await load(FIGURE_BANKS.world);
 const spain = await load(FIGURE_BANKS.spain);
 const skeleton = await load(FIGURE_BANKS.skeleton);
@@ -62,9 +65,15 @@ describe('the figures source', () => {
   it('asks for the name of the highlighted part', () => {
     const paris = world.content(find(world, 'capital-fra'), 'name');
     expect(say(paris.prompt)).toBe('¿Cuál es la capital de Francia?');
-    expect(paris.stimulus).toEqual({ kind: 'figure', regions: ['fra'], view: 'europe' });
+    expect(paris.stimulus).toEqual({
+      kind: 'figure',
+      figure: worldFigure,
+      label: { key: 'exercises.world_map.figure_label' },
+      regions: ['fra'],
+      view: 'europe',
+    });
     expect(paris.cues).toMatchObject({ sound: 'Pa', answer: 'París' });
-    expect(world.returns).toEqual(['place', 'name']);
+    expect(world.returns).toEqual(['name', 'name']);
   });
 
   it('shows the first of the close-ups made for it, or the whole figure', () => {
@@ -106,9 +115,10 @@ describe('the figures source', () => {
         for (const direction of ['name', 'place'] as const) {
           const { prompt, stimulus, cues } = source.content(it, direction);
           expect(say(prompt), it.id).not.toMatch(/undefined|\{/);
-          expect(stimulus.kind === 'figure' && stimulus.regions.length, it.id).toBeGreaterThan(0);
+          if (stimulus.kind !== 'figure') throw new Error(`${it.id} is not in a figure`);
+          expect(stimulus.regions.length, it.id).toBeGreaterThan(0);
+          expect(say(stimulus.label)).toMatch(/resaltada$/);
           if (cues.meaning) expect(say(cues.meaning as Message), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
-          expect(cues.sound, it.id).toBeTruthy();
           expect(cues.answer, it.id).toBe(it.word);
         }
       }
@@ -151,27 +161,61 @@ describe('the figures source', () => {
       capital('c', 'Bloemfontein', 'esp'),
       capital('d', 'París', 'fra'),
     ];
-    const source = figureSource({ ...FIGURE_BANKS.world, entities }, world.figure, 'es');
+    const source = figureSource({ ...FIGURE_BANKS.world, entities }, worldFigure, 'es');
     expect(source.foilPool(source.items[0]).map((i) => i.word)).toEqual(['París']);
     expect(source.foilPool(source.items[2]).map((i) => i.word)).toEqual(['Ciudad del Cabo', 'París']);
   });
 });
 
+describe('the sound cue', () => {
+  it('is the first syllable, past an article', () => {
+    const cue = (name: string) => soundCue(name).sound;
+    expect(cue('Francia')).toBe('Fran');
+    expect(cue('La Rioja')).toBe('Rio');
+    expect(cue('El Cairo')).toBe('Cai');
+    expect(cue('Las Palmas')).toBe('Pal');
+    expect(cue('A Coruña')).toBe('Co');
+    expect(cue("L'Hospitalet")).toBe('Hos');
+    expect(cue('Laos')).toBe('La'); // no article
+    expect(cue('ojo')).toBe('o');
+  });
+
+  it('is absent when it would be the whole name', () => {
+    for (const name of ['pan', 'Chad', 'Minsk', 'La Paz']) expect(soundCue(name)).toEqual({});
+  });
+
+  it('never gives a name away, nor just its article, in any bank', () => {
+    const none = (source: ItemSource) =>
+      source.items.filter((item) => {
+        const { sound, answer } = source.content(item, 'name').cues;
+        if (sound) expect(answer.length, answer).toBeGreaterThan(sound.length);
+        if (/^(el|la|los|las|a) /i.test(answer)) {
+          expect(sound?.toLowerCase(), answer).not.toBe(answer.split(' ')[0].toLowerCase());
+        }
+        return !sound;
+      }).map((item) => item.word);
+    expect(none(world).sort()).toEqual(['Chad', 'Kiev', 'Minsk', 'Riad']);
+    expect(none(spain)).toEqual([]);
+    expect(none(skeleton)).toEqual([]);
+    expect(none(words)).toHaveLength(14); // pan, sol, pez…
+  });
+});
+
 describe('regionsOf', () => {
-  const regions = (bank: FigureBank, source: typeof world, id: string) =>
-    regionsOf(bank.entities.find((e) => e.id === id)!, bank.entities, source.figure);
+  const regions = (bank: FigureBank, figure: FigureData, id: string) =>
+    regionsOf(bank.entities.find((e) => e.id === id)!, bank.entities, figure);
 
   it('splits Russia per continent and joins it for the country', () => {
-    expect(regions(FIGURE_BANKS.world, world, 'continent-europe')).toContain('rus-w');
-    expect(regions(FIGURE_BANKS.world, world, 'continent-europe')).not.toContain('rus-e');
-    expect(regions(FIGURE_BANKS.world, world, 'continent-asia')).toContain('rus-e');
-    expect(regions(FIGURE_BANKS.world, world, 'country-rus')).toEqual(['rus-w', 'rus-e']);
+    expect(regions(FIGURE_BANKS.world, worldFigure, 'continent-europe')).toContain('rus-w');
+    expect(regions(FIGURE_BANKS.world, worldFigure, 'continent-europe')).not.toContain('rus-e');
+    expect(regions(FIGURE_BANKS.world, worldFigure, 'continent-asia')).toContain('rus-e');
+    expect(regions(FIGURE_BANKS.world, worldFigure, 'country-rus')).toEqual(['rus-w', 'rus-e']);
   });
 
   it('draws a community as its provinces and a capital as the shape it belongs to', () => {
-    expect(regions(FIGURE_BANKS.spain, spain, 'community-canarias').sort()).toEqual(['gc', 'tf']);
-    expect(regions(FIGURE_BANKS.spain, spain, 'community-pais-vasco').sort()).toEqual(['bi', 'ss', 'vi']);
-    expect(regions(FIGURE_BANKS.world, world, 'capital-esp')).toEqual(['esp']);
+    expect(regions(FIGURE_BANKS.spain, spainFigure, 'community-canarias').sort()).toEqual(['gc', 'tf']);
+    expect(regions(FIGURE_BANKS.spain, spainFigure, 'community-pais-vasco').sort()).toEqual(['bi', 'ss', 'vi']);
+    expect(regions(FIGURE_BANKS.world, worldFigure, 'capital-esp')).toEqual(['esp']);
   });
 });
 

@@ -20,7 +20,8 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 
 ## Key Paths
 - Exercises: `src/lib/components/exercises/` (13 types, all multiple-choice / tap-to-select)
-- Shared exercise components: `src/lib/components/exercises/shared/` (ExerciseShell, OptionCard, OptionGrid, FeedbackBanner, SpeakButton, exercise-common.css)
+- Shared exercise components: `src/lib/components/exercises/shared/` (ExerciseShell, NamingExercise, OptionCard, OptionGrid, FeedbackBanner, SpeakButton, exercise-common.css)
+- Naming flow: `shared/NamingExercise.svelte` is the one view for "name it" exercises (the map games so far): see the item, say its name, "La tengo" / "No me sale", options with escalating cues, the whole word; missed items return as "Repaso". It is driven by an item source and holds no logic: the trial is `src/lib/engine/trial.ts`, the order `src/lib/engine/session-queue.ts`, and what to show, say and do next `src/lib/exercises/naming.ts`. Its texts are under `exercises.naming`.
 - Exercise registry: `src/lib/exercises/registry.ts` (single source of truth for exercise identity — type, trialKind, i18nKey, icon SVG path, color token, requiresTts, categoriesPerSession; rendered via `ExerciseIcon` from `src/lib/components/ui/`)
 - Word bank: `src/lib/data/words-es.ts` (522 words across 20 categories, multi-category `categories: Category[]`). All words have images. `accepted_names` marks other bank words that would also be right for its picture, so they are never offered as wrong options.
 - Item sources: `src/lib/exercises/sources/` — every exercise works on `Item`s (`src/lib/types`; a `Word` is one as it is) from an `ItemSource`: `words.ts` or `figures.ts` (world, Spain, skeleton). `index.ts` says which source and which items each exercise uses; `src/lib/exercises/session.ts` prepares what the runner and the failure review show.

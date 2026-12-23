@@ -37,6 +37,17 @@
   "exercises": {
     "title": "Ariketak",
     "select_exercise": "Hautatu ariketa bat",
+    "naming": {
+      "invitation": "Esan hitza, ozen edo zure buruan.",
+      "have": "Badakit",
+      "not_have": "Ez zait ateratzen",
+      "hint": "Pista",
+      "choose": "Aukeratu hitza",
+      "starts_with": "Honela hasten da",
+      "tap_this": "Ukitu hitz hau",
+      "review": "Errepasoa",
+      "answer_area": "Zure erantzuna"
+    },
     "picture_naming": {
       "name": "Irudiak izendatu",
       "short_name": "Izendatu",
@@ -195,7 +206,8 @@
       "belongs_to": {
         "continent": "Kontinentea: {name}",
         "community": "Erkidegoa: {name}"
-      }
+      },
+      "skeleton_label": "Eremu bat nabarmenduta duen eskeletoa"
     },
     "hints_used": "{used} / {total} erabilita",
     "hints_legend": "Erabilitako laguntzak: {used} / {total}"

@@ -5,7 +5,7 @@ import { FIGURE_BANKS, figureSource, type FigureBank } from '$lib/exercises/sour
 import type { ItemSource } from '$lib/exercises/sources/source';
 import { classOf, wordSource } from '$lib/exercises/sources/words';
 import type { Direction, Item } from '$lib/types';
-import { syllableSounds } from '$lib/utils/syllables';
+import { syllableSounds, withoutArticle } from '$lib/utils/syllables';
 import { buildFoils, soundsLike } from './foils';
 import { areRelated } from './selection';
 
@@ -16,7 +16,7 @@ const SOURCES: Record<string, ItemSource> = {
   spain: await figure(FIGURE_BANKS.spain),
   skeleton: await figure(FIGURE_BANKS.skeleton),
 };
-const startOf = (item: Item) => syllableSounds(item.word)[0];
+const startOf = (item: Item) => syllableSounds(withoutArticle(item.word))[0];
 
 describe.each(Object.entries(SOURCES))('foils for every item of %s', (name, source) => {
   const directions: Direction[] = name === 'words' ? ['name'] : ['name', 'place'];

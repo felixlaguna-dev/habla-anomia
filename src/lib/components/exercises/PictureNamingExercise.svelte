@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
-  import type { Word, Language, ExerciseType } from '$lib/types';
+  import { getWordCategories, type Word, type Language, type ExerciseType } from '$lib/types';
   import { resolveImageUrl, buildDistractors } from '$lib/utils/exercise-helpers';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
@@ -75,6 +75,11 @@
   let currentWord = $derived(words[currentIndex]);
   let correctOptionIndex = $derived(optionWords.findIndex((w) => w.id === currentWord?.id));
   let isFinished = $derived(currentIndex >= words.length);
+  let question = $derived(
+    currentWord && getWordCategories(currentWord).includes('actions')
+      ? $t('exercises.picture_naming.what_action')
+      : $t('exercises.picture_naming.what_is_this')
+  );
 
   // Rebuild options + reset per-word state when the current word changes.
   $effect(() => {
@@ -93,7 +98,7 @@
     const hints: string[] = [];
     if (!currentWord) return hints;
     if (hintsUsed >= 1) {
-      hints.push($t('exercises.picture_naming.hints.category', { value: currentWord.features?.category ?? '—' }));
+      hints.push($t('exercises.picture_naming.hints.category', { value: $t(`categories.${currentWord.features.category}`) }));
     }
     if (hintsUsed >= 2) {
       hints.push($t('exercises.picture_naming.hints.first_letter', { value: currentWord.word?.[0]?.toUpperCase() ?? '—' }));
@@ -203,7 +208,7 @@
   <ExerciseShell
     current={currentIndex}
     total={words.length}
-    ariaLabel={$t('exercises.picture_naming.what_is_this')}
+    ariaLabel={question}
     {keyboardNavParams}
     tabletColumns="280px 1fr"
     active={!isFinished}
@@ -213,7 +218,7 @@
       {#if !imageError}
         <img
           src={resolveImageUrl(currentWord.image_url)}
-          alt={$t('exercises.picture_naming.what_is_this')}
+          alt={question}
           class="stimulus-image"
           onerror={handleImageError}
         />
@@ -226,7 +231,7 @@
     </div>
 
     <!-- Prompt -->
-    <p class="prompt">{$t('exercises.picture_naming.what_is_this')}</p>
+    <p class="prompt">{question}</p>
 
     <!-- Feedback -->
     {#if feedbackState !== 'none'}

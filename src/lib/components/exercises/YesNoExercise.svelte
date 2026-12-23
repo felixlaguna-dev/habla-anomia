@@ -4,8 +4,8 @@
   // The easiest exercise type: the patient sees a word IMAGE + its written word
   // and ONE statement about it (category, location, or function). They press
   // "Sí" or "No" — two giant buttons, min 96px tall, designed for the most
-  // severely impaired users. 50/50 true/false mix. Incorrect answers reveal the
-  // truth with TTS and advance (no retry).
+  // severely impaired users. 50/50 true/false mix. Incorrect answers reveal
+  // the truth with TTS and wait for the patient to tap "Next" (no retry).
 
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
@@ -16,6 +16,7 @@
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
   import { playFeedback } from '$lib/utils/feedback';
+  import Button from '$lib/components/ui/Button.svelte';
   import { ExerciseShell, FeedbackBanner, SpeakButton, FEEDBACK_TIMINGS } from './shared';
   import './shared/exercise-common.css';
   import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
@@ -57,7 +58,7 @@
     statement: string;
     /** Whether the statement is true for this word. */
     isTrue: boolean;
-    /** The true statement — used for feedback correction text. */
+    /** Shown and spoken after a wrong answer: plainly states what is true. */
     correctionText: string;
     /** Which feature dimension the statement tests. */
     statementType: StatementType;
@@ -145,18 +146,18 @@
       // Skip words with empty feature values for this type.
       if (!trueVal || !trueVal.trim()) continue;
 
-      const correctionText = statementText(stmtType, trueVal);
+      const trueStatement = statementText(stmtType, trueVal);
 
       let statement: string;
       let actualIsTrue = isTrue;
       if (isTrue) {
-        statement = correctionText;
+        statement = trueStatement;
       } else {
         const falseVal = falseValue(word, stmtType, dedupedPool);
         if (falseVal === null) {
           // Can't build a false statement — fall back to true for this word.
           actualIsTrue = true;
-          statement = correctionText;
+          statement = trueStatement;
         } else {
           statement = statementText(stmtType, falseVal);
         }
@@ -166,7 +167,9 @@
         word,
         statement,
         isTrue: actualIsTrue,
-        correctionText,
+        correctionText: actualIsTrue
+          ? $t('exercises.yes_no.correction_true', { text: trueStatement })
+          : $t(`exercises.yes_no.correction_false_${stmtType}`, { value: trueVal }),
         statementType: stmtType,
       });
     }
@@ -250,11 +253,10 @@
     if (correct) {
       roundTimer.schedule(nextRound, FEEDBACK_TIMINGS.correctAdvance);
     } else {
-      // Speak the correction, then advance (reveal policy, no retry).
-      if (speakButtonsEnabled) {
-        tts.speak(currentRound.correctionText, speechLang);
-      }
-      roundTimer.schedule(nextRound, FEEDBACK_TIMINGS.incorrectRevealAdvance);
+      // The correction stays until the patient taps "Next" (no retry).
+      // cancel() first: speak() is a no-op while the word is being read out.
+      tts.cancel();
+      if (speakButtonsEnabled) speakCorrection();
     }
   }
 
@@ -291,12 +293,13 @@
     if (feedbackState === 'correct') {
       return $t('exercises.yes_no.correct');
     }
-    // Incorrect: show the correct answer with the true statement.
-    if (currentRound.isTrue) {
-      return $t('exercises.yes_no.correction_true', { text: currentRound.correctionText });
-    }
-    return $t('exercises.yes_no.correction_false', { text: currentRound.correctionText });
+    return currentRound.correctionText;
   });
+
+  /** "Next" is the only way on after a mistake: never leave it below the fold. */
+  function scrollIntoView(node: HTMLElement) {
+    node.scrollIntoView({ block: 'nearest' });
+  }
 
   function speakCorrection() {
     if (!currentRound) return;
@@ -381,6 +384,12 @@
         />
       {/if}
     </div>
+
+    {#if feedbackState === 'incorrect'}
+      <div use:scrollIntoView>
+        <Button size="xl" onclick={nextRound}>{$t('common.next')}</Button>
+      </div>
+    {/if}
 
     <!-- Giant Yes / No buttons -->
     <div class="answer-buttons">

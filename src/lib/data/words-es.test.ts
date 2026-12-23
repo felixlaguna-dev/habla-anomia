@@ -10,7 +10,7 @@ const STATIC_DIR = resolve(process.cwd(), 'static');
 /**
  * Word-bank dataset integrity suite.
  *
- * Each test iterates all 523 words internally and reports every offender in the
+ * Each test iterates all 522 words internally and reports every offender in the
  * assertion message. This keeps the suite at ~10 test nodes (fast) while still
  * pin-pointing exactly which word(s) fail.
  */
@@ -71,6 +71,30 @@ describe('WORDS_ES dataset integrity', () => {
     expect(bad, `empty definitions: ${bad.join(', ')}`).toHaveLength(0);
   });
 
+  it('no category contains the same word twice', () => {
+    const seen = new Map<string, string>();
+    const bad: string[] = [];
+    for (const w of WORDS_ES) {
+      for (const cat of w.categories) {
+        const key = `${cat}: ${w.word}`;
+        const first = seen.get(key);
+        if (first) bad.push(`${key} (${first}, ${w.id})`);
+        else seen.set(key, w.id);
+      }
+    }
+    expect(bad, `duplicate words:\n${bad.join('\n')}`).toHaveLength(0);
+  });
+
+  it('no definition contains its own word', () => {
+    // Accent- and case-insensitive; whole words only ("sol" is fine in "solar").
+    const tokens = (s: string) =>
+      ` ${(s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ')} `;
+    const bad = WORDS_ES
+      .filter(w => tokens(w.definition).includes(tokens(w.word)))
+      .map(w => `${w.id} "${w.word}": ${w.definition}`);
+    expect(bad, `definitions giving the answer away:\n${bad.join('\n')}`).toHaveLength(0);
+  });
+
   it('every word with a sentence has the blank marker "_____"', () => {
     const bad = WORDS_ES
       .filter(w => w.sentence && !w.sentence.includes('_____'))
@@ -84,6 +108,34 @@ describe('WORDS_ES dataset integrity', () => {
       .filter(w => !existsSync(join(STATIC_DIR, w.image_url)))
       .map(w => `${w.id} → ${w.image_url}`);
     expect(missing, `missing image files:\n${missing.join('\n')}`).toHaveLength(0);
+  });
+
+  it('pins the reviewed opposite pairs', () => {
+    // Adding a pair here is a deliberate claim that it is a true antonym, not
+    // merely a related or contrasting word (candado/llave, gemelo/gemela).
+    const pairs = WORDS_ES.filter(w => w.opposite).map(w => `${w.word}/${w.opposite}`);
+    expect(pairs.sort()).toEqual([
+      'aburrido/divertido',
+      'blanco/negro',
+      'calor/frío',
+      'cansado/descansado',
+      'cerrar/abrir',
+      'construir/destruir',
+      'cortar/unir',
+      'dormir/despertar',
+      'encender/apagar',
+      'feliz/triste',
+      'frío/calor',
+      'hablar/callar',
+      'limpiar/ensuciar',
+      'negro/blanco',
+      'nervioso/tranquilo',
+      'sequía/inundación',
+      'sereno/alterado',
+      'temeroso/valiente',
+      'tranquilo/nervioso',
+      'triste/feliz',
+    ]);
   });
 
   it('enough words have opposites and synonyms for the opposites-synonyms exercise', () => {

@@ -6,8 +6,9 @@
   import { getAllSettings, getStreakInfo } from '$lib/db';
   import { getCategoriesWithEnoughWords, awaitSeedReady, DRILLABLE_CATEGORY_MIN } from '$lib/db/words';
   import { getSRStats } from '$lib/engine/spaced-repetition';
-  import { getAccuracyByExercise, getTodaysFailures } from '$lib/db/attempts';
+  import { getTodaysFailures } from '$lib/db/attempts';
   import { getWeakCategories } from '$lib/engine/session-generator';
+  import { getDailyPlan, type DailyPlanEntry } from '$lib/engine/daily-plan';
   import { EXERCISE_REGISTRY, EXERCISE_TYPES, getExerciseMeta, TTS_REQUIRED_EXERCISES, type ExerciseMeta } from '$lib/exercises/registry';
   import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
   import { scrollAffordance } from '$lib/utils/scroll-affordance';
@@ -77,6 +78,9 @@
   }
 
   const ttsSupported = SpeechSynthesisService.isSupported();
+  const availableTypes = ttsSupported
+    ? EXERCISE_TYPES
+    : EXERCISE_TYPES.filter((type) => !TTS_REQUIRED_EXERCISES.includes(type));
 
   function getGreeting(): string {
     const hour = new Date().getHours();
@@ -99,13 +103,13 @@
 
       await awaitSeedReady();
 
-      const [streakInfo, sessions, srStats, cats, failures, exerciseAccuracies, weakCats] = await Promise.all([
+      const [streakInfo, sessions, srStats, cats, failures, planEntries, weakCats] = await Promise.all([
         getStreakInfo(),
         getSessions(language, 100),
         getSRStats(language),
         getCategoriesWithEnoughWords(language, DRILLABLE_CATEGORY_MIN, true),
         getTodaysFailures(language),
-        getAccuracyByExercise(language),
+        getDailyPlan(language, availableTypes),
         getWeakCategories(language, 1)
       ]);
 
@@ -128,7 +132,7 @@
         weakestCategory = weakCats[0];
       }
 
-      buildDailyPlan(exerciseAccuracies);
+      dailyPlan = planEntries.map(toPlanItem);
 
     } catch (e) {
       console.warn('Failed to load stats:', e);
@@ -151,41 +155,8 @@
     return $t('dashboard.keep_practicing');
   }
 
-  function buildDailyPlan(exerciseAccuracies: Array<{ exercise_type: ExerciseType; accuracy: number; correct: number; total: number }>) {
-    const plan: PlanItem[] = [];
-
-    const availableTypes = ttsSupported
-      ? EXERCISE_TYPES
-      : EXERCISE_TYPES.filter((t) => !TTS_REQUIRED_EXERCISES.includes(t));
-
-    const triedTypes = new Set(exerciseAccuracies.map(ea => ea.exercise_type));
-
-    let selectedTypes: ExerciseType[];
-
-    if (exerciseAccuracies.length === 0) {
-      selectedTypes = availableTypes.slice(0, 3);
-    } else {
-      // Prioritise untried types first, then weakest among tried
-      const untried = availableTypes.filter(t => !triedTypes.has(t));
-      const triedSorted = [...exerciseAccuracies]
-        .filter(ea => availableTypes.includes(ea.exercise_type))
-        .sort((a, b) => a.accuracy - b.accuracy)
-        .map(ea => ea.exercise_type);
-
-      selectedTypes = [...untried, ...triedSorted].slice(0, 3);
-    }
-
-    for (const type of selectedTypes) {
-      const meta = getExerciseMeta(type);
-      if (!meta) continue;
-      plan.push({
-        type,
-        meta,
-        reason: computeReason(type, triedTypes.has(type))
-      });
-    }
-
-    dailyPlan = plan;
+  function toPlanItem({ type, tried }: DailyPlanEntry): PlanItem {
+    return { type, meta: getExerciseMeta(type)!, reason: computeReason(type, tried) };
   }
 
   function startExercise(type: string) {

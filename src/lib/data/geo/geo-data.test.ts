@@ -39,6 +39,26 @@ describe('geo-data integrity', () => {
     expect(getGeoEntity('province-ml')?.parentId).toBeUndefined();
   });
 
+  it('pins the capital of every province named differently from its capital', () => {
+    // The other 40 provinces share their capital's name, so they get no entry.
+    const capitals = spain
+      .filter((e) => e.kind === 'province-capital')
+      .map((e) => [e.parentId, e.names.es]);
+    expect(capitals).toHaveLength(10);
+    expect(Object.fromEntries(capitals)).toEqual({
+      'province-vi': 'Vitoria-Gasteiz',
+      'province-bi': 'Bilbao',
+      'province-ss': 'Donostia-San Sebastián',
+      'province-o': 'Oviedo',
+      'province-s': 'Santander',
+      'province-na': 'Pamplona',
+      'province-pm': 'Palma',
+      'province-gc': 'Las Palmas de Gran Canaria',
+      'province-lo': 'Logroño',
+      'province-cs': 'Castellón de la Plana',
+    });
+  });
+
   it('has 17 communities, all tier 1', () => {
     const communities = spain.filter((e) => e.kind === 'community');
     expect(communities).toHaveLength(17);

@@ -41,6 +41,7 @@
       "short_name": "Anomena",
       "description": "Mira la imatge i digues o escriu què és",
       "what_is_this": "Què és això?",
+      "what_action": "Quina acció és aquesta?",
       "hint": "Pista",
       "hints": {
         "category": "Categoria: {value}",
@@ -129,8 +130,8 @@
       "name": "Oposats i sinònims",
       "short_name": "Oposats",
       "description": "Troba paraules oposades o amb significat semblant",
-      "opposite_of": "Quin és l'oposat de?",
-      "synonym_of": "Quina paraula significa el mateix que?",
+      "opposite_of": "Quin és l'oposat de '{word}'?",
+      "synonym_of": "Quina paraula significa el mateix que '{word}'?",
       "what_means_same": "Quina paraula significa el mateix?",
       "opposites": "Oposats",
       "synonyms": "Sinònims"
@@ -165,7 +166,9 @@
       "statement_location": "Es troba en: {value}",
       "statement_function": "La seva funció és: {value}",
       "correction_true": "Sí — {text}",
-      "correction_false": "No — {text}"
+      "correction_false_category": "No. En realitat, és de la categoria: {value}",
+      "correction_false_location": "No. En realitat, es troba en: {value}",
+      "correction_false_function": "No. En realitat, la seva funció és: {value}"
     },
     "world_map": {
       "name": "El mapa del món",

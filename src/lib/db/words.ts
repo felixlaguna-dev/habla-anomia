@@ -95,13 +95,6 @@ export async function getRandomWords(
 }
 
 /**
- * Look up a single word by its id.
- */
-export async function getWordById(id: string): Promise<Word | undefined> {
-  return db.words.get(id);
-}
-
-/**
  * Seed/sync the word bank from a source list, keyed by `seed_version_<lang>`.
  *
  * Version-gated upsert semantics so existing installs receive edits and

@@ -10,7 +10,6 @@ vi.mock('$lib/db/database', () => ({ db: {} }));
 vi.mock('$lib/db/words', () => ({
   getWordsByCategory: vi.fn(),
   getRandomWords: vi.fn(async () => []),
-  getWordById: vi.fn(async () => undefined),
   getCategoryWordCounts: vi.fn(),
 }));
 vi.mock('$lib/db/attempts', () => ({

@@ -1,6 +1,5 @@
 import { db } from '$lib/db/database';
-import { isGeoEntityId } from '$lib/data/geo/geo-data';
-import type { Language, SpacedRepetitionEntry } from '$lib/types';
+import type { Language, SpacedRepetitionEntry, Word } from '$lib/types';
 
 // SM-2 algorithm parameters
 export const MIN_EASE = 1.3;
@@ -56,55 +55,31 @@ export function computeSM2Update(state: SM2State, quality: number): SM2State {
 }
 
 /**
- * Get word IDs that are due for review (next_review <= now), up to `count`.
- * Also includes words that have NO SR card yet (new words are always "due").
+ * Get up to `count` words that are due for review (next_review <= now).
+ * A word without an SR card has never been practised: it is new, not due.
+ *
+ * Only words passing `isEligible` are considered, so a constrained session
+ * (e.g. one category) gets its own due words rather than whatever is left of
+ * the general queue. SR rows whose id is not a word in the bank (geo entities,
+ * which have their own queue in getDueGeoIds) never take a slot.
  */
-export async function getDueWords(language: Language, count: number): Promise<string[]> {
-  const now = new Date();
-  const dueIds: string[] = [];
+export async function getDueWords(
+  language: Language,
+  count: number,
+  isEligible: (word: Word) => boolean = () => true
+): Promise<Word[]> {
+  const now = Date.now();
+  const [words, entries] = await Promise.all([
+    db.words.where('language').equals(language).filter(isEligible).toArray(),
+    db.spacedRepetition.where('language').equals(language).toArray(),
+  ]);
 
-  // 1. Get words with existing SR entries that are due
-  const dueEntries = await db.spacedRepetition
-    .where('language')
-    .equals(language)
-    .filter(e => {
-      const reviewDate = e.next_review instanceof Date ? e.next_review : new Date(e.next_review);
-      return reviewDate <= now;
-    })
-    .toArray();
-
-  // Geo pseudo-words share this table but have their own queue
-  // (getDueGeoIds) — never let them consume the word budget.
-  for (const entry of dueEntries) {
-    if (isGeoEntityId(entry.word_id)) continue;
-    if (dueIds.length >= count) break;
-    dueIds.push(entry.word_id);
-  }
-
-  if (dueIds.length >= count) return dueIds.slice(0, count);
-
-  // 2. Fill remaining slots with words that have NO SR card yet (new words = due)
-  const srWordIds = new Set(
-    (await db.spacedRepetition
-      .where('language')
-      .equals(language)
-      .toArray()
-    ).map(e => e.word_id)
-  );
-
-  const allWords = await db.words
-    .where('language')
-    .equals(language)
-    .toArray();
-
-  for (const w of allWords) {
-    if (dueIds.length >= count) break;
-    if (!srWordIds.has(w.id) && !dueIds.includes(w.id)) {
-      dueIds.push(w.id);
-    }
-  }
-
-  return dueIds;
+  const wordsById = new Map(words.map((w) => [w.id, w]));
+  return entries
+    .filter((e) => +new Date(e.next_review) <= now)
+    .map((e) => wordsById.get(e.word_id))
+    .filter((w): w is Word => !!w)
+    .slice(0, count);
 }
 
 /**

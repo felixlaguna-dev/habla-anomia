@@ -55,6 +55,14 @@ export function firstSyllable(text: string): string {
   return syllabify(text)[0] ?? '';
 }
 
+/** Spanish, Galician and Catalan articles that open a name: La Rioja, A Coruña, L'Hospitalet. */
+const ARTICLE = /^\s*(?:(?:el|la|los|las|els|les|a|o)\s+|l['’])(?=\p{L})/iu;
+
+/** A name without the article it opens with, which says nothing about the name. */
+export function withoutArticle(name: string): string {
+  return name.replace(ARTICLE, '');
+}
+
 /** Index into `syllabify(text)` of the stress that ends the phrase, or -1 if it has no syllables. */
 export function stressedSyllableIndex(text: string): number {
   const words = parse(text);

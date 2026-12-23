@@ -139,7 +139,7 @@
   onMount(() => {
     setTimeout(() => {
       const heading = document.querySelector('h1.exercise-title') as HTMLElement | null;
-      heading?.focus();
+      heading?.focus({ preventScroll: true }); // the exercise scrolls to what it needs
     }, 100);
   });
 
@@ -304,6 +304,7 @@
            internal summary instead of restarting. -->
       {#key session.items}
         <ExerciseComponent
+          {exerciseType}
           words={session.items}
           source={session.source}
           level={session.level}

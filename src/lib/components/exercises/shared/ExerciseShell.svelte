@@ -41,6 +41,14 @@
   let progress = $derived(total > 0 ? Math.round(((current + 1) / total) * 100) : 0);
   let label = $derived(`${current + 1} ${$t('common.of')} ${total}`);
 
+  // An answer ends the use of the control that has the focus (often a listen
+  // button), so that Enter goes on to the next question.
+  $effect(() => {
+    if (keyboardNavParams.getFeedbackState() === 'none') return;
+    const focused = document.activeElement;
+    if (el && focused !== el && el.contains(focused)) el.focus({ preventScroll: true });
+  });
+
   onMount(() => {
     refreshFeedbackSettings();
     // Focus the region so keyboard shortcuts work immediately. preventScroll

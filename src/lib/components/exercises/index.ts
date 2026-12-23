@@ -11,8 +11,7 @@ import OppositesSynonymsExercise from './OppositesSynonymsExercise.svelte';
 import OddOneOutExercise from './OddOneOutExercise.svelte';
 import ListenChooseExercise from './ListenChooseExercise.svelte';
 import YesNoExercise from './YesNoExercise.svelte';
-import WorldMapExercise from './WorldMapExercise.svelte';
-import SpainMapExercise from './SpainMapExercise.svelte';
+import NamingExercise from './shared/NamingExercise.svelte';
 
 export {
   PictureNamingExercise,
@@ -26,8 +25,7 @@ export {
   OddOneOutExercise,
   ListenChooseExercise,
   YesNoExercise,
-  WorldMapExercise,
-  SpainMapExercise
+  NamingExercise
 };
 
 /**
@@ -47,6 +45,6 @@ export const EXERCISE_COMPONENTS: Record<ExerciseType, any> = {
   'odd-one-out': OddOneOutExercise,
   'listen-choose': ListenChooseExercise,
   'yes-no': YesNoExercise,
-  'world-map': WorldMapExercise,
-  'spain-map': SpainMapExercise
+  'world-map': NamingExercise,
+  'spain-map': NamingExercise
 };

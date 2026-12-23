@@ -10,6 +10,8 @@ const exerciseTypes = [
   { slug: 'word-matching', title: 'Relacionar' },
   { slug: 'sentence-completion', title: 'Completar' },
   { slug: 'opposites-synonyms', title: 'Opuestos' },
+  { slug: 'world-map', title: 'El mapa del mundo' },
+  { slug: 'spain-map', title: 'El mapa de España' },
 ];
 
 for (const { slug, title } of exerciseTypes) {

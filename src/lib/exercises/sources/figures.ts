@@ -1,15 +1,16 @@
-import { FIGURE_RETURNS } from '$lib/engine/session-queue';
+import { WORD_RETURNS } from '$lib/engine/session-queue';
 import { BONES, CONFUSABLE_BONES } from '$lib/data/anatomy/bone-data';
 import { GEO_BANKS } from '$lib/data/geo/geo-data';
 import type { Item, Language } from '$lib/types';
 import type { BoneEntity, FigureData, GeoEntity } from '$lib/types/figure-types';
 import { regionIdsOf, viewsShowing } from '$lib/utils/figure';
-import { firstSyllable } from '$lib/utils/syllables';
-import { sameName, type ItemSource } from './source';
+import { sameName, soundCue, type FigureStimulus, type ItemSource } from './source';
 
 type Entity = GeoEntity | BoneEntity;
 
 export interface FigureBank {
+  /** i18n key that describes the figure without naming what is highlighted. */
+  label: string;
   entities: readonly Entity[];
   /** Pairs of ids whose names or places are easily swapped. */
   confusable?: readonly (readonly [string, string])[];
@@ -19,14 +20,17 @@ export interface FigureBank {
 
 export const FIGURE_BANKS = {
   world: {
+    label: 'exercises.world_map.figure_label',
     entities: GEO_BANKS['world-map'],
     loadFigure: () => import('$lib/data/geo/geo-paths-world').then((m) => m.GEO_MAP_WORLD),
   },
   spain: {
+    label: 'exercises.spain_map.figure_label',
     entities: GEO_BANKS['spain-map'],
     loadFigure: () => import('$lib/data/geo/geo-paths-spain').then((m) => m.GEO_MAP_SPAIN),
   },
   skeleton: {
+    label: 'exercises.figures.skeleton_label',
     entities: BONES,
     confusable: CONFUSABLE_BONES,
     loadFigure: () => import('$lib/data/anatomy/skeleton-paths').then((m) => m.SKELETON_FIGURE),
@@ -44,12 +48,8 @@ const NAME_PROMPTS: Record<Entity['kind'], string> = {
   bone: 'exercises.figures.prompt_bone',
 };
 
-export interface FigureSource extends ItemSource {
-  readonly figure: FigureData;
-}
-
 /** A map or the skeleton: name the highlighted part, or find the part that is named. */
-export function figureSource(bank: FigureBank, figure: FigureData, language: Language): FigureSource {
+export function figureSource(bank: FigureBank, figure: FigureData, language: Language): ItemSource<Item, FigureStimulus> {
   const nameOf = (entity: Entity) => entity.names[language];
   const byId = new Map(bank.entities.map((entity) => [entity.id, entity]));
   const parentOf = ({ parentId }: Entity) => (parentId ? byId.get(parentId) : undefined);
@@ -72,8 +72,8 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
 
   return {
     items,
-    figure,
-    returns: FIGURE_RETURNS,
+    // Both returns ask for the name until there is a place direction to play.
+    returns: WORD_RETURNS,
     content({ id }, direction) {
       const entity = byId.get(id)!;
       const name = nameOf(entity);
@@ -88,6 +88,8 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
             : { key: NAME_PROMPTS[entity.kind], params: parent && { name: nameOf(parent) } },
         stimulus: {
           kind: 'figure',
+          figure,
+          label: { key: bank.label },
           regions: regionsOf(entity, bank.entities, figure),
           view: viewsOf(entity)[0],
         },
@@ -98,7 +100,7 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
               params: { name: nameOf(whereabouts) },
             },
           }),
-          sound: firstSyllable(name),
+          ...soundCue(name),
           answer: name,
         },
       };

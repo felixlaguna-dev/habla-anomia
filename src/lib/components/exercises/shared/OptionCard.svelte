@@ -33,6 +33,9 @@
   class:selected={state === 'selected'}
   class:correct={state === 'correct'}
   class:incorrect={state === 'incorrect'}
+  class:crossed={state === 'crossed'}
+  class:answer={state === 'answer'}
+  class:silent={!speakEnabled}
 >
   <button
     type="button"
@@ -52,15 +55,17 @@
       onclick={() => onspeak?.(text)}
     />
   {/if}
+  {#if state === 'crossed'}
+    <svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  {/if}
 </div>
 
 <style>
   .option-card {
+    position: relative;
     display: flex;
     align-items: stretch;
-    gap: var(--space-xs, 4px);
-    min-height: 56px;
-    padding: var(--space-xs, 4px);
+    max-width: 100%;
     background: var(--surface, #f9fafb);
     border: 3px solid var(--border, #e5e7eb);
     border-radius: var(--radius-lg, 16px);
@@ -69,11 +74,13 @@
 
   .option-button {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-sm, 8px);
     min-height: 56px;
-    padding: var(--space-xs, 4px) var(--space-md, 16px);
+    padding: var(--space-xs, 4px) var(--space-sm, 8px);
     font-size: var(--font-size-lg, 20px);
     font-weight: 600;
     font-family: var(--font-family, sans-serif);
@@ -87,8 +94,13 @@
     user-select: none;
   }
 
+  /* Names wrap between words. A single word is broken only when it is wider than
+     the whole screen; it never runs past the edge of the card. */
   .option-text {
     font-size: var(--font-size-lg, 20px);
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
 
   .option-card:has(.option-button:hover:not(:disabled)) {
@@ -123,6 +135,50 @@
     animation: shake 0.5s ease-in-out;
   }
 
+  /* Room for the cross where there is no listen button. */
+  .option-card.silent .option-button {
+    padding-inline: 2rem;
+  }
+
+  /* Out of play: a cross in the place of the listen button, a line through the
+     word and a dashed, sunken card. Like `answer`, it changes no size: the other
+     options must stay where they are. */
+  .option-card.crossed {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  .option-card.crossed .option-button {
+    color: var(--text-dim);
+  }
+
+  .option-card.crossed .option-text {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .option-card.crossed :global(.speak-btn) {
+    visibility: hidden;
+  }
+
+  .cross {
+    position: absolute;
+    right: var(--space-sm, 8px);
+    top: calc(50% - 0.625rem);
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: var(--text-dim);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  /* The one to tap: a double-width outline. */
+  .option-card.answer {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px var(--success);
+  }
+
   .option-button:disabled {
     cursor: default;
   }
@@ -140,7 +196,7 @@
 
     .option-button {
       min-height: 64px;
-      padding: var(--space-md, 16px) var(--space-lg, 24px);
+      padding: var(--space-sm, 8px);
       font-size: var(--font-size-xl, 24px);
     }
 

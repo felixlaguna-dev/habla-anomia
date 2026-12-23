@@ -11,7 +11,7 @@ import {
 import { getGeoEntity, geoName } from './geo-data';
 import { GEO_MAP_WORLD } from './geo-paths-world';
 import { GEO_MAP_SPAIN } from './geo-paths-spain';
-import type { GeoEntity, LocaleNames } from '$lib/types/geo-types';
+import type { GeoEntity, LocaleNames } from '$lib/types/figure-types';
 
 const world = getGeoBank('world-map');
 const spain = getGeoBank('spain-map');
@@ -23,10 +23,10 @@ function entity(
   difficulty: GeoEntity['difficulty'],
   es: string,
   parentId?: string,
-  capitals?: string[]
+  acceptedNames?: string[]
 ): GeoEntity {
   const names: LocaleNames = { es, ca: es, eu: es, en: es };
-  return { id, kind, names, difficulty, parentId, capitals, mapRegionId: id };
+  return { id, kind, names, difficulty, parentId, acceptedNames, regionId: id };
 }
 
 describe('buildGeoOptions', () => {
@@ -166,9 +166,9 @@ describe('acceptedAnswers', () => {
   const LOCALES = ['es', 'ca', 'eu', 'en'] as const;
 
   it('accepts the localized display name for EVERY entity in EVERY locale', () => {
-    // Regression: capitals[] holds Spanish spellings — in en, "Vienna" was
-    // rejected because the list only contained "Viena" (84 world entities
-    // were unanswerable in en before this).
+    // Regression: only the Spanish spellings were accepted — in en, "Vienna"
+    // was rejected in favour of "Viena" (84 world entities were unanswerable
+    // in en before this).
     for (const bank of [world, spain]) {
       for (const e of bank) {
         for (const lang of LOCALES) {
@@ -179,10 +179,12 @@ describe('acceptedAnswers', () => {
     }
   });
 
-  it('accepts sibling spellings for multi-capital countries', () => {
-    expect(acceptedAnswers(getGeoEntity('capital-zaf')!, 'es')).toEqual(
-      expect.arrayContaining(['ciudad del cabo', 'bloemfontein'])
-    );
+  it('accepts the other capitals of multi-capital countries', () => {
+    expect(acceptedAnswers(getGeoEntity('capital-zaf')!, 'es')).toEqual([
+      'pretoria',
+      'ciudad del cabo',
+      'bloemfontein',
+    ]);
   });
 });
 

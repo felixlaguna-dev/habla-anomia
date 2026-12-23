@@ -29,13 +29,13 @@
  *   - Spanish provinces → the ISO 3166-2 suffix (ES-VI → 'vi'); Ceuta/Melilla
  *     are single regions of their own
  *   - Spanish communities → resolved at runtime from their provinces
- *     (see highlightRegionIds in geo-session.ts); mapRegionId equals the
+ *     (see highlightRegionIds in geo-session.ts); regionId equals the
  *     community id itself as a marker
  *
  * Capital questions highlight the parent shape (country / province), so a
- * capital entity reuses its parent's mapRegionId.
+ * capital entity reuses its parent's regionId.
  */
-import type { GeoEntity, Language, LocaleNames } from '$lib/types/geo-types';
+import type { GeoEntity, Language, LocaleNames } from '$lib/types/figure-types';
 
 const n = (defaultEs: string, o: Partial<LocaleNames> = {}): LocaleNames => {
   // o.es overrides the positional name (Intl-baked forms that aren't the
@@ -57,7 +57,7 @@ export const GEO_ENTITIES: GeoEntity[] = [
   continent('continent-north-america', 'north-america', n('Norteamérica', { ca: 'Amèrica del Nord', eu: 'Ipar Amerika', en: 'North America' })),
 
   // ── Spain · Tier 1: the 17 autonomous communities ──
-  // mapRegionId = own id; resolved via member provinces at runtime.
+  // regionId = own id; resolved via member provinces at runtime.
   community('community-andalucia', n('Andalucía', { ca: 'Andalusia', eu: 'Andaluzia', en: 'Andalusia' })),
   community('community-aragon', n('Aragón', { ca: 'Aragó', eu: 'Aragoi' })),
   community('community-asturias', n('Asturias', { ca: 'Astúries' })),
@@ -328,7 +328,7 @@ export const GEO_ENTITIES: GeoEntity[] = [
   capital('aus', 6, n("Canberra")),
   capital('aut', 6, n("Viena", { en: "Vienna" })),
   capital('aze', 7, n("Bakú", { en: "Baku" })),
-  capital('bdi', 7, n("Guitega", { ca: "Gitega", en: "Gitega" }), { capitals: ["Guitega", "Bujumbura"] }),
+  capital('bdi', 7, n("Guitega", { ca: "Gitega", en: "Gitega" }), ["Bujumbura"]),
   capital('bel', 6, n("Bruselas", { ca: "Brussel·les", en: "Brussels", eu: "Brusela" })),
   capital('ben', 7, n("Porto-Novo")),
   capital('bfa', 7, n("Uagadugú", { en: "Ouagadougou" })),
@@ -338,7 +338,7 @@ export const GEO_ENTITIES: GeoEntity[] = [
   capital('bih', 7, n("Sarajevo")),
   capital('blr', 7, n("Minsk")),
   capital('blz', 7, n("Belmopán")),
-  capital('bol', 6, n("Sucre"), { capitals: ["Sucre", "La Paz"] }),
+  capital('bol', 6, n("Sucre"), ["La Paz"]),
   capital('bra', 6, n("Brasilia", { ca: "Brasília", eu: "Brasília", en: "Brasília" })),
   capital('brn', 7, n("Bandar Seri Begawan")),
   capital('btn', 7, n("Timbu", { en: "Thimphu" })),
@@ -406,7 +406,7 @@ export const GEO_ENTITIES: GeoEntity[] = [
   capital('lbn', 7, n("Beirut")),
   capital('lbr', 7, n("Monrovia")),
   capital('lby', 7, n("Trípoli", { en: "Tripoli" })),
-  capital('lka', 7, n("Colombo"), { capitals: ["Colombo", "Sri Jayawardenapura Kotte"] }),
+  capital('lka', 7, n("Colombo"), ["Sri Jayawardenapura Kotte"]),
   capital('lso', 7, n("Maseru")),
   capital('ltu', 7, n("Vilna", { en: "Vilnius" })),
   capital('lva', 7, n("Riga")),
@@ -480,24 +480,24 @@ export const GEO_ENTITIES: GeoEntity[] = [
   capital('vnm', 7, n("Hanói", { en: "Hanoi" })),
   capital('vut', 7, n("Port Vila")),
   capital('yem', 7, n("Saná", { en: "Sanaa" })),
-  capital('zaf', 6, n("Pretoria"), { capitals: ["Pretoria", "Ciudad del Cabo", "Bloemfontein"] }),
+  capital('zaf', 6, n("Pretoria"), ["Ciudad del Cabo", "Bloemfontein"]),
   capital('zmb', 7, n("Lusaka")),
   capital('zwe', 7, n("Harare")),
 ];
 
 // ─── Row helpers (keep the tables above terse) ──────────────────────────
 
-function continent(id: string, mapRegionId: string, names: LocaleNames): GeoEntity {
-  return { id, kind: 'continent', names, difficulty: 1, mapRegionId };
+function continent(id: string, regionId: string, names: LocaleNames): GeoEntity {
+  return { id, kind: 'continent', names, difficulty: 1, regionId };
 }
 function community(id: string, names: LocaleNames): GeoEntity {
-  // mapRegionId === id: communities resolve through their provinces at runtime.
-  return { id, kind: 'community', names, difficulty: 1, mapRegionId: id };
+  // regionId === id: communities resolve through their provinces at runtime.
+  return { id, kind: 'community', names, difficulty: 1, regionId: id };
 }
 function province(
-  mapRegionId: string, difficulty: 4 | 5, parentId: string | undefined, names: LocaleNames
+  regionId: string, difficulty: 4 | 5, parentId: string | undefined, names: LocaleNames
 ): GeoEntity {
-  return { id: `province-${mapRegionId}`, kind: 'province', names, difficulty, parentId, mapRegionId };
+  return { id: `province-${regionId}`, kind: 'province', names, difficulty, parentId, regionId };
 }
 function provinceCapital(provinceCode: string, difficulty: 6 | 7, names: LocaleNames): GeoEntity {
   return {
@@ -506,8 +506,7 @@ function provinceCapital(provinceCode: string, difficulty: 6 | 7, names: LocaleN
     names,
     difficulty,
     parentId: `province-${provinceCode}`,
-    mapRegionId: provinceCode,
-    capitals: [names.es],
+    regionId: provinceCode,
   };
 }
 function country(iso: string, difficulty: 4 | 5, parentId: string, names: LocaleNames): GeoEntity {
@@ -519,22 +518,20 @@ function country(iso: string, difficulty: 4 | 5, parentId: string, names: Locale
     parentId,
     // ISO code == region id; for Russia this resolves to the generated
     // groups.rus pair (both Ural-clipped halves) at highlight time.
-    mapRegionId: iso,
+    regionId: iso,
   };
 }
 function capital(
-  iso: string, difficulty: 6 | 7, names: LocaleNames, extra?: { capitals?: string[] }
+  iso: string, difficulty: 6 | 7, names: LocaleNames, acceptedNames?: string[]
 ): GeoEntity {
-  // capitals always lists every accepted spelling — defaulting to the Spanish
-  // display name keeps single-capital entities uniform.
   return {
     id: `capital-${iso}`,
     kind: 'capital',
     names,
     difficulty,
     parentId: `country-${iso}`,
-    mapRegionId: iso,
-    capitals: extra?.capitals ?? [names.es],
+    regionId: iso,
+    acceptedNames,
   };
 }
 
@@ -567,4 +564,4 @@ export function geoName(entity: GeoEntity, language: Language): string {
   return entity.names[language] ?? entity.names.es;
 }
 
-export type { GeoEntity } from '$lib/types/geo-types';
+export type { GeoEntity } from '$lib/types/figure-types';

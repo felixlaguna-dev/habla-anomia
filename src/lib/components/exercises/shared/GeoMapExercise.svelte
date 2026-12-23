@@ -1,12 +1,12 @@
 <script module lang="ts">
   import type { Language, Word } from '$lib/types';
-  import type { GeoMapData } from '$lib/types/geo-types';
+  import type { FigureData } from '$lib/types/figure-types';
   import type { MapExerciseType } from '$lib/data/geo/geo-data';
 
   export interface GeoMapExerciseConfig {
     exerciseType: MapExerciseType;
     /** Lazy path-module import — keeps the geo data out of the main bundle. */
-    loadMap: () => Promise<GeoMapData>;
+    loadMap: () => Promise<FigureData>;
   }
 
   /** The props every map wrapper forwards verbatim — declared once here. */
@@ -55,7 +55,7 @@
   import OptionGrid from './OptionGrid.svelte';
   import FeedbackBanner, { FEEDBACK_TIMINGS } from './FeedbackBanner.svelte';
   import SpeakButton from './SpeakButton.svelte';
-  import MapFigure from './MapFigure.svelte';
+  import Figure from './Figure.svelte';
   import './exercise-common.css';
   import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
 
@@ -85,7 +85,7 @@
   let results = $state<Array<{ word: Word; correct: boolean }>>([]);
   let score = $derived(results.filter((r) => r.correct).length);
   let startTime = $state(Date.now());
-  let map = $state<GeoMapData | null>(null);
+  let map = $state<FigureData | null>(null);
   let mapLoading = $state(true);
 
   // --- TTS ---
@@ -244,7 +244,7 @@
 
     <!-- Map + options -->
     <div class="map-slot">
-      <MapFigure {map} {highlight} figureLabel={$t(figureLabelKey)} {accent} loading={mapLoading} />
+      <Figure figure={map} {highlight} figureLabel={$t(figureLabelKey)} {accent} loading={mapLoading} />
     </div>
 
     <div class="options-slot">

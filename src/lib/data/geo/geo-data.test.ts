@@ -3,7 +3,7 @@ import { GEO_BANKS, getGeoEntity, GEO_ENTITIES } from './geo-data';
 import { GEO_MAP_WORLD } from './geo-paths-world';
 import { GEO_MAP_SPAIN } from './geo-paths-spain';
 import { WORDS_ES } from '$lib/data/words-es';
-import type { GeoEntity } from '$lib/types/geo-types';
+import type { GeoEntity } from '$lib/types/figure-types';
 
 const world = GEO_BANKS['world-map'];
 const spain = GEO_BANKS['spain-map'];
@@ -81,16 +81,16 @@ describe('geo-data integrity', () => {
     }
   });
 
-  it('resolves every mapRegionId to real path data', () => {
+  it('resolves every regionId to real path data', () => {
     const worldRegions = allRegionsIn(GEO_MAP_WORLD);
     const worldKeys = new Set([...worldRegions, ...Object.keys(GEO_MAP_WORLD.groups ?? {})]);
     const spainRegions = allRegionsIn(GEO_MAP_SPAIN);
     for (const e of world) {
-      expect(worldKeys, e.id).toContain(e.mapRegionId);
+      expect(worldKeys, e.id).toContain(e.regionId);
     }
     for (const e of spain) {
       if (e.kind === 'community') continue; // resolved via provinces below
-      expect(spainRegions, e.id).toContain(e.mapRegionId);
+      expect(spainRegions, e.id).toContain(e.regionId);
     }
   });
 
@@ -100,20 +100,20 @@ describe('geo-data integrity', () => {
       const provinces = spain.filter((e) => e.kind === 'province' && e.parentId === c.id);
       expect(provinces.length, c.id).toBeGreaterThan(0);
       for (const p of provinces) {
-        expect(spainRegions, p.id).toContain(p.mapRegionId);
+        expect(spainRegions, p.id).toContain(p.regionId);
       }
     }
   });
 
-  it('keeps capital entities with non-empty accepted-capital lists', () => {
-    for (const e of [...world, ...spain]) {
-      if (e.kind === 'capital' || e.kind === 'province-capital') {
-        expect(e.capitals, e.id).toBeDefined();
-        expect(e.capitals!.length, e.id).toBeGreaterThan(0);
-        // The displayed Spanish name is always an accepted answer.
-        expect(e.capitals!, e.id).toContain(e.names.es);
-      }
-    }
+  it('lists other correct names only for the multi-capital countries', () => {
+    const accepted = GEO_ENTITIES.filter((e) => e.acceptedNames).map((e) => [e.id, e.acceptedNames]);
+    // The displayed name is accepted anyway, so it is never repeated here.
+    expect(Object.fromEntries(accepted)).toEqual({
+      'capital-bdi': ['Bujumbura'],
+      'capital-bol': ['La Paz'],
+      'capital-lka': ['Sri Jayawardenapura Kotte'],
+      'capital-zaf': ['Ciudad del Cabo', 'Bloemfontein'],
+    });
   });
 
   it('covers every country with tier 4 or 5 and capitals with 6 or 7', () => {
@@ -137,13 +137,6 @@ describe('geo-data integrity', () => {
     const worldKinds = new Set(world.map((e) => e.kind));
     const spainKinds = new Set(spain.map((e) => e.kind));
     expect([...worldKinds].filter((k) => spainKinds.has(k))).toEqual([]);
-  });
-
-  it('names the multi-capital edge cases', () => {
-    const zaf = getGeoEntity('capital-zaf');
-    expect(zaf?.capitals).toEqual(['Pretoria', 'Ciudad del Cabo', 'Bloemfontein']);
-    const bol = getGeoEntity('capital-bol');
-    expect(bol?.capitals).toEqual(['Sucre', 'La Paz']);
   });
 });
 

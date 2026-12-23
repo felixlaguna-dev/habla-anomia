@@ -439,8 +439,8 @@ function moduleBanner(name, sourceNote) {
 async function emit(fileName, constName, sourceNote, data) {
   const ts =
     moduleBanner(fileName, sourceNote) +
-    `import type { GeoMapData } from '$lib/types/geo-types';\n\n` +
-    `export const ${constName}: GeoMapData = ${JSON.stringify(data)};\n`;
+    `import type { FigureData } from '$lib/types/figure-types';\n\n` +
+    `export const ${constName}: FigureData = ${JSON.stringify(data)};\n`;
   await writeFile(path.join(OUT_DIR, fileName), ts);
   const insets = (data.insets ?? []).length;
   console.log(

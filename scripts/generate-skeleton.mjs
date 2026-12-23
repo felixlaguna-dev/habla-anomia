@@ -331,8 +331,8 @@ const banner = `/**
 const skeleton = buildSkeleton(await loadSource());
 const ts =
   banner +
-  `import type { GeoMapData } from '$lib/types/geo-types';\n\n` +
-  `export const SKELETON_FIGURE: GeoMapData = ${JSON.stringify(skeleton)};\n`;
+  `import type { FigureData } from '$lib/types/figure-types';\n\n` +
+  `export const SKELETON_FIGURE: FigureData = ${JSON.stringify(skeleton)};\n`;
 await mkdir(OUT_DIR, { recursive: true });
 await writeFile(path.join(OUT_DIR, OUT_FILE), ts);
 console.log(

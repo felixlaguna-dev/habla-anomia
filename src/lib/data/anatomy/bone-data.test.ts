@@ -8,7 +8,7 @@ import { WORDS_ES } from '$lib/data/words-es';
 const { regions, groups = {}, views = {} } = SKELETON_FIGURE;
 const LOCALES = ['es', 'ca', 'eu', 'en'] as const;
 
-const regionsOf = (mapRegionId: string) => groups[mapRegionId] ?? [mapRegionId];
+const regionsOf = (regionId: string) => groups[regionId] ?? [regionId];
 
 describe('bone bank', () => {
   it('has the 21 bones of the three tiers, by Spanish name', () => {
@@ -29,7 +29,7 @@ describe('bone bank', () => {
   });
 
   it('refers to every region except the context, and to nothing else', () => {
-    const referenced = BONES.flatMap((b) => regionsOf(b.mapRegionId));
+    const referenced = BONES.flatMap((b) => regionsOf(b.regionId));
     const askable = Object.keys(regions).filter((id) => id !== 'context');
     expect(referenced.toSorted()).toEqual(askable.toSorted());
   });
@@ -59,7 +59,7 @@ describe('bone bank', () => {
   it('never shares a displayed or accepted name between bones, ignoring case and accents', () => {
     const owner = new Map<string, string>();
     for (const b of BONES) {
-      for (const name of [...Object.values(b.names), ...b.acceptedNames].map(normalized)) {
+      for (const name of [...Object.values(b.names), ...(b.acceptedNames ?? [])].map(normalized)) {
         expect(owner.get(name) ?? b.id, name).toBe(b.id);
         owner.set(name, b.id);
       }

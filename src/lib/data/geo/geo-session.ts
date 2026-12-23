@@ -8,7 +8,7 @@
  * geo sessions come purely from the static banks and work on a fresh DB.
  */
 
-import type { GeoEntity, GeoMapData } from '$lib/types/geo-types';
+import type { GeoEntity, FigureData } from '$lib/types/figure-types';
 import type { ExerciseType, Language, Word } from '$lib/types';
 import { GEO_BANKS, getGeoEntity, geoName, type MapExerciseType } from './geo-data';
 import { wordDifficultyWeight, weightedPickIndex } from '$lib/engine/adaptive-difficulty';
@@ -130,14 +130,12 @@ function takeWeightedByTier(
 }
 
 /**
- * Every accepted answer spelling for an entity in a session: the localized
- * display name plus (for capitals) all sibling spellings in `capitals`, which
- * hold the Spanish forms — e.g. Vienna (en display) is accepted alongside the
- * canonical "Viena".
+ * Every accepted answer for an entity in a session: the localized display name
+ * plus its other correct names (La Paz alongside Sucre).
  */
 export function acceptedAnswers(entity: GeoEntity, language: Language): string[] {
   const display = geoName(entity, language).toLowerCase();
-  return [...new Set([display, ...(entity.capitals ?? []).map((c) => c.toLowerCase())])];
+  return [...new Set([display, ...(entity.acceptedNames ?? []).map((c) => c.toLowerCase())])];
 }
 
 /** i18n prompt for an entity; capital questions name the parent shape. */
@@ -190,7 +188,7 @@ export function buildGeoOptions(
 ): string[] {
   const answerName = geoName(answer, language);
   const answerLower = answerName.toLowerCase();
-  const forbidden = new Set<string>((answer.capitals ?? []).map((c) => c.toLowerCase()));
+  const forbidden = new Set<string>((answer.acceptedNames ?? []).map((c) => c.toLowerCase()));
 
   // Precompute each candidate's display name + score exactly once (the sort
   // comparator would otherwise recompute them ~n·log n times per question).
@@ -206,7 +204,7 @@ export function buildGeoOptions(
     const name = geoName(e, language);
     const lower = name.toLowerCase();
     if (lower === answerLower || forbidden.has(lower)) continue;
-    if (e.capitals?.some((c) => c.toLowerCase() === answerLower)) continue;
+    if (e.acceptedNames?.some((c) => c.toLowerCase() === answerLower)) continue;
     // Sibling capitals of the same country never co-appear.
     if (answer.kind === 'capital' && e.parentId === answer.parentId) continue;
     candidates.push({
@@ -237,12 +235,12 @@ export function buildGeoOptions(
  * different halves of Russia); Spanish communities resolve through their
  * member provinces.
  */
-export function highlightRegionIds(entity: GeoEntity, map: GeoMapData): string[] {
-  if (map.groups?.[entity.mapRegionId]) return map.groups[entity.mapRegionId];
+export function highlightRegionIds(entity: GeoEntity, map: FigureData): string[] {
+  if (map.groups?.[entity.regionId]) return map.groups[entity.regionId];
   if (entity.kind === 'community') {
     return getGeoBank('spain-map')
       .filter((e) => e.kind === 'province' && e.parentId === entity.id)
-      .map((e) => e.mapRegionId);
+      .map((e) => e.regionId);
   }
-  return [entity.mapRegionId];
+  return [entity.regionId];
 }

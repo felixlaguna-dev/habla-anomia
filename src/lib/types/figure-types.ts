@@ -16,7 +16,7 @@ export type GeoKind =
 
 /**
  * One askable part of a figure — the shape every figure game shares, whatever
- * the figure shows. `mapRegionId` links it to the generated path data.
+ * the figure shows. `regionId` links it to the generated path data.
  */
 export interface FigureEntity<Kind extends string> {
   /** Stable, language-independent id — doubles as the pseudo-Word id. */
@@ -26,7 +26,14 @@ export interface FigureEntity<Kind extends string> {
   /** The tier; each bank documents its own ladder. */
   difficulty: number;
   /** Region (or group) id in the figure's generated path module. */
-  mapRegionId: string;
+  regionId: string;
+  /**
+   * Other correct names, in any locale — accepted as answers, never offered as
+   * distractors. The displayed `names` entry is always accepted, so it is not
+   * repeated here; a name displayed in one locale is listed only when it is
+   * also correct in another ("ulna" for cúbito). Absent when there are none.
+   */
+  acceptedNames?: string[];
 }
 
 /**
@@ -40,25 +47,16 @@ export interface FigureEntity<Kind extends string> {
 export interface GeoEntity extends FigureEntity<GeoKind> {
   /** country → continent, capital → country, province → community. */
   parentId?: string;
-  /**
-   * ALL accepted spellings of this capital (Sudáfrica: Pretoria / Ciudad del
-   * Cabo / Bloemfontein; Bolivia: Sucre / La Paz). The localized `names` entry
-   * is the one displayed; siblings are never offered as distractors.
-   */
-  capitals?: string[];
 }
 
 /** One askable bone. Its body region is the figure view that frames it (see `boneViews`). */
-export interface BoneEntity extends FigureEntity<'bone'> {
-  /** Other correct names, in any locale — never offered as distractors. */
-  acceptedNames: string[];
-}
+export type BoneEntity = FigureEntity<'bone'>;
 
 /**
  * Shared figure layout, emitted by scripts/generate-geo-maps.mjs and
  * scripts/generate-skeleton.mjs.
  */
-export interface GeoMapInset {
+export interface FigureInset {
   /** Inset id — the keyed-each key; frames carry no label (labels would leak answers). */
   id: string;
   /** Frame rectangle in the parent SVG's coordinate space. */
@@ -68,14 +66,14 @@ export interface GeoMapInset {
   regions: Record<string, string>;
 }
 
-export interface GeoMapView {
+export interface FigureView {
   /** Replaces the figure's viewBox to show this part enlarged. */
   viewBox: string;
   /** Regions framed whole; of a paired region, at least one side. */
   regions: string[];
 }
 
-export interface GeoMapData {
+export interface FigureData {
   /** SVG viewBox for the whole figure. */
   viewBox: string;
   /** Main-frame region paths keyed by region id (e.g. 'esp', 'vi'). */
@@ -83,7 +81,7 @@ export interface GeoMapData {
   /** Group ids → member region ids (world: continents + the Russia pair). */
   groups?: Record<string, string[]>;
   /** Extra frames (Canarias; Ceuta; Melilla) with their own zoomed regions. */
-  insets?: GeoMapInset[];
+  insets?: FigureInset[];
   /** Close-ups: view id → a tighter viewBox on the same regions, and what it frames. */
-  views?: Record<string, GeoMapView>;
+  views?: Record<string, FigureView>;
 }

@@ -189,6 +189,14 @@
       "prompt_capital": "What is the capital of {name}?",
       "figure_label": "Map of Spain with one region highlighted"
     },
+    "figures": {
+      "prompt_bone": "Which bone is highlighted?",
+      "prompt_place": "Find: {name}",
+      "belongs_to": {
+        "continent": "Continent: {name}",
+        "community": "Community: {name}"
+      }
+    },
     "hints_used": "{used} of {total} used",
     "hints_legend": "Hints used: {used} of {total}"
   },
@@ -362,6 +370,7 @@
     "skip": "Skip",
     "close": "Close",
     "loading": "Loading...",
+    "load_failed": "This could not be loaded. Check the internet connection and try again.",
     "of": "of",
     "cancel": "Cancel",
     "no_words": "No words available for this exercise.",

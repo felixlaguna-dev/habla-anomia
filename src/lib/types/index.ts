@@ -95,14 +95,30 @@ export function getWordCategories(word: { categories?: Category[]; category?: Ca
 }
 
 /**
- * Category-sorting feasibility rule: a word list must span >= 2 distinct
- * categories to form two bins. A single multi-category word counts as >= 2
- * (getWordCategories flattens multi-membership). Single home for the rule so
- * the exercise component, the session-page retry check, and review-failures
- * grouping can't drift apart.
+ * Category-sorting feasibility rule: a list must span >= 2 distinct categories
+ * to form two bins. A single multi-category item counts as >= 2. Single home
+ * for the rule so the exercise component, the session-page retry check, and
+ * review-failures grouping can't drift apart.
  */
-export function hasCategorySpread(words: Array<{ categories?: Category[]; category?: Category }>): boolean {
-  return new Set(words.flatMap((w) => getWordCategories(w))).size >= 2;
+export function hasCategorySpread(items: readonly Pick<Item, 'categories'>[]): boolean {
+  return new Set(items.flatMap((item) => item.categories)).size >= 2;
+}
+
+/**
+ * Anything an exercise can ask for, whatever bank it comes from: the runner,
+ * selection, results and reviews need no more than this. A `Word` is one as it is.
+ */
+export interface Item {
+  /** Stable and language-independent; also the id of its attempts and scheduler card. */
+  id: string;
+  /** Its name in the content language. */
+  word: string;
+  /** Its tier; each bank documents its own ladder. */
+  difficulty: number;
+  /** What it belongs to. Items sharing one are related: kept apart in a session, close as options. */
+  categories: readonly string[];
+  /** Ids of items that must not be learned at the same time as this one. */
+  confusableWith?: readonly string[];
 }
 
 export interface SemanticFeatures {
@@ -128,17 +144,22 @@ export interface Word {
   category?: Category;
   language: Language;
   image_url: string;
-  /** Whether a real image file exists. Defaults to true. Words without images are excluded from image-dependent exercises — see IMAGE_DEPENDENT_EXERCISES in src/lib/exercises/registry.ts. */
+  /** Whether a real image file exists. Defaults to true. Exercises that show the image leave out words without one (see src/lib/exercises/sources/index.ts). */
   has_image?: boolean;
   definition: string;
   features: SemanticFeatures;
   phonetic: PhoneticCues;
-  /** 1–5 for word-bank words; geo pseudo-words carry tier values up to 7. */
-  difficulty: number;
+  difficulty: DifficultyLevel;
   tags: string[];
   sentence?: string;
   opposite?: string;
   synonyms?: string[];
+  /**
+   * Other words of the bank that would also be a right answer for this one's
+   * picture without being synonyms (a loro is a pájaro; a finger is shown on a
+   * hand). Never offered as wrong options for each other; marking one is enough.
+   */
+  accepted_names?: string[];
 }
 
 /** Check if a word has a usable image. */

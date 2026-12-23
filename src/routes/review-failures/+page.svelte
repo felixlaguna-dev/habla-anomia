@@ -5,32 +5,29 @@
   import { base } from '$app/paths';
   import { getAllSettings } from '$lib/db/settings';
   import { awaitSeedReady } from '$lib/db/words';
-  import { getTodaysFailures } from '$lib/db/attempts';
-  import { db } from '$lib/db/database';
-  import { getWordCategories, hasCategorySpread, type Word, type Language, type ExerciseType, type Category } from '$lib/types';
-  import { EXERCISE_REGISTRY, type ExerciseMeta } from '$lib/exercises/registry';
+  import { interleave } from '$lib/engine/selection';
+  import { hasCategorySpread, type Item } from '$lib/types';
+  import type { ExerciseMeta } from '$lib/exercises/registry';
+  import { prepareFailureReviews, type FailureReview } from '$lib/exercises/session';
   import { EXERCISE_COMPONENTS } from '$lib/components/exercises';
   import { ExerciseIcon, Spinner } from '$lib/components/ui';
   import { playCompleteFeedback } from '$lib/utils/feedback';
   import { browser } from '$app/environment';
 
   // --- Types ---
-  interface FailureGroup {
-    type: ExerciseType;
-    meta: ExerciseMeta;
-    words: Word[];
-    remainingWords: Word[];
-    category?: Category;
+  interface FailureGroup extends FailureReview {
+    /** Still failed after this round. */
+    remaining: Item[];
   }
 
-  type Phase = 'loading' | 'exercising' | 'summary' | 'empty';
+  type Phase = 'loading' | 'failed' | 'exercising' | 'summary' | 'empty';
 
   // --- State ---
   let phase = $state<Phase>('loading');
-  let groups = $state<FailureGroup[]>([]);
+  // Raw: items and their sources are plain values, compared by identity.
+  let groups = $state.raw<FailureGroup[]>([]);
   let currentGroupIndex = $state(0);
   let settings = $state<Awaited<ReturnType<typeof getAllSettings>> | null>(null);
-  let allWords = $state<Word[]>([]);
 
   // --- Derived ---
   let currentGroup = $derived(groups[currentGroupIndex]);
@@ -40,7 +37,7 @@
     exerciseMeta ? `exercises.${exerciseMeta.i18nKey}.name` : 'review.title'
   );
 
-  let ExerciseComponent = $derived(currentGroup ? EXERCISE_COMPONENTS[currentGroup.type] : null);
+  let ExerciseComponent = $derived(currentGroup ? EXERCISE_COMPONENTS[currentGroup.meta.type] : null);
 
   let cumulativeCleared = $state(0);
   // Words dropped from the retry rounds because they lost viability for
@@ -50,16 +47,16 @@
   // cleared" celebration fire with failures outstanding.
   let unretriableCount = $state(0);
 
-  let totalStarted = $derived(groups.reduce((sum, g) => sum + g.words.length, 0));
-  let totalRemaining = $derived(groups.reduce((sum, g) => sum + g.remainingWords.length, 0));
+  let totalStarted = $derived(groups.reduce((sum, g) => sum + g.items.length, 0));
+  let totalRemaining = $derived(groups.reduce((sum, g) => sum + g.remaining.length, 0));
   /** All still-wrong words: retryable (in groups) + dropped-unretriable. */
   let totalPending = $derived(totalRemaining + unretriableCount);
   /** Still-wrong words that can actually re-run their exercise. */
   let retriableCount = $derived(
     groups.reduce(
       (sum, g) =>
-        g.remainingWords.length > 0 && isRunnable(g.meta, g.remainingWords)
-          ? sum + g.remainingWords.length
+        g.remaining.length > 0 && isRunnable(g.meta, g.remaining)
+          ? sum + g.remaining.length
           : sum,
       0
     )
@@ -83,20 +80,8 @@
         settings = await getAllSettings();
         if (destroyed) return;
 
-        // allWords and failures query independent tables — fan out
-        const [words, failures] = await Promise.all([
-          db.words.where('language').equals(settings.language).toArray(),
-          getTodaysFailures(settings.language)
-        ]);
+        const built = buildGroups(await prepareFailureReviews(settings.language));
         if (destroyed) return;
-        allWords = words;
-
-        if (failures.size === 0) {
-          phase = 'empty';
-          return;
-        }
-
-        const built = buildGroups(failures);
         if (built.length === 0) {
           phase = 'empty';
           return;
@@ -106,7 +91,8 @@
         currentGroupIndex = 0;
         phase = 'exercising';
       } catch (e) {
-        if (!destroyed) console.warn('Failed to load failures:', e);
+        console.warn('Failed to load failures:', e);
+        if (!destroyed) phase = 'failed';
       }
     })();
 
@@ -118,51 +104,44 @@
    * exercise's constraints — the registry's requiresCategorySpread exercises
    * dead-end on their "need more categories" screen otherwise.
    */
-  function isRunnable(meta: ExerciseMeta, words: Word[]): boolean {
-    return !meta.requiresCategorySpread || hasCategorySpread(words);
+  function isRunnable(meta: ExerciseMeta, items: Item[]): boolean {
+    return !meta.requiresCategorySpread || hasCategorySpread(items);
   }
 
   /**
-   * Convert the failures map into ordered FailureGroups, handling exercise-
-   * specific requirements:
-   * - generative-naming: split by category (the exercise shows one category prompt)
+   * Turn the reviews into groups that can run, handling exercise-specific
+   * requirements:
+   * - exercises about one category: split by category (they show one category prompt)
    * - requiresCategorySpread exercises: only if the failed words still span >= 2 categories
    * Groups follow EXERCISE_REGISTRY order for a predictable sequence.
    */
-  function buildGroups(failures: Map<ExerciseType, Word[]>): FailureGroup[] {
-    const result: FailureGroup[] = [];
-    for (const meta of EXERCISE_REGISTRY) {
-      const words = failures.get(meta.type);
-      if (!words || words.length === 0) continue;
+  function buildGroups(reviews: FailureReview[]): FailureGroup[] {
+    return reviews
+      .flatMap((review) =>
+        review.meta.categoriesPerSession === 1 ? splitByCategory(review) : [review]
+      )
+      .filter(({ meta, items }) => isRunnable(meta, items))
+      .map((review) => ({ ...review, items: interleave(review.items), remaining: [] }));
+  }
 
-      if (meta.type === 'generative-naming') {
-        // Split by first category so each mini-session has a coherent prompt
-        const byCat = new Map<Category, Word[]>();
-        for (const word of words) {
-          const cat = getWordCategories(word)[0];
-          if (!cat) continue;
-          const arr = byCat.get(cat) ?? [];
-          arr.push(word);
-          byCat.set(cat, arr);
-        }
-        for (const [cat, catWords] of byCat) {
-          result.push({ type: meta.type, meta, words: catWords, remainingWords: [], category: cat });
-        }
-      } else if (isRunnable(meta, words)) {
-        result.push({ type: meta.type, meta, words, remainingWords: [] });
-      }
-    }
-    return result;
+  /** One review per main category, so each mini-session has a coherent prompt. */
+  function splitByCategory(review: FailureReview): FailureReview[] {
+    const categories = [...new Set(review.items.map((item) => item.categories[0]))];
+    return categories.map((category) => ({
+      ...review,
+      category,
+      items: review.items.filter((item) => item.categories[0] === category),
+    }));
   }
 
   // --- Completion handling ---
   function handleExerciseComplete(e: {
     score: number;
     total: number;
-    details?: Array<{ word: Word; correct: boolean }>;
+    details?: Array<{ word: Item; correct: boolean }>;
   }) {
     const incorrect = e.details?.filter(d => !d.correct).map(d => d.word) ?? [];
-    groups[currentGroupIndex].remainingWords = incorrect;
+    groups = groups.map((g, i) => (i === currentGroupIndex ? { ...g, remaining: incorrect } : g));
 
     const nextIndex = currentGroupIndex + 1;
     if (nextIndex >= groups.length) {
@@ -178,14 +157,14 @@
     cumulativeCleared += totalStarted - totalRemaining;
     const kept: FailureGroup[] = [];
     for (const g of groups) {
-      if (g.remainingWords.length === 0) continue;
+      if (g.remaining.length === 0) continue;
       // Same viability rule as buildGroups (via isRunnable): a group whose
       // remaining words no longer meet its exercise's constraints would
       // dead-end on the exercise's error screen, so drop it instead.
-      if (isRunnable(g.meta, g.remainingWords)) {
-        kept.push({ ...g, words: g.remainingWords, remainingWords: [] });
+      if (isRunnable(g.meta, g.remaining)) {
+        kept.push({ ...g, items: interleave(g.remaining), remaining: [] });
       } else {
-        unretriableCount += g.remainingWords.length;
+        unretriableCount += g.remaining.length;
       }
     }
     groups = kept;
@@ -207,6 +186,15 @@
 <section class="review-page">
   {#if phase === 'loading'}
     <Spinner label={$t('common.loading')} />
+
+  {:else if phase === 'failed'}
+    <div class="empty-state" role="alert">
+      <span class="empty-icon" aria-hidden="true">😕</span>
+      <p class="empty-message">{$t('common.load_failed')}</p>
+      <button class="primary-btn" onclick={goBack}>
+        {$t('review.back_home')}
+      </button>
+    </div>
 
   {:else if phase === 'empty'}
     <div class="empty-state">
@@ -249,10 +237,12 @@
     </div>
 
     <div class="exercise-content slide-up">
-      {#key currentGroup.words}
+      {#key currentGroup.items}
         <ExerciseComponent
-          words={currentGroup.words}
-          {allWords}
+          words={currentGroup.items}
+          source={currentGroup.source}
+          level={currentGroup.level}
+          allWords={currentGroup.source.items}
           language={settings?.language || 'es'}
           category={currentGroup.category}
           speechRate={settings?.speech_rate ?? 0.8}

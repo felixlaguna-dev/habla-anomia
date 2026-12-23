@@ -16,17 +16,22 @@ export type GeoKind =
 
 /**
  * One askable part of a figure — the shape every figure game shares, whatever
- * the figure shows. `regionId` links it to the generated path data.
+ * the figure shows.
  */
 export interface FigureEntity<Kind extends string> {
-  /** Stable, language-independent id — doubles as the pseudo-Word id. */
+  /** Stable, language-independent id — also the id of its Item. */
   id: string;
   kind: Kind;
   names: LocaleNames;
   /** The tier; each bank documents its own ladder. */
   difficulty: number;
-  /** Region (or group) id in the figure's generated path module. */
+  /**
+   * Region (or group) id in the figure's generated path module. An entity with
+   * no shape of its own is drawn as the entities whose parent it is.
+   */
   regionId: string;
+  /** The entity this one belongs to: country → continent, capital → country, province → community. */
+  parentId?: string;
   /**
    * Other correct names, in any locale — accepted as answers, never offered as
    * distractors. The displayed `names` entry is always accepted, so it is not
@@ -39,15 +44,12 @@ export interface FigureEntity<Kind extends string> {
 /**
  * One askable geography fact. The tier ladder is stretched so the ramp drills
  * the simple concepts hard (see geo-data.ts header):
- * 1 = continents/communities · 4–5 = countries/provinces · 6–7 = capitals.
+ * 1 = continents/communities · 4–5 = countries/provinces · 5.5–6 = capitals.
  * The gap below 4 keeps early levels serving continents almost exclusively.
  * Capital entities reuse their parent's region so the question highlights the
  * parent shape.
  */
-export interface GeoEntity extends FigureEntity<GeoKind> {
-  /** country → continent, capital → country, province → community. */
-  parentId?: string;
-}
+export type GeoEntity = FigureEntity<GeoKind>;
 
 /** One askable bone. Its body region is the figure view that frames it (see `viewsShowing`). */
 export type BoneEntity = FigureEntity<'bone'>;

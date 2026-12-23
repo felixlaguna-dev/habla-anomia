@@ -2,7 +2,9 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType } from '$lib/types';
-  import { buildDistractors } from '$lib/utils/exercise-helpers';
+  import { shuffleArray } from '$lib/utils/exercise-helpers';
+  import { buildFoils } from '$lib/engine/foils';
+  import type { ItemSource } from '$lib/exercises/sources/source';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
@@ -13,7 +15,9 @@
 
   type Props = {
     words: Word[];
-    allWords?: Word[];
+    source: ItemSource<Word>;
+    /** Difficulty level (1–5): how close the wrong options are. */
+    level: number;
     language?: Language;
     speechRate?: number;
     ttsVoiceUri?: string | null;
@@ -28,7 +32,8 @@
 
   let {
     words,
-    allWords = [],
+    source,
+    level,
     language = 'es' as Language,
     speechRate = 0.8,
     ttsVoiceUri = null,
@@ -78,7 +83,7 @@
   $effect(() => {
     if (!currentWord) return;
     wordTimer.clear();
-    optionWords = buildDistractors(currentWord, words, allWords, 'word');
+    optionWords = shuffleArray([currentWord, ...buildFoils(currentWord, source, level, 'name')]);
     selectedIndex = null;
     feedbackState = 'none';
     trialRecorded = false;

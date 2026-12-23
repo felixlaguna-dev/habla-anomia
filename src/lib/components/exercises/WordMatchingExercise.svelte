@@ -6,8 +6,10 @@
     resolveImageUrl,
     buildDistractors,
     optionTextFor,
-    type DistractorKind,
+    shuffleArray,
   } from '$lib/utils/exercise-helpers';
+  import { buildFoils } from '$lib/engine/foils';
+  import type { ItemSource } from '$lib/exercises/sources/source';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
@@ -19,6 +21,9 @@
 
   type Props = {
     words: Word[];
+    source: ItemSource<Word>;
+    /** Difficulty level (1–5): how close the wrong options are. */
+    level: number;
     allWords?: Word[];
     language?: Language;
     speechRate?: number;
@@ -35,6 +40,8 @@
 
   let {
     words,
+    source,
+    level,
     allWords = [],
     language = 'es' as Language,
     speechRate = 0.8,
@@ -47,14 +54,14 @@
 
   const EXERCISE_TYPE = 'word-matching' as ExerciseType;
   // Options show definitions in word-to-definition mode, words otherwise.
-  const optionKind: DistractorKind = mode === 'word-to-definition' ? 'definition' : 'word';
+  const showsDefinitions = mode === 'word-to-definition';
 
   // --- State ---
   let currentIndex = $state(0);
   let selectedIndex = $state<number | null>(null);
   let feedbackState = $state<'none' | 'correct' | 'incorrect'>('none');
   let optionWords = $state<Word[]>([]);
-  let options = $derived(optionWords.map((w) => optionTextFor(w, optionKind)));
+  let options = $derived(optionWords.map((w) => (showsDefinitions ? optionTextFor(w, 'definition') : w.word)));
   let correctIndex = $derived(optionWords.findIndex((w) => w.id === currentWord?.id));
   let results = $state<Array<{ word: Word; correct: boolean }>>([]);
   let score = $derived(results.filter((r) => r.correct).length);
@@ -84,7 +91,9 @@
   $effect(() => {
     if (!currentWord) return;
     advanceTimer.clear();
-    optionWords = buildDistractors(currentWord, words, allWords, optionKind);
+    optionWords = showsDefinitions
+      ? buildDistractors(currentWord, words, allWords, 'definition')
+      : shuffleArray([currentWord, ...buildFoils(currentWord, source, level, 'name')]);
     selectedIndex = null;
     feedbackState = 'none';
     startTime = Date.now();

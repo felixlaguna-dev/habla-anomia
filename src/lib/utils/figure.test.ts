@@ -8,7 +8,7 @@ import { SKELETON_FIGURE } from '$lib/data/anatomy/skeleton-paths';
 import { GEO_BANKS } from '$lib/data/geo/geo-data';
 import { GEO_MAP_WORLD } from '$lib/data/geo/geo-paths-world';
 import { GEO_MAP_SPAIN } from '$lib/data/geo/geo-paths-spain';
-import { highlightRegionIds } from '$lib/data/geo/geo-session';
+import { regionsOf } from '$lib/exercises/sources/figures';
 import type { FigureData } from '$lib/types/figure-types';
 
 const box = (left: number, top: number, right: number, bottom: number): Box => ({
@@ -259,8 +259,8 @@ describe('layOut', () => {
 /** Every entity of the three banks, in every view that shows it and in the whole figure. */
 const SUBJECTS = [
   ...BONES.map((e) => ({ id: e.id, figure: SKELETON_FIGURE, regions: regionIdsOf(e.regionId, SKELETON_FIGURE) })),
-  ...GEO_BANKS['world-map'].map((e) => ({ id: e.id, figure: GEO_MAP_WORLD, regions: highlightRegionIds(e, GEO_MAP_WORLD) })),
-  ...GEO_BANKS['spain-map'].map((e) => ({ id: e.id, figure: GEO_MAP_SPAIN, regions: highlightRegionIds(e, GEO_MAP_SPAIN) })),
+  ...GEO_BANKS['world-map'].map((e) => ({ id: e.id, figure: GEO_MAP_WORLD, regions: regionsOf(e, GEO_BANKS['world-map'], GEO_MAP_WORLD) })),
+  ...GEO_BANKS['spain-map'].map((e) => ({ id: e.id, figure: GEO_MAP_SPAIN, regions: regionsOf(e, GEO_BANKS['spain-map'], GEO_MAP_SPAIN) })),
 ];
 
 /** The drawing of a figure on a 360 px phone and in a 155 px tile, alone and beside a locator. */

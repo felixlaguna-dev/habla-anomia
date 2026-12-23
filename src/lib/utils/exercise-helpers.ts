@@ -47,17 +47,15 @@ export function getCardState(
   return 'default';
 }
 
-/** What a multiple-choice option displays for a given word. */
-export type DistractorKind = 'word' | 'definition' | 'category';
+/** What an option displays for a word, when not its name (see engine/foils.ts for names). */
+export type DistractorKind = 'definition' | 'category';
 
 /**
  * The display text for an option of the given kind. Centralised so option
  * building and rendering never disagree about what a card shows.
  */
 export function optionTextFor(word: Word, kind: DistractorKind): string {
-  if (kind === 'definition') return (word.definition ?? '').trim();
-  if (kind === 'category') return (word.features?.category ?? '').trim();
-  return (word.word ?? '').trim();
+  return (kind === 'definition' ? word.definition : word.features.category).trim();
 }
 
 /**
@@ -73,7 +71,7 @@ export function buildDistractors(
   correct: Word,
   sessionWords: Word[],
   allWords: Word[],
-  kind: DistractorKind = 'word',
+  kind: DistractorKind,
   count = 3,
 ): Word[] {
   const correctText = optionTextFor(correct, kind).toLowerCase();

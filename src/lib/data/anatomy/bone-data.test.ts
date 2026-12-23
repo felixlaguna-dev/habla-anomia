@@ -25,7 +25,7 @@ describe('bone bank', () => {
     expect(BONES).toHaveLength(21);
   });
 
-  it('uses ids that are unique across every bank sharing the pseudo-Word id space', () => {
+  it('uses ids that are unique across every bank sharing the id space of attempts and cards', () => {
     const ids = [...BONES, ...GEO_ENTITIES, ...WORDS_ES].map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

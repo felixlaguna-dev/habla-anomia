@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { WORDS_ES } from '$lib/data/words-es';
-import { firstSyllable, hasAmbiguousSyllableCount, rhymeOf, rhymes, stressedSyllableIndex, syllabify } from './syllables';
+import { firstSyllable, hasAmbiguousSyllableCount, rhymeOf, rhymes, stressedSyllableIndex, syllabify, syllableSounds } from './syllables';
 
 /** Hand-checked divisions, grouped by the rule they exercise. */
 const DIVISIONS: Record<string, string> = {
@@ -197,4 +197,13 @@ describe('word bank', () => {
       .filter((division) => !adjudicated.has(division));
     expect(unexpected).toEqual([]);
   });
+});
+
+it('syllableSounds spells what is heard: silent h, b/v, hard and soft c and g', () => {
+  expect(syllableSounds('hoja')).toEqual(['o', 'ja']);
+  expect(syllableSounds('Vaca')).toEqual(syllableSounds('baca'));
+  expect(syllableSounds('queso')).toEqual(['ke', 'so']);
+  expect(syllableSounds('África')[0]).toBe(syllableSounds('Asia')[0]);
+  expect(syllableSounds('gente')[0]).toBe(syllableSounds('jengibre')[0]);
+  expect(syllableSounds('')).toEqual([]);
 });

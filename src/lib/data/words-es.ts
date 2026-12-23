@@ -7,7 +7,7 @@ import type { Word } from '$lib/types';
  * changes, so existing installs pick up changes to this file. See
  * src/lib/db/words.ts seedWords().
  */
-export const WORDS_ES_VERSION = 4;
+export const WORDS_ES_VERSION = 5;
 
 export const WORDS_ES: Word[] = [
   // ==========================================
@@ -74,7 +74,8 @@ export const WORDS_ES: Word[] = [
     tags: ['salvaje', 'ave', 'común'],
     sentence: 'El _____ canta en la rama del árbol por la mañana.',
     opposite: '',
-    synonyms: ['ave', 'pajarillo']
+    synonyms: ['ave', 'pajarillo'],
+    accepted_names: ['loro', 'águila']
   },
   {
     id: 'es-animal-004',
@@ -95,7 +96,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acuático', 'común'],
     sentence: 'El _____ nada rápidamente en el acuario.',
     opposite: '',
-    synonyms: ['pescado']
+    synonyms: ['pescado'],
+    accepted_names: ['tiburón', 'atún', 'salmón']
   },
   {
     id: 'es-animal-005',
@@ -645,7 +647,8 @@ export const WORDS_ES: Word[] = [
     tags: ['básico', 'horneado', 'común'],
     sentence: 'Compré _____ fresco en la panadería de la esquina.',
     opposite: '',
-    synonyms: ['barrita', 'hogaza']
+    synonyms: ['barrita', 'hogaza'],
+    accepted_names: ['pan tostado']
   },
   {
     id: 'es-food-002',
@@ -666,7 +669,8 @@ export const WORDS_ES: Word[] = [
     tags: ['lácteo', 'bebida', 'común'],
     sentence: 'Me tomo un vaso de _____ todas las mañanas.',
     opposite: '',
-    synonyms: ['lácteo']
+    synonyms: ['lácteo'],
+    accepted_names: ['vaso']
   },
   {
     id: 'es-food-003',
@@ -687,7 +691,8 @@ export const WORDS_ES: Word[] = [
     tags: ['bebida', 'esencial', 'común'],
     sentence: 'Es importante beber ocho vasos de _____ al día.',
     opposite: '',
-    synonyms: ['líquido', 'H₂O']
+    synonyms: ['líquido', 'H₂O'],
+    accepted_names: ['mar', 'río', 'lago', 'cascada', 'grifo']
   },
   {
     id: 'es-food-004',
@@ -897,7 +902,8 @@ export const WORDS_ES: Word[] = [
     tags: ['plato', 'saludable', 'común'],
     sentence: 'Preparé una _____ con lechuga, tomate y pepino.',
     opposite: '',
-    synonyms: ['mixto', 'salpicón']
+    synonyms: ['mixto', 'salpicón'],
+    accepted_names: ['lechuga']
   },
   {
     id: 'es-food-014',
@@ -918,7 +924,8 @@ export const WORDS_ES: Word[] = [
     tags: ['plato', 'caliente', 'común'],
     sentence: 'Cuando hace frío me gusta tomar _____ caliente.',
     opposite: '',
-    synonyms: ['caldo', 'consomé']
+    synonyms: ['caldo', 'consomé'],
+    accepted_names: ['gazpacho']
   },
   {
     id: 'es-food-015',
@@ -1107,7 +1114,8 @@ export const WORDS_ES: Word[] = [
     tags: ['bebida', 'estimulante', 'común'],
     sentence: 'Me tomo un _____ con leche cada mañana.',
     opposite: '',
-    synonyms: ['expreso', 'tinto']
+    synonyms: ['expreso', 'tinto'],
+    accepted_names: ['taza']
   },
   {
     id: 'es-food-024',
@@ -1653,7 +1661,8 @@ export const WORDS_ES: Word[] = [
     tags: ['fruta', 'cítrico'],
     sentence: 'La _____ es más fácil de pelar que la naranja.',
     opposite: '',
-    synonyms: ['tangerina']
+    synonyms: ['tangerina'],
+    accepted_names: ['naranja']
   },
   {
     id: 'es-food-050',
@@ -1674,7 +1683,8 @@ export const WORDS_ES: Word[] = [
     tags: ['fruta', 'cítrico'],
     sentence: 'El _____ rosa tiene un sabor entre dulce y amargo.',
     opposite: '',
-    synonyms: ['toronja', 'grapefruit']
+    synonyms: ['toronja', 'grapefruit'],
+    accepted_names: ['naranja']
   },
   {
     id: 'es-food-051',
@@ -1716,7 +1726,8 @@ export const WORDS_ES: Word[] = [
     tags: ['básico', 'cocina'],
     sentence: 'El _____ de oliva virgen extra es el mejor para aliñar.',
     opposite: '',
-    synonyms: ['óleo']
+    synonyms: ['óleo'],
+    accepted_names: ['botella']
   },
   {
     id: 'es-food-053',
@@ -1737,7 +1748,8 @@ export const WORDS_ES: Word[] = [
     tags: ['condimento', 'básico'],
     sentence: 'Echa un chorrito de _____ en la ensalada.',
     opposite: '',
-    synonyms: []
+    synonyms: [],
+    accepted_names: ['botella']
   },
   {
     id: 'es-food-054',
@@ -1884,7 +1896,8 @@ export const WORDS_ES: Word[] = [
     tags: ['repostería', 'celebración'],
     sentence: 'El _____ de chocolate tiene tres capas.',
     opposite: '',
-    synonyms: ['tarta', 'bizcocho']
+    synonyms: ['tarta', 'bizcocho'],
+    accepted_names: ['magdalena']
   },
   {
     id: 'es-food-061',
@@ -2011,7 +2024,8 @@ export const WORDS_ES: Word[] = [
     tags: ['carne', 'fiambre'],
     sentence: 'El _____ se corta en lonchas finas.',
     opposite: '',
-    synonyms: ['fiambre', 'salchicha']
+    synonyms: ['fiambre', 'salchicha'],
+    accepted_names: ['jamón']
   },
   {
     id: 'es-food-068',
@@ -2179,7 +2193,8 @@ export const WORDS_ES: Word[] = [
     tags: ['arroz', 'español'],
     sentence: 'La _____ de marisco estaba riquísima.',
     opposite: '',
-    synonyms: ['arroz a la valenciana']
+    synonyms: ['arroz a la valenciana'],
+    accepted_names: ['arroz']
   },
   {
     id: 'es-food-076',
@@ -2393,7 +2408,8 @@ export const WORDS_ES: Word[] = [
     tags: ['habitación', 'común'],
     sentence: 'El _____ está al fondo del pasillo.',
     opposite: '',
-    synonyms: ['aseo', 'lavabo']
+    synonyms: ['aseo', 'lavabo'],
+    accepted_names: ['inodoro']
   },
   {
     id: 'es-household-008',
@@ -2498,7 +2514,8 @@ export const WORDS_ES: Word[] = [
     tags: ['mueble', 'almacenaje'],
     sentence: 'Los libros están ordenados en la _____ del salón.',
     opposite: '',
-    synonyms: ['baldas', 'librero']
+    synonyms: ['baldas', 'librero'],
+    accepted_names: ['biblioteca']
   },
   {
     id: 'es-household-013',
@@ -2645,7 +2662,8 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'decoración'],
     sentence: 'Cierra la _____ de la ducha para no mojar el suelo.',
     opposite: '',
-    synonyms: ['visillo', 'estor']
+    synonyms: ['visillo', 'estor'],
+    accepted_names: ['ventana']
   },
   {
     id: 'es-household-020',
@@ -2687,7 +2705,8 @@ export const WORDS_ES: Word[] = [
     tags: ['medición', 'hogar'],
     sentence: 'El _____ de pared marca las tres en punto.',
     opposite: '',
-    synonyms: ['cronómetro', 'horólogo']
+    synonyms: ['cronómetro', 'horólogo'],
+    accepted_names: ['smartwatch', 'alarma']
   },
   {
     id: 'es-household-022',
@@ -2876,7 +2895,8 @@ export const WORDS_ES: Word[] = [
     tags: ['recipiente', 'exterior'],
     sentence: 'Saca la bolsa de basura al _____ de la calle.',
     opposite: '',
-    synonyms: ['contenedor de basura', 'papelera']
+    synonyms: ['contenedor de basura', 'papelera'],
+    accepted_names: ['cubo']
   },
   {
     id: 'es-household-031',
@@ -2918,7 +2938,8 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'dormitorio'],
     sentence: 'Esta _____ es demasiado baja para mí.',
     opposite: '',
-    synonyms: ['cojín', 'almohadilla']
+    synonyms: ['cojín', 'almohadilla'],
+    accepted_names: ['cama']
   },
   {
     id: 'es-household-033',
@@ -2939,7 +2960,8 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'dormitorio'],
     sentence: 'Ponte la _____ que esta noche hace frío.',
     opposite: '',
-    synonyms: ['cobija', 'frazada']
+    synonyms: ['cobija', 'frazada'],
+    accepted_names: ['almohada']
   },
   {
     id: 'es-household-034',
@@ -2960,7 +2982,8 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'dormitorio'],
     sentence: 'Hay que cambiar las _____s de la cama.',
     opposite: '',
-    synonyms: []
+    synonyms: [],
+    accepted_names: ['manta', 'toalla']
   },
   {
     id: 'es-household-035',
@@ -3044,7 +3067,8 @@ export const WORDS_ES: Word[] = [
     tags: ['electrodoméstico', 'cocina'],
     sentence: 'Precalienta el _____ a 180 grados.',
     opposite: '',
-    synonyms: []
+    synonyms: [],
+    accepted_names: ['cocina']
   },
   {
     id: 'es-household-039',
@@ -3254,7 +3278,8 @@ export const WORDS_ES: Word[] = [
     tags: ['comunicación', 'puerta'],
     sentence: 'Ha sonado el _____ , ve a abrir la puerta.',
     opposite: '',
-    synonyms: ['campanilla']
+    synonyms: ['campanilla'],
+    accepted_names: ['puerta']
   },
   {
     id: 'es-household-049',
@@ -3275,7 +3300,8 @@ export const WORDS_ES: Word[] = [
     tags: ['comunicación', 'portal'],
     sentence: 'Mira si hay cartas en el _____ de la comunidad.',
     opposite: '',
-    synonyms: ['casilla', 'apartado']
+    synonyms: ['casilla', 'apartado'],
+    accepted_names: ['león']
   },
   {
     id: 'es-household-050',
@@ -3338,7 +3364,8 @@ export const WORDS_ES: Word[] = [
     tags: ['fontanería', 'baño'],
     sentence: 'El _____ del fregadero está atascado.',
     opposite: '',
-    synonyms: ['sumidero', 'desfogue']
+    synonyms: ['sumidero', 'desfogue'],
+    accepted_names: ['inodoro', 'baldosa']
   },
   {
     id: 'es-household-053',
@@ -3380,7 +3407,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ventana', 'cubierta'],
     sentence: 'Bajó la _____ para que no entrara el sol.',
     opposite: '',
-    synonyms: ['estor', 'veneciana']
+    synonyms: ['estor', 'veneciana'],
+    accepted_names: ['ventana']
   },
   {
     id: 'es-household-056',
@@ -3426,7 +3454,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Me duele la _____ después de estudiar tanto.',
     opposite: '',
-    synonyms: ['cabeza', 'cráneo']
+    synonyms: ['cabeza', 'cráneo'],
+    accepted_names: ['cabello']
   },
   {
     id: 'es-body-002',
@@ -3447,7 +3476,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Me lavé las _____ antes de comer.',
     opposite: '',
-    synonyms: ['extremidad', 'garra']
+    synonyms: ['extremidad', 'garra'],
+    accepted_names: ['dedo', 'muñeca']
   },
   {
     id: 'es-body-003',
@@ -3468,7 +3498,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Me quité los zapatos porque me dolía el _____.',
     opposite: '',
-    synonyms: ['extremidad', 'planta']
+    synonyms: ['extremidad', 'planta'],
+    accepted_names: ['tobillo']
   },
   {
     id: 'es-body-004',
@@ -3489,7 +3520,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'sentido', 'común'],
     sentence: 'Se frotó el _____ porque le picaba.',
     opposite: '',
-    synonyms: ['globo ocular', 'pupila']
+    synonyms: ['globo ocular', 'pupila'],
+    accepted_names: ['ceja', 'pestaña']
   },
   {
     id: 'es-body-005',
@@ -3510,7 +3542,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Abre la _____ para decir "ah".',
     opposite: '',
-    synonyms: ['labio', 'fauces']
+    synonyms: ['labio', 'fauces'],
+    accepted_names: ['lengua', 'diente']
   },
   {
     id: 'es-body-006',
@@ -3594,7 +3627,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Le dolía el _____ después de levantar las cajas.',
     opposite: '',
-    synonyms: ['extremidad superior']
+    synonyms: ['extremidad superior'],
+    accepted_names: ['muñeca', 'codo', 'hombro']
   },
   {
     id: 'es-body-010',
@@ -3615,7 +3649,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Se fracturó la _____ esquiando.',
     opposite: '',
-    synonyms: ['extremidad inferior']
+    synonyms: ['extremidad inferior'],
+    accepted_names: ['rodilla', 'tobillo']
   },
   {
     id: 'es-body-011',
@@ -4018,7 +4053,8 @@ export const WORDS_ES: Word[] = [
     tags: ['calzado', 'común'],
     sentence: 'Me compré un _____ nuevo de cuero.',
     opposite: '',
-    synonyms: ['calzado', 'zapatilla']
+    synonyms: ['calzado', 'zapatilla'],
+    accepted_names: ['zapatillas']
   },
   {
     id: 'es-clothing-005',
@@ -4060,7 +4096,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ropa', 'abrigo'],
     sentence: 'Lleva una _____ de cuero muy elegante.',
     opposite: '',
-    synonyms: ['americana', 'saco']
+    synonyms: ['americana', 'saco'],
+    accepted_names: ['abrigo', 'chubasquero']
   },
   {
     id: 'es-clothing-007',
@@ -4102,7 +4139,8 @@ export const WORDS_ES: Word[] = [
     tags: ['accesorio', 'invierno'],
     sentence: 'Se enrolló la _____ alrededor del cuello.',
     opposite: '',
-    synonyms: ['chal', 'pañoleta']
+    synonyms: ['chal', 'pañoleta'],
+    accepted_names: ['pashmina', 'pañuelo']
   },
   {
     id: 'es-clothing-009',
@@ -4186,7 +4224,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ropa', 'invierno'],
     sentence: 'Sal con el _____ que hoy hace mucho frío.',
     opposite: '',
-    synonyms: ['gabán', 'tapado']
+    synonyms: ['gabán', 'tapado'],
+    accepted_names: ['chubasquero']
   },
   {
     id: 'es-clothing-013',
@@ -4312,7 +4351,8 @@ export const WORDS_ES: Word[] = [
     tags: ['accesorio', 'vista'],
     sentence: 'No encuentro las _____ de sol en ningún sitio.',
     opposite: '',
-    synonyms: ['anteojos', 'lentes']
+    synonyms: ['anteojos', 'lentes'],
+    accepted_names: ['gafas de sol']
   },
   {
     id: 'es-clothing-019',
@@ -4333,7 +4373,8 @@ export const WORDS_ES: Word[] = [
     tags: ['accesorio', 'tiempo'],
     sentence: 'El _____ se paró porque se acabó la pila.',
     opposite: '',
-    synonyms: ['reloj']
+    synonyms: ['reloj'],
+    accepted_names: ['smartwatch']
   },
   {
     id: 'es-clothing-020',
@@ -4379,7 +4420,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'común'],
     sentence: 'Aparqué el _____ en el garaje del edificio.',
     opposite: '',
-    synonyms: ['automóvil', 'carro', 'auto']
+    synonyms: ['automóvil', 'carro', 'auto'],
+    accepted_names: ['taxi']
   },
   {
     id: 'es-vehicle-002',
@@ -4421,7 +4463,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'público'],
     sentence: 'El _____ llega a las tres de la tarde.',
     opposite: '',
-    synonyms: ['ferrocarril', 'locomotora']
+    synonyms: ['ferrocarril', 'locomotora'],
+    accepted_names: ['metro', 'tranvía']
   },
   {
     id: 'es-vehicle-004',
@@ -4463,7 +4506,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'marítimo'],
     sentence: 'El _____ zarpa del puerto rumbo a la isla.',
     opposite: '',
-    synonyms: ['embarcación', 'nave']
+    synonyms: ['embarcación', 'nave'],
+    accepted_names: ['velero', 'catamarán', 'vela']
   },
   {
     id: 'es-vehicle-006',
@@ -4484,7 +4528,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'público'],
     sentence: 'Espero el _____ en la parada cada mañana.',
     opposite: '',
-    synonyms: ['bus', 'ómnibus']
+    synonyms: ['bus', 'ómnibus'],
+    accepted_names: ['autobús escolar']
   },
   {
     id: 'es-vehicle-007',
@@ -4610,7 +4655,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'público', 'urbano'],
     sentence: 'Tomo el _____ todos los días para ir al trabajo.',
     opposite: '',
-    synonyms: ['ferrocarril subterráneo', 'subterráneo']
+    synonyms: ['ferrocarril subterráneo', 'subterráneo'],
+    accepted_names: ['tranvía']
   },
   {
     id: 'es-vehicle-013',
@@ -4736,7 +4782,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acuático', 'recreativo'],
     sentence: 'Remamos la _____ por el río.',
     opposite: '',
-    synonyms: ['piragua', 'barca']
+    synonyms: ['piragua', 'barca'],
+    accepted_names: ['kayak', 'remo']
   },
   {
     id: 'es-vehicle-019',
@@ -4757,7 +4804,8 @@ export const WORDS_ES: Word[] = [
     tags: ['marítimo', 'deporte'],
     sentence: 'El _____ cruzó el mar gracias al viento.',
     opposite: '',
-    synonyms: ['barco de vela', 'yate']
+    synonyms: ['barco de vela', 'yate'],
+    accepted_names: ['catamarán', 'vela']
   },
   {
     id: 'es-vehicle-020',
@@ -4992,7 +5040,8 @@ export const WORDS_ES: Word[] = [
     tags: ['herramienta', 'pintura', 'arte'],
     sentence: 'El artista mojó el _____ en la pintura azul.',
     opposite: '',
-    synonyms: ['brocha fina']
+    synonyms: ['brocha fina'],
+    accepted_names: ['brocha']
   },
   {
     id: 'es-tool-011',
@@ -5059,7 +5108,8 @@ export const WORDS_ES: Word[] = [
     tags: ['sanidad', 'profesión'],
     sentence: 'El _____ me recetó medicina para la tos.',
     opposite: '',
-    synonyms: ['doctor', 'galeno']
+    synonyms: ['doctor', 'galeno'],
+    accepted_names: ['enfermero']
   },
   {
     id: 'es-profession-002',
@@ -5290,7 +5340,8 @@ export const WORDS_ES: Word[] = [
     tags: ['arte', 'profesión'],
     sentence: 'El _____ tocó la guitarra en el concierto.',
     opposite: '',
-    synonyms: ['intérprete', 'artista']
+    synonyms: ['intérprete', 'artista'],
+    accepted_names: ['cantante']
   },
   {
     id: 'es-profession-013',
@@ -5311,7 +5362,8 @@ export const WORDS_ES: Word[] = [
     tags: ['agricultura', 'profesión'],
     sentence: 'El _____ ordeñó las vacas al amanecer.',
     opposite: '',
-    synonyms: ['agricultor', 'campesino']
+    synonyms: ['agricultor', 'campesino'],
+    accepted_names: ['jardinero']
   },
   {
     id: 'es-profession-014',
@@ -5395,7 +5447,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'profesión'],
     sentence: 'El _____ me llevó al aeropuerto.',
     opposite: '',
-    synonyms: ['conductor de taxi', 'chofer']
+    synonyms: ['conductor de taxi', 'chofer'],
+    accepted_names: ['taxi', 'coche']
   },
   {
     id: 'es-profession-018',
@@ -5500,7 +5553,8 @@ export const WORDS_ES: Word[] = [
     tags: ['sanidad', 'animales'],
     sentence: 'El _____ curó a mi perro de la herida.',
     opposite: '',
-    synonyms: ['médico veterinario']
+    synonyms: ['médico veterinario'],
+    accepted_names: ['médico']
   },
 
   // ==========================================
@@ -5525,7 +5579,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'primario', 'común'],
     sentence: 'La señal de stop es de color _____.',
     opposite: '',
-    synonyms: ['bermejo', 'colorado']
+    synonyms: ['bermejo', 'colorado'],
+    accepted_names: ['fresa']
   },
   {
     id: 'es-color-002',
@@ -5567,7 +5622,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'Las hojas de los árboles son de color _____.',
     opposite: '',
-    synonyms: ['esmeralda']
+    synonyms: ['esmeralda'],
+    accepted_names: ['césped', 'hierba']
   },
   {
     id: 'es-color-004',
@@ -5588,7 +5644,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'primario', 'común'],
     sentence: 'El sol brilla con un color _____ intenso.',
     opposite: '',
-    synonyms: ['gualdo', 'amarillo canario']
+    synonyms: ['gualdo', 'amarillo canario'],
+    accepted_names: ['flor']
   },
   {
     id: 'es-color-005',
@@ -5609,7 +5666,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'El gato negro es de color _____.',
     opposite: 'blanco',
-    synonyms: ['oscuro', 'negrura']
+    synonyms: ['oscuro', 'negrura'],
+    accepted_names: ['gato']
   },
   {
     id: 'es-color-006',
@@ -5630,7 +5688,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'La nieve cae _____ del cielo.',
     opposite: 'negro',
-    synonyms: ['pálido']
+    synonyms: ['pálido'],
+    accepted_names: ['ballena', 'delfín']
   },
   {
     id: 'es-color-007',
@@ -5672,7 +5731,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'La berenjena tiene un color _____ oscuro.',
     opposite: '',
-    synonyms: ['violeta', 'púrpura']
+    synonyms: ['violeta', 'púrpura'],
+    accepted_names: ['flor']
   },
   {
     id: 'es-color-009',
@@ -5714,7 +5774,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'El tronco del árbol es de color _____.',
     opposite: '',
-    synonyms: ['castaño']
+    synonyms: ['castaño'],
+    accepted_names: ['café']
   },
   {
     id: 'es-color-011',
@@ -5735,7 +5796,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'El cielo está _____ hoy, parece que va a llover.',
     opposite: '',
-    synonyms: ['grisáceo']
+    synonyms: ['grisáceo'],
+    accepted_names: ['perro']
   },
 
   // ==========================================
@@ -5865,7 +5927,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acción', 'comunicación', 'común'],
     sentence: 'Necesito _____ contigo sobre un asunto importante.',
     opposite: 'callar',
-    synonyms: ['decir', 'conversar']
+    synonyms: ['decir', 'conversar'],
+    accepted_names: ['cantar']
   },
   {
     id: 'es-action-007',
@@ -6159,7 +6222,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acción', 'afecto'],
     sentence: 'El padre _____ a su hija en la frente.',
     opposite: '',
-    synonyms: ['dar un beso']
+    synonyms: ['dar un beso'],
+    accepted_names: ['abrazar']
   },
   {
     id: 'es-action-021',
@@ -6222,7 +6286,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acción', 'mental'],
     sentence: 'Necesito un momento para _____ antes de decidir.',
     opposite: '',
-    synonyms: ['reflexionar', 'cavilar']
+    synonyms: ['reflexionar', 'cavilar'],
+    accepted_names: ['recordar']
   },
   {
     id: 'es-action-024',
@@ -6243,7 +6308,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acción', 'mental'],
     sentence: 'No puedo _____ dónde dejé las llaves.',
     opposite: '',
-    synonyms: ['memorizar', 'evocar']
+    synonyms: ['memorizar', 'evocar'],
+    accepted_names: ['leer']
   },
 
   {
@@ -6265,7 +6331,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acción', 'educación'],
     sentence: 'Los niños _____n nuevos vocablos cada día.',
     opposite: '',
-    synonyms: ['estudiar', 'asimilar']
+    synonyms: ['estudiar', 'asimilar'],
+    accepted_names: ['leer', 'escribir', 'enseñar']
   },
   {
     id: 'es-action-027',
@@ -6286,7 +6353,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acción', 'educación'],
     sentence: 'La profesora _____ matemáticas con mucha paciencia.',
     opposite: '',
-    synonyms: ['instruir', 'educar']
+    synonyms: ['instruir', 'educar'],
+    accepted_names: ['leer']
   },
   {
     id: 'es-action-028',
@@ -6440,7 +6508,8 @@ export const WORDS_ES: Word[] = [
     tags: ['naturaleza', 'costa'],
     sentence: 'Pasamos el día en la _____ tomando el sol.',
     opposite: '',
-    synonyms: ['costa', 'litoral']
+    synonyms: ['costa', 'litoral'],
+    accepted_names: ['mar', 'arena']
   },
   {
     id: 'es-place-006',
@@ -6461,7 +6530,8 @@ export const WORDS_ES: Word[] = [
     tags: ['naturaleza', 'geografía'],
     sentence: 'Subimos a la _____ y disfrutamos de las vistas.',
     opposite: '',
-    synonyms: ['cerro', 'serra', 'pico']
+    synonyms: ['cerro', 'serra', 'pico'],
+    accepted_names: ['volcán']
   },
   {
     id: 'es-place-007',
@@ -6629,7 +6699,8 @@ export const WORDS_ES: Word[] = [
     tags: ['vía', 'común'],
     sentence: 'Camina por la _____ hasta llegar a la plaza.',
     opposite: '',
-    synonyms: ['avenida', 'bulevar']
+    synonyms: ['avenida', 'bulevar'],
+    accepted_names: ['pueblo']
   },
   {
     id: 'es-place-015',
@@ -6734,7 +6805,8 @@ export const WORDS_ES: Word[] = [
     tags: ['entretenimiento', 'cultura'],
     sentence: 'La obra de _____ empieza a las ocho.',
     opposite: '',
-    synonyms: ['auditorio', 'escenario']
+    synonyms: ['auditorio', 'escenario'],
+    accepted_names: ['cine']
   },
   {
     id: 'es-place-021',
@@ -6776,7 +6848,8 @@ export const WORDS_ES: Word[] = [
     tags: ['urbano', 'residencial'],
     sentence: 'Mi _____ es tranquilo y tiene muchos árboles.',
     opposite: '',
-    synonyms: ['zona', 'distrito']
+    synonyms: ['zona', 'distrito'],
+    accepted_names: ['pueblo', 'calle']
   },
   {
     id: 'es-place-023',
@@ -6797,7 +6870,8 @@ export const WORDS_ES: Word[] = [
     tags: ['rural', 'población'],
     sentence: 'Mis abuelos viven en un _____ pequeño.',
     opposite: '',
-    synonyms: ['aldea', 'villa']
+    synonyms: ['aldea', 'villa'],
+    accepted_names: ['casa']
   },
 
   // ==========================================
@@ -6885,7 +6959,8 @@ export const WORDS_ES: Word[] = [
     tags: ['emoción', 'negativa'],
     sentence: 'El niño estaba _____ por la tormenta.',
     opposite: '',
-    synonyms: ['atemorizado', 'asustadizo']
+    synonyms: ['atemorizado', 'asustadizo'],
+    accepted_names: ['temeroso', 'nervioso', 'sorprendido']
   },
   {
     id: 'es-emotion-005',
@@ -6927,7 +7002,8 @@ export const WORDS_ES: Word[] = [
     tags: ['estado', 'común'],
     sentence: 'Después de correr estoy muy _____.',
     opposite: 'descansado',
-    synonyms: ['agotado', 'fatigado']
+    synonyms: ['agotado', 'fatigado'],
+    accepted_names: ['aburrido']
   },
   {
     id: 'es-emotion-007',
@@ -6993,7 +7069,8 @@ export const WORDS_ES: Word[] = [
     tags: ['planta', 'común'],
     sentence: 'El _____ da sombra en el jardín durante el verano.',
     opposite: '',
-    synonyms: ['planta', 'arbusto']
+    synonyms: ['planta', 'arbusto'],
+    accepted_names: ['brisa', 'viento']
   },
   {
     id: 'es-nature-002',
@@ -7035,7 +7112,8 @@ export const WORDS_ES: Word[] = [
     tags: ['astro', 'común'],
     sentence: 'El _____ brilla intensamente en verano.',
     opposite: '',
-    synonyms: ['astro rey']
+    synonyms: ['astro rey'],
+    accepted_names: ['estrella', 'crepúsculo', 'calima', 'niebla']
   },
   {
     id: 'es-nature-004',
@@ -7119,7 +7197,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'invierno'],
     sentence: 'La _____ cubre las montañas de blanco en invierno.',
     opposite: '',
-    synonyms: ['copo', 'mantillo']
+    synonyms: ['copo', 'mantillo'],
+    accepted_names: ['ventisca', 'escarcha', 'alud', 'frío', 'tren']
   },
   {
     id: 'es-nature-008',
@@ -7203,7 +7282,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ecosistema', 'común'],
     sentence: 'Paseamos por el _____ disfrutando de la naturaleza.',
     opposite: '',
-    synonyms: ['selva', 'fronda']
+    synonyms: ['selva', 'fronda'],
+    accepted_names: ['árbol', 'humedad', 'llovizna']
   },
   {
     id: 'es-nature-012',
@@ -7224,7 +7304,8 @@ export const WORDS_ES: Word[] = [
     tags: ['mineral', 'común'],
     sentence: 'Encontré una _____ redonda y lisa en el río.',
     opposite: '',
-    synonyms: ['roca', 'guijarro']
+    synonyms: ['roca', 'guijarro'],
+    accepted_names: ['montaña']
   },
   {
     id: 'es-nature-013',
@@ -7266,7 +7347,8 @@ export const WORDS_ES: Word[] = [
     tags: ['planta', 'jardín'],
     sentence: 'El _____ del parque está muy verde y cuidado.',
     opposite: '',
-    synonyms: ['hierba', 'pasto']
+    synonyms: ['hierba', 'pasto'],
+    accepted_names: ['parque']
   },
   {
     id: 'es-nature-015',
@@ -7308,7 +7390,8 @@ export const WORDS_ES: Word[] = [
     tags: ['geología', 'fenómeno'],
     sentence: 'El _____ entró en erupción y cubrió el cielo de ceniza.',
     opposite: '',
-    synonyms: ['cráter', 'montaña de fuego']
+    synonyms: ['cráter', 'montaña de fuego'],
+    accepted_names: ['isla']
   },
   {
     id: 'es-nature-017',
@@ -7350,7 +7433,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ecosistema', 'paisaje'],
     sentence: 'El _____ del Sahara es el más grande del mundo.',
     opposite: '',
-    synonyms: ['yermo', 'páramo']
+    synonyms: ['yermo', 'páramo'],
+    accepted_names: ['arena', 'sequía', 'calima']
   },
   {
     id: 'es-nature-019',
@@ -7413,7 +7497,8 @@ export const WORDS_ES: Word[] = [
     tags: ['geografía', 'paisaje'],
     sentence: 'Las Baleares son un _____ en el Mediterráneo.',
     opposite: '',
-    synonyms: ['cadena de islas', 'grupo de islas']
+    synonyms: ['cadena de islas', 'grupo de islas'],
+    accepted_names: ['isla']
   },
   {
     id: 'es-nature-022',
@@ -7476,7 +7561,8 @@ export const WORDS_ES: Word[] = [
     tags: ['astronomía', 'fenómeno'],
     sentence: 'El _____ de sol oscureció el cielo a mediodía.',
     opposite: '',
-    synonyms: ['ocultación', 'sombra celestial']
+    synonyms: ['ocultación', 'sombra celestial'],
+    accepted_names: ['sol', 'luna']
   },
 
   // ==========================================
@@ -7501,7 +7587,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'Mi _____ cocina la mejor sopa del mundo.',
     opposite: '',
-    synonyms: ['mamá', 'progenitora']
+    synonyms: ['mamá', 'progenitora'],
+    accepted_names: ['esposa', 'bebé']
   },
   {
     id: 'es-family-002',
@@ -7522,7 +7609,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'Mi _____ me enseñó a montar en bicicleta.',
     opposite: '',
-    synonyms: ['papá', 'progenitor']
+    synonyms: ['papá', 'progenitor'],
+    accepted_names: ['esposo', 'bebé']
   },
   {
     id: 'es-family-003',
@@ -7543,7 +7631,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'El _____ mayor ayuda a cuidar a sus hermanos.',
     opposite: '',
-    synonyms: ['vástago', 'descendiente']
+    synonyms: ['vástago', 'descendiente'],
+    accepted_names: ['hermano', 'bebé']
   },
   {
     id: 'es-family-004',
@@ -7564,7 +7653,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'Su _____ estudia medicina en la universidad.',
     opposite: '',
-    synonyms: ['vástaga', 'descendiente']
+    synonyms: ['vástaga', 'descendiente'],
+    accepted_names: ['hermana', 'bebé', 'madre', 'abuela']
   },
   {
     id: 'es-family-005',
@@ -7672,7 +7762,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'pareja'],
     sentence: 'Su _____ trabaja como ingeniero.',
     opposite: '',
-    synonyms: ['marido', 'cónyuge']
+    synonyms: ['marido', 'cónyuge'],
+    accepted_names: ['esposa']
   },
   {
     id: 'es-family-013',
@@ -7739,7 +7830,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'severo'],
     sentence: 'La _____ dejó sin luz a todo el barrio.',
     opposite: '',
-    synonyms: ['tempestad', 'borrasca']
+    synonyms: ['tempestad', 'borrasca'],
+    accepted_names: ['lluvia', 'chubasco', 'relámpago', 'trueno']
   },
   {
     id: 'es-weather-002',
@@ -7760,7 +7852,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología'],
     sentence: 'Esta mañana había mucha _____ y no se veía nada.',
     opposite: '',
-    synonyms: ['neblina', 'bruma']
+    synonyms: ['neblina', 'bruma'],
+    accepted_names: ['calima', 'humedad', 'llovizna']
   },
   {
     id: 'es-weather-003',
@@ -7823,7 +7916,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'temperatura', 'común'],
     sentence: 'En invierno hace mucho _____ y necesitamos abrigo.',
     opposite: 'calor',
-    synonyms: ['gelidez', 'hielo']
+    synonyms: ['gelidez', 'hielo'],
+    accepted_names: ['escarcha']
   },
   {
     id: 'es-weather-006',
@@ -7844,7 +7938,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'severo'],
     sentence: 'Cayó _____ del tamaño de pelotas de golf.',
     opposite: '',
-    synonyms: ['pedrisco']
+    synonyms: ['pedrisco'],
+    accepted_names: ['lluvia']
   },
   {
     id: 'es-weather-007',
@@ -7886,7 +7981,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'tormenta'],
     sentence: 'El _____ iluminó todo el cielo por un instante.',
     opposite: '',
-    synonyms: ['rayo', 'fulgor']
+    synonyms: ['rayo', 'fulgor'],
+    accepted_names: ['trueno']
   },
   {
     id: 'es-weather-009',
@@ -7928,7 +8024,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología'],
     sentence: 'Hoy hay mucha _____ y se siente pegajoso.',
     opposite: '',
-    synonyms: ['vapor', 'mojadura']
+    synonyms: ['vapor', 'mojadura'],
+    accepted_names: ['rocío']
   }
 ,
 
@@ -7958,6 +8055,7 @@ export const WORDS_ES: Word[] = [
   sentence: 'El niño está _____ porque no tiene nada que hacer.',
   opposite: 'divertido',
   synonyms: ['tedioso', 'fastidiado', 'hastiado'],
+  accepted_names: ['triste'],
 },
 
 {
@@ -8014,6 +8112,7 @@ export const WORDS_ES: Word[] = [
   sentence: 'El perro estaba _____ por la tormenta fuerte.',
   opposite: 'valiente',
   synonyms: ['asustadizo', 'miedoso', 'apocado'],
+  accepted_names: ['sorprendido', 'nervioso'],
 },
 
 {
@@ -8037,6 +8136,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Mi _____ y yo somos exactamente iguales.',
     opposite: '',
     synonyms: ["mellizo"],
+    accepted_names: ['hermano', 'bebé'],
   },
 
 {
@@ -8428,6 +8528,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Esta mañana había _____ en el parabrisas del coche.',
     opposite: '',
     synonyms: ["hielo cristalino", "congelaci\u00f3n"],
+    accepted_names: ['rocío'],
   },
 
 {
@@ -8497,6 +8598,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El _____ de hoy fue el más hermoso del año.',
     opposite: '',
     synonyms: ["atardecer", "ocaso", "anochecer"],
+    accepted_names: ['cometa'],
   },
 
 {
@@ -8589,6 +8691,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Está cayendo una _____ desde primera hora de la mañana.',
     opposite: '',
     synonyms: ["lloviznilla", "gar\u00faa", "orvallo"],
+    accepted_names: ['lluvia', 'chubasco'],
   },
 
 {
@@ -8634,6 +8737,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Llegué a la _____ justo a tiempo para coger el tren.',
     opposite: '',
     synonyms: ["terminal", "estaci\u00f3n de tren"],
+    accepted_names: ['tren'],
   },
 
 {
@@ -8931,6 +9035,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Llevaba un _____ rojo alrededor del cuello que le quedaba genial.',
     opposite: '',
     synonyms: ["pa\u00f1uelo de cuello", "foulard"],
+    accepted_names: ['pashmina'],
   },
 
 {
@@ -9000,6 +9105,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Me compré unas _____ nuevas para ir al gimnasio.',
     opposite: '',
     synonyms: ["deportivas", "zapatillas de deporte"],
+    accepted_names: ['alpargatas'],
   },
 
 {
@@ -9092,6 +9198,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Nos divertimos mucho montando en _____ durante las vacaciones.',
     opposite: '',
     synonyms: ["moto acu\u00e1tica", "jet ski"],
+    accepted_names: ['moto'],
   },
 
 {
@@ -9161,6 +9268,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El operario usa la _____ para mover los palets del almacén.',
     opposite: '',
     synonyms: ["elevadora"],
+    accepted_names: ['carretilla'],
   },
 
 {
@@ -9230,6 +9338,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Tomamos el _____ para ir al centro de la ciudad.',
     opposite: '',
     synonyms: [],
+    accepted_names: ['funicular'],
   },
 
 {
@@ -9276,6 +9385,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'La niña pedalea su _____ por el parque con mucha alegría.',
     opposite: '',
     synonyms: [],
+    accepted_names: ['bicicleta'],
   },
 
 {
@@ -9299,6 +9409,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Bajamos el río en _____ por los rápidos más emocionantes.',
     opposite: '',
     synonyms: ["kayak", "piragua"],
+    accepted_names: ['remo'],
   },
 
 {
@@ -10198,6 +10309,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El niño se divertía subido en el _____ que parecía un caballo.',
     opposite: '',
     synonyms: ['caballo de madera'],
+    accepted_names: ['caballo'],
   },
 
 {
@@ -10215,6 +10327,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Los niños hicieron un _____ enorme con cubos y palas en la playa.',
     opposite: '',
     synonyms: ['fortaleza de arena'],
+    accepted_names: ['castillo'],
   },
 
 {
@@ -10350,6 +10463,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'La niña llevaba una _____ de mariposa con colores brillantes.',
     opposite: '',
     synonyms: ['antifaz'],
+    accepted_names: ['disfraz'],
   },
 
 {
@@ -10554,6 +10668,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El _____ marca el ritmo en la música latina.',
     opposite: '',
     synonyms: ['bongo'],
+    accepted_names: ['tambor'],
   },
 
 {
@@ -10673,6 +10788,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El _____ está en el centro de la plaza.',
     opposite: '',
     synonyms: ['estatua', 'memorial'],
+    accepted_names: ['castillo', 'iglesia'],
   },
 
 {
@@ -10874,6 +10990,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Los alumnos entran en el _____ cuando suena el timbre.',
     opposite: '',
     synonyms: ['clase', 'salón'],
+    accepted_names: ['pizarra'],
   },
 
 {

@@ -21,12 +21,13 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 ## Key Paths
 - Exercises: `src/lib/components/exercises/` (13 types, all multiple-choice / tap-to-select)
 - Shared exercise components: `src/lib/components/exercises/shared/` (ExerciseShell, OptionCard, OptionGrid, FeedbackBanner, SpeakButton, exercise-common.css)
-- Exercise registry: `src/lib/exercises/registry.ts` (single source of truth for exercise identity — type, trialKind, i18nKey, icon SVG path, color token, imageDependent, requiresTts; rendered via `ExerciseIcon` from `src/lib/components/ui/`)
-- Word bank: `src/lib/data/words-es.ts` (522 words across 20 categories, multi-category `categories: Category[]`). All words have images.
-- Geo data (map exercises): `src/lib/data/geo/` — static entity banks (`geo-data.ts`, no DB), pure session helpers (`geo-session.ts`), and generated SVG path modules (`geo-paths-world.ts` / `geo-paths-spain.ts`, ~135 KB, dynamically imported only from the map exercises). Regenerate paths with `npm run generate:geo-maps` (Natural Earth, public domain, cached in `scripts/.geo-cache/`).
+- Exercise registry: `src/lib/exercises/registry.ts` (single source of truth for exercise identity — type, trialKind, i18nKey, icon SVG path, color token, requiresTts, categoriesPerSession; rendered via `ExerciseIcon` from `src/lib/components/ui/`)
+- Word bank: `src/lib/data/words-es.ts` (522 words across 20 categories, multi-category `categories: Category[]`). All words have images. `accepted_names` marks other bank words that would also be right for its picture, so they are never offered as wrong options.
+- Item sources: `src/lib/exercises/sources/` — every exercise works on `Item`s (`src/lib/types`; a `Word` is one as it is) from an `ItemSource`: `words.ts` or `figures.ts` (world, Spain, skeleton). `index.ts` says which source and which items each exercise uses; `src/lib/exercises/session.ts` prepares what the runner and the failure review show.
+- Geo data (map exercises): `src/lib/data/geo/` — static entity banks (`geo-data.ts`, no DB) and generated SVG path modules (`geo-paths-world.ts` / `geo-paths-spain.ts`, ~135 KB, dynamically imported only from the map exercises). Regenerate paths with `npm run generate:geo-maps` (Natural Earth, public domain, cached in `scripts/.geo-cache/`).
 - Figures (maps, and the skeleton in `src/lib/data/anatomy/`): types in `src/lib/types/figure-types.ts` (`FigureEntity`, `FigureData` — a stack of layers, back to front), drawn by `src/lib/components/exercises/shared/Figure.svelte`; close-up views, rings around tiny highlights and other pure geometry in `src/lib/utils/figure.ts`. Review every highlight at `/admin/figures`.
 - Database: `src/lib/db/` (Dexie v4, schema v4 — multi-category, no `category` index. Tables: words, attempts, sessions, settings, spacedRepetition. Streaks stored as settings key-values. Old rows are brought to the current shape in `normalize.ts`, used by the v4 upgrade and by `backup.ts`, whose restore replaces the progress on the device and applies the file's settings over the current ones.)
-- Engine: `src/lib/engine/` (session-generator, spaced-repetition, adaptive-difficulty, statistics)
+- Engine: `src/lib/engine/` (`selection.ts` `planSession`: the only place that chooses a session's items; `foils.ts` `buildFoils`: the wrong options; spaced-repetition, adaptive-difficulty, statistics)
 - UI components: `src/lib/components/ui/` (shared accessibility-first components; see `index.ts` for the full list)
 - Speech: `src/lib/speech/speech-synthesis.ts` (TTS only — text-to-speak, no speech recognition)
 - Utils: `src/lib/utils/sounds.ts` (Web Audio API sound effects)
@@ -54,14 +55,14 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 ## Adding exercises
 1. Create component in `src/lib/components/exercises/`
 2. Add to barrel export `index.ts` in the same directory
-3. Add to `EXERCISE_REGISTRY` in `src/lib/exercises/registry.ts` (type, trialKind, i18nKey, icon SVG path, color token, imageDependent, requiresTts) and add the matching `--exercise-<type>` token to `src/lib/styles/theme.css`
-4. Add route mapping in `src/routes/exercises/[type]/+page.svelte`
+3. Add to `EXERCISE_REGISTRY` in `src/lib/exercises/registry.ts` (type, trialKind, i18nKey, icon SVG path, color token, requiresTts) and add the matching `--exercise-<type>` token to `src/lib/styles/theme.css`
+4. Say where its items come from in `src/lib/exercises/sources/index.ts`
 5. Add translations to all locale files (`src/lib/i18n/*.json` — es, ca, eu, en)
 6. Use multiple choice / tap-to-select (never require typing)
 7. Run `npm run check` and `npm run build` before committing — both must pass
 
 ## Adding words
-Edit `src/lib/data/words-es.ts`. Each word needs: id, word, **categories** (array of Category enum), language, image_url, definition, features, phonetic, difficulty, tags, sentence, opposite, synonyms. Words can belong to multiple categories (e.g., `categories: ['food', 'nature']`).
+Edit `src/lib/data/words-es.ts`. Each word needs: id, word, **categories** (array of Category enum), language, image_url, definition, features, phonetic, difficulty, tags, sentence, opposite, synonyms; add accepted_names when another word of the bank also fits its picture. Words can belong to multiple categories (e.g., `categories: ['food', 'nature']`).
 
 **Image quality standard** — stimulus images for picture-naming must be: ONE clear subject centered, plain/neutral background, NO text anywhere in the image, photo-realistic (not illustrations/diagrams/abstract art), unambiguous for elderly viewers. For verbs: one person mid-action with minimal props. For objects: single item, product-photography style. Run `npm run optimize:images` after adding new images; use `scripts/validate-images.py` to batch-check quality via vision API.
 

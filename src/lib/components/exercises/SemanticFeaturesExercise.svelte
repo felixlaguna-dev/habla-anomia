@@ -2,7 +2,9 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType, SemanticFeatures } from '$lib/types';
-  import { resolveImageUrl, shuffleArray, buildFeatureDistractors, buildDistractors } from '$lib/utils/exercise-helpers';
+  import { resolveImageUrl, shuffleArray, buildFeatureDistractors } from '$lib/utils/exercise-helpers';
+  import { buildFoils } from '$lib/engine/foils';
+  import type { ItemSource } from '$lib/exercises/sources/source';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
@@ -14,6 +16,9 @@
 
   type Props = {
     words: Word[];
+    source: ItemSource<Word>;
+    /** Difficulty level (1–5): how close the wrong options are. */
+    level: number;
     allWords?: Word[];
     language?: Language;
     speechRate?: number;
@@ -29,6 +34,8 @@
 
   let {
     words,
+    source,
+    level,
     allWords = [],
     language = 'es' as Language,
     speechRate = 0.8,
@@ -137,7 +144,7 @@
 
   $effect(() => {
     if (!showNamingPrompt || !currentWord) return;
-    namingWords = buildDistractors(currentWord, words, allWords, 'word');
+    namingWords = shuffleArray([currentWord, ...buildFoils(currentWord, source, level, 'name')]);
     namingSelectedIndex = null;
   });
 

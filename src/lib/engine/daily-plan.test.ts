@@ -31,7 +31,7 @@ describe('getDailyPlan', () => {
 
   it('offers the first three types to a new user and keeps them once completed', async () => {
     const plan = await planTypes([]);
-    expect(plan).toEqual(TYPES.slice(0, 3));
+    expect([...plan].sort()).toEqual(TYPES.slice(0, 3).sort());
     const done: Attempt[] = [];
     for (const type of plan) {
       done.push(attempt(type, TODAY));
@@ -39,7 +39,7 @@ describe('getDailyPlan', () => {
     }
   });
 
-  it('puts untried types first, then the weakest, unchanged by practice done today', async () => {
+  it('takes untried types first, then the weakest, unchanged by practice done today', async () => {
     const history = [
       attempt('picture-naming', YESTERDAY, true),
       attempt('word-matching', YESTERDAY, false),
@@ -47,7 +47,7 @@ describe('getDailyPlan', () => {
       attempt('yes-no', YESTERDAY, true),
     ];
     const plan = await planTypes(history);
-    expect(plan.slice(0, 2)).toEqual(['odd-one-out', 'word-matching']);
+    expect(plan).toEqual(expect.arrayContaining(['odd-one-out', 'word-matching']));
     const today = [
       attempt('odd-one-out', TODAY),
       attempt('word-matching', TODAY),
@@ -65,6 +65,16 @@ describe('getDailyPlan', () => {
   it('marks types tried before today', async () => {
     await resetDb({ attempts: TYPES.slice(0, 4).map((t) => attempt(t, YESTERDAY)) });
     const plan = await getDailyPlan('es', TYPES);
-    expect(plan.map((p) => p.tried)).toEqual([false, true, true]);
+    expect(plan.filter((p) => !p.tried).map((p) => p.type)).toEqual(['odd-one-out']);
+  });
+
+  it('lists naming exercises before the ones that rehearse the names', async () => {
+    const types: ExerciseType[] = ['yes-no', 'semantic-features', 'sentence-completion', 'world-map'];
+    await resetDb();
+    expect((await getDailyPlan('es', types)).map((p) => p.type)).toEqual([
+      'sentence-completion',
+      'yes-no',
+      'semantic-features',
+    ]);
   });
 });

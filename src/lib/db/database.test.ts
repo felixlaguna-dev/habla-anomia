@@ -94,4 +94,23 @@ describe('upgrade from version 3', () => {
     expect(await db.sessions.toArray()).toEqual([{ id: 1, ...session, started_at: day(-1), ended_at: day(0) }]);
     expect(await db.settings.toArray()).toEqual([{ key: 'currentStreak', value: 4 }]);
   });
+
+  it('keeps how many words used to show as mastered: five successes in a row, words only', async () => {
+    await upgrade({
+      spacedRepetition: [
+        v3Card('gato', 90, day(9), { repetitions: 5 }),
+        v3Card('perro', 90, day(9), { repetitions: 8 }),
+        v3Card('perro', 90, day(9), { repetitions: 8 }),
+        v3Card('sol', 90, day(9), { repetitions: 4 }),
+        v3Card('luna', 90, day(9), { repetitions: NaN }),
+        v3Card('country-fra', 90, day(9), { repetitions: 6 }),
+      ],
+    });
+    expect(await db.settings.toArray()).toEqual([{ key: 'formerly_mastered', value: 2 }]);
+  });
+
+  it('keeps nothing for a user who had no mastered word', async () => {
+    await upgrade({ spacedRepetition: [v3Card('gato', 16, day(5))] });
+    expect(await db.settings.count()).toBe(0);
+  });
 });

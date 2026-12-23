@@ -1,111 +1,45 @@
-import type { Language, ExerciseType, DailyStats } from '$lib/types';
-import { getAccuracyOverTime, getAccuracyByCategory, getAccuracyByExercise } from '$lib/db/attempts';
-import { getDailyStats as getDBDailyStats } from '$lib/db/sessions';
-import { getStreakInfo } from '$lib/db/streaks';
+import { accuracyByCategory, accuracyByExercise } from '$lib/db/attempts';
+import type { Attempt, Session } from '$lib/types';
+import { dayKey } from '$lib/utils/day-key';
+import { lastDays } from './practice-time';
 
 /**
- * Produce a summary covering the last `days` days (default 7 = weekly).
- *
- * `wordsPracticed` is the sum of per-day unique words — a word practiced on
- * multiple days is counted each day. For true distinct-word counts across the
- * range use {@link getDistinctWordsPracticed}.
+ * Finished sessions of the last `days` days, and their accuracy: the average of
+ * the daily averages, so a day with many sessions weighs no more than another.
  */
-export async function getSummary(
-  language: Language,
-  days = 7
-): Promise<{
-  totalSessions: number;
-  totalExercises: number;
-  overallAccuracy: number;
-  wordsPracticed: number;
-  dailyBreakdown: DailyStats[];
-}> {
-  const DAYS = days;
-  const rawStats = await getDBDailyStats(DAYS, language);
-  const streakInfo = await getStreakInfo();
-
-  // Transform raw DB rows into DailyStats objects
-  const dailyBreakdown: DailyStats[] = rawStats.map(row => ({
-    date: row.date,
-    sessions: row.sessions,
-    exercises: row.exercises,
-    accuracy: Math.round(row.accuracy * 100) / 100,
-    words_practiced: row.words_practiced,
-    streak: 0 // filled below
-  }));
-
-  // Attach the current streak (from the settings store) to each day.
-  // Per-day streak history isn't tracked; the same live value is used for all.
-  for (const day of dailyBreakdown) {
-    day.streak = streakInfo.current;
-  }
-
-  // Aggregate totals
+export function summarizeSessions(
+  sessions: readonly Session[],
+  days: number,
+  today: Date
+): { totalSessions: number; overallAccuracy: number } {
+  const range = new Set(lastDays(today, days));
+  const byDay = new Map<string, number[]>();
   let totalSessions = 0;
-  let totalExercises = 0;
-  let totalAccuracyWeight = 0;
-  let accuracyDays = 0;
-  let wordsPracticed = 0;
-
-  for (const day of dailyBreakdown) {
-    totalSessions += day.sessions;
-    totalExercises += day.exercises;
-    wordsPracticed += day.words_practiced;
-    if (day.sessions > 0) {
-      totalAccuracyWeight += day.accuracy;
-      accuracyDays++;
-    }
+  for (const { started_at, ended_at, accuracy } of sessions) {
+    const day = dayKey(started_at);
+    if (!ended_at || !range.has(day)) continue;
+    totalSessions++;
+    byDay.set(day, [...(byDay.get(day) ?? []), accuracy]);
   }
-
-  const overallAccuracy =
-    accuracyDays > 0
-      ? Math.round((totalAccuracyWeight / accuracyDays) * 100) / 100
-      : 0;
-
-  return {
-    totalSessions,
-    totalExercises,
-    overallAccuracy,
-    wordsPracticed,
-    dailyBreakdown
-  };
+  return { totalSessions, overallAccuracy: average([...byDay.values()].map(average)) };
 }
 
-/**
- * Accuracy per category with attempt counts.
- */
-export async function getCategoryBreakdown(language: Language): Promise<
-  {
-    category: string;
-    accuracy: number;
-    attempts: number;
-  }[]
-> {
-  const data = await getAccuracyByCategory(language);
-
-  return data.map(d => ({
-    category: d.category,
-    accuracy: Math.round(d.accuracy * 100) / 100,
-    attempts: d.total
-  }));
+/** Accuracy per category with attempt counts, best first. */
+export async function categoryBreakdownOf(
+  attempts: readonly Attempt[]
+): Promise<{ category: string; accuracy: number; attempts: number }[]> {
+  const data = await accuracyByCategory(attempts);
+  return data.map(({ category, accuracy, total }) => ({ category, accuracy, attempts: total }));
 }
 
-/**
- * Accuracy per exercise type with attempt counts.
- */
-export async function getExerciseBreakdown(language: Language): Promise<
-  {
-    exercise: string;
-    accuracy: number;
-    attempts: number;
-  }[]
-> {
-  const data = await getAccuracyByExercise(language);
-
-  return data.map(d => ({
-    exercise: d.exercise_type,
-    accuracy: Math.round(d.accuracy * 100) / 100,
-    attempts: d.total
+/** Accuracy per exercise type with attempt counts, best first. */
+export function exerciseBreakdownOf(
+  attempts: readonly Attempt[]
+): { exercise: string; accuracy: number; attempts: number }[] {
+  return accuracyByExercise(attempts).map(({ exercise_type, accuracy, total }) => ({
+    exercise: exercise_type,
+    accuracy,
+    attempts: total,
   }));
 }
 

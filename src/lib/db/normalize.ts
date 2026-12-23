@@ -4,6 +4,7 @@
 // Everything past them can rely on the types.
 
 import { INITIAL_EASE, MASTERED, MAX_INTERVAL, addDays, clampEase } from '$lib/engine/spaced-repetition';
+import { getGeoEntity } from '$lib/data/geo/geo-data';
 import type { Attempt, Session, SpacedRepetitionEntry } from '$lib/types';
 
 /**
@@ -58,6 +59,21 @@ export function normalizeCards(rows: readonly StoredCard[], today: Date): Spaced
     if (!other || isMoreConservative(card, other)) kept.set(key, card);
   }
   return [...kept.values()];
+}
+
+/**
+ * Settings key: how many words the previous version showed as mastered. Written
+ * once, when its cards are converted, because nothing can tell afterwards.
+ */
+export const FORMERLY_MASTERED_KEY = 'formerly_mastered';
+
+/**
+ * How many words the previous version counted as mastered: five successes in a
+ * row in any exercise. Map entities are left out, as they are of today's count.
+ */
+export function countFormerlyMastered(rows: readonly StoredCard[]): number {
+  const mastered = rows.filter((row) => (row.repetitions ?? 0) >= 5 && !getGeoEntity(row.word_id));
+  return new Set(mastered.map((row) => row.word_id)).size;
 }
 
 function isMoreConservative(a: SpacedRepetitionEntry, b: SpacedRepetitionEntry): boolean {

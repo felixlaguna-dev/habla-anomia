@@ -4,16 +4,30 @@
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
   import { Button, AccuracyChart } from '$lib/components/ui';
-  import { getAllSettings, getStreakInfo, getAccuracyOverTime } from '$lib/db';
-  import { getDistinctWordsPracticed } from '$lib/db/attempts';
-  import { getSummary, getCategoryBreakdown, getExerciseBreakdown } from '$lib/engine/statistics';
-  import { getSRStats } from '$lib/db/cards';
+  import {
+    accuracyOverTime as accuracyPerDay,
+    countDistinctWords,
+    getAllSettings,
+    getAttempts,
+    getSessions,
+    getSRStats,
+    getStreakInfo
+  } from '$lib/db';
+  import { categoryBreakdownOf, exerciseBreakdownOf, summarizeSessions } from '$lib/engine/statistics';
+  import {
+    lastDays,
+    practiceByDay as practicePerDay,
+    practiceIn,
+    totalPractice,
+    type PracticeByDay
+  } from '$lib/engine/practice-time';
   import { browser } from '$app/environment';
   import type { AppSettings } from '$lib/types';
   import {
     formatAccuracy,
     accuracyColor,
     formatDate,
+    formatDuration,
     getExerciseName
   } from '$lib/utils/progress-helpers';
 
@@ -31,6 +45,11 @@
   let overallAccuracy = $state(0);
   let streakCurrent = $state(0);
 
+  // Dose
+  let practiceByDay = $state<PracticeByDay>(new Map());
+  let last7 = $derived(practiceIn(practiceByDay, lastDays(new Date(), 7)));
+  let last30 = $derived(practiceIn(practiceByDay, lastDays(new Date(), REPORT_DAYS)));
+
   // 14-day chart
   let accuracyOverTime = $state<Array<{ date: string; accuracy: number; correct: number; total: number }>>([]);
 
@@ -43,32 +62,28 @@
   let wordsInProgress = $state(0);
   let wordsNew = $state(0);
 
-  let hasData = $derived(totalSessions > 0 || categoryBreakdown.length > 0 || exerciseBreakdown.length > 0);
+  let hasData = $derived(practiceByDay.size > 0);
 
   async function loadData() {
     if (!browser) return;
     const s = await getAllSettings();
     settings = s;
 
-    // All queries are independent — run them concurrently
-    const [summary, distinct, accuracy, catBrk, exBrk, srStats, streakInfo] = await Promise.all([
-      getSummary(s.language, REPORT_DAYS),
-      getDistinctWordsPracticed(REPORT_DAYS, s.language),
-      getAccuracyOverTime(14, s.language),
-      getCategoryBreakdown(s.language),
-      getExerciseBreakdown(s.language),
+    const [attempts, sessions, srStats, streakInfo] = await Promise.all([
+      getAttempts(s.language),
+      getSessions(s.language, Infinity),
       getSRStats(s.language),
       getStreakInfo()
     ]);
 
-    totalSessions = summary.totalSessions;
-    overallAccuracy = summary.overallAccuracy;
-    distinctWords = distinct;
-    accuracyOverTime = accuracy;
+    practiceByDay = practicePerDay(attempts);
+    accuracyOverTime = accuracyPerDay(attempts, 14);
+    distinctWords = countDistinctWords(attempts, REPORT_DAYS);
+    exerciseBreakdown = exerciseBreakdownOf(attempts);
+    // Weakest first (therapists act on problem areas)
+    categoryBreakdown = (await categoryBreakdownOf(attempts)).reverse();
 
-    // Category breakdown: weakest first (therapists act on problem areas)
-    categoryBreakdown = catBrk.slice().sort((a, b) => a.accuracy - b.accuracy);
-    exerciseBreakdown = exBrk;
+    ({ totalSessions, overallAccuracy } = summarizeSessions(sessions, REPORT_DAYS, new Date()));
 
     wordsMastered = srStats.mastered;
     wordsInProgress = srStats.learning;
@@ -131,6 +146,29 @@
         })}
       </p>
     </header>
+
+    <!-- Dose: how much and how often the patient practises -->
+    <section class="report-section">
+      <h3 class="report-section-title">{$t('progress.report_practice_time')}</h3>
+      <div class="summary-grid dose-grid">
+        <div class="summary-cell">
+          <span class="summary-value">{formatDuration(totalPractice(practiceByDay))}</span>
+          <span class="summary-label">{$t('progress.report_total_time')}</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-value">{formatDuration(last7.ms)}</span>
+          <span class="summary-label">{$t('progress.report_time_7')}</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-value">{formatDuration(last30.ms)}</span>
+          <span class="summary-label">{$t('progress.report_time_30')}</span>
+        </div>
+        <div class="summary-cell">
+          <span class="summary-value">{last30.days}</span>
+          <span class="summary-label">{$t('progress.report_days_30')}</span>
+        </div>
+      </div>
+    </section>
 
     <!-- 30-day summary -->
     <section class="report-section">
@@ -325,6 +363,7 @@
     font-size: var(--font-size-2xl);
     font-weight: 700;
     color: var(--text);
+    text-align: center;
   }
 
   .summary-label {
@@ -427,6 +466,11 @@
     .summary-grid {
       grid-template-columns: repeat(4, 1fr);
       gap: var(--space-md);
+    }
+
+    /* Durations are too wide for four columns */
+    .dose-grid {
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .report-doc-title {

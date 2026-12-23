@@ -2,6 +2,7 @@
   import { t, locale } from '$lib/i18n';
   import { onMount } from 'svelte';
   import { getAllSettings, setSetting, exportBackup, parseBackup, restoreBackup, summarizeBackup, type BackupFile } from '$lib/db';
+  import { FORMERLY_MASTERED_KEY } from '$lib/db/normalize';
   import { Card, Button, ChipGroup, Modal, Toast } from '$lib/components/ui';
   import { formatDate } from '$lib/utils/progress-helpers';
   import { applyAppearance } from '$lib/utils/appearance';
@@ -186,6 +187,7 @@
       await db.attempts.clear();
       await db.sessions.clear();
       await db.spacedRepetition.clear();
+      await db.settings.delete(FORMERLY_MASTERED_KEY);
       showToast($t('settings.data_deleted'));
     } catch (e) {
       console.error('Delete failed:', e);

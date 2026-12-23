@@ -6,8 +6,9 @@
   import { getAllSettings, getStreakInfo } from '$lib/db';
   import { getCategoriesWithEnoughWords, awaitSeedReady, DRILLABLE_CATEGORY_MIN } from '$lib/db/words';
   import { getSRStats } from '$lib/db/cards';
-  import { getTodaysFailures } from '$lib/db/attempts';
+  import { getLastPracticeDate, getTodaysFailures } from '$lib/db/attempts';
   import { getWeakCategories } from '$lib/engine/session-generator';
+  import { isReturning } from '$lib/engine/practice-time';
   import { getDailyPlan, type DailyPlanEntry } from '$lib/engine/daily-plan';
   import { EXERCISE_REGISTRY, EXERCISE_TYPES, getExerciseMeta, TTS_REQUIRED_EXERCISES, type ExerciseMeta } from '$lib/exercises/registry';
   import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
@@ -26,6 +27,7 @@
   let loading = $state(true);
   let loadError = $state(false);
   let hasAnyCompletedSession = $state(false);
+  let returning = $state(false);
 
   // Weakest category label for computed plan reasons
   let weakestCategory = $state<Category | null>(null);
@@ -103,16 +105,18 @@
 
       await awaitSeedReady();
 
-      const [streakInfo, sessions, srStats, cats, failures, planEntries, weakCats] = await Promise.all([
+      const [streakInfo, sessions, srStats, cats, failures, planEntries, weakCats, lastPractice] = await Promise.all([
         getStreakInfo(),
         getSessions(language, 100),
         getSRStats(language),
         getCategoriesWithEnoughWords(language, DRILLABLE_CATEGORY_MIN, true),
         getTodaysFailures(language),
         getDailyPlan(language, availableTypes),
-        getWeakCategories(language, 1)
+        getWeakCategories(language, 1),
+        getLastPracticeDate(language)
       ]);
 
+      returning = isReturning(lastPractice, new Date());
       streakCurrent = streakInfo.current;
       dueCount = srStats.due;
       practiceCategories = cats;
@@ -175,6 +179,9 @@
   <!-- Greeting: one modest line -->
   <header class="dashboard-greeting fade-in">
     <p>{getGreetingEmoji()} {getGreeting()}</p>
+    {#if returning}
+      <p class="welcome-back fade-in">{$t('dashboard.welcome_back')}</p>
+    {/if}
   </header>
 
   {#if loading}
@@ -426,6 +433,10 @@
     font-weight: 600;
     color: var(--text-dim);
     margin: 0;
+  }
+
+  .dashboard-greeting .welcome-back {
+    color: var(--text);
   }
 
   /* ─── Hero card ──────────────────────────────────────────────────── */

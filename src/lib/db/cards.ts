@@ -1,4 +1,6 @@
 import { db } from './database';
+import { FORMERLY_MASTERED_KEY } from './normalize';
+import { getSetting } from './settings';
 import { MASTERED, isDue } from '$lib/engine/spaced-repetition';
 import type { Language, Word } from '$lib/types';
 
@@ -79,4 +81,12 @@ export async function getSRStats(language: Language): Promise<{
     mastered,
     new: wordIds.length - cards.length,
   };
+}
+
+/**
+ * Whether to explain that words are now counted as mastered more strictly: the
+ * previous version showed more of them than there are today.
+ */
+export async function isMasteryStillLower(mastered: number): Promise<boolean> {
+  return mastered < ((await getSetting<number>(FORMERLY_MASTERED_KEY)) ?? 0);
 }

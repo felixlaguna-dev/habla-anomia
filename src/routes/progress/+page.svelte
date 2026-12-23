@@ -1,21 +1,20 @@
 <script lang="ts">
   import { t, locale } from '$lib/i18n';
   import { onMount } from 'svelte';
-  import { Card, Button, AccuracyChart } from '$lib/components/ui';
+  import { Card, Button, AccuracyChart, PracticeTime } from '$lib/components/ui';
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
   import {
+    accuracyOverTime as accuracyPerDay,
     getAllSettings,
+    getAttempts,
     getSessions,
+    getSRStats,
     getStreakInfo,
-    getAccuracyOverTime
+    isMasteryStillLower
   } from '$lib/db';
-  import {
-    getSummary,
-    getCategoryBreakdown,
-    getExerciseBreakdown
-  } from '$lib/engine/statistics';
-  import { getSRStats } from '$lib/db/cards';
+  import { categoryBreakdownOf, exerciseBreakdownOf, summarizeSessions } from '$lib/engine/statistics';
+  import { practiceByDay as practicePerDay, type PracticeByDay } from '$lib/engine/practice-time';
   import { browser } from '$app/environment';
   import type { Session, AppSettings } from '$lib/types';
   import {
@@ -39,6 +38,10 @@
   let wordsInProgress = $state(0);
   let wordsNew = $state(0);
 
+  let countsAreStricter = $state(false);
+
+  let practiceByDay = $state<PracticeByDay>(new Map());
+
   // Streak
   let streakCurrent = $state(0);
   let streakLongest = $state(0);
@@ -48,31 +51,26 @@
     const s = await getAllSettings();
     settings = s;
 
-    // Weekly summary (last 7 days)
-    const weekly = await getSummary(s.language);
-    overallAccuracy = weekly.overallAccuracy;
-    totalSessions = weekly.totalSessions;
+    const [attempts, sessions, srStats, streakInfo] = await Promise.all([
+      getAttempts(s.language),
+      getSessions(s.language, Infinity),
+      getSRStats(s.language),
+      getStreakInfo()
+    ]);
 
-    // Daily accuracy for the 14-day chart
-    accuracyOverTime = await getAccuracyOverTime(14, s.language);
+    practiceByDay = practicePerDay(attempts);
+    accuracyOverTime = accuracyPerDay(attempts, 14);
+    exerciseBreakdown = exerciseBreakdownOf(attempts);
+    categoryBreakdown = await categoryBreakdownOf(attempts);
 
-    // Category breakdown
-    categoryBreakdown = await getCategoryBreakdown(s.language);
+    ({ totalSessions, overallAccuracy } = summarizeSessions(sessions, 7, new Date()));
+    recentSessions = sessions.slice(0, 10);
 
-    // Exercise breakdown
-    exerciseBreakdown = await getExerciseBreakdown(s.language);
-
-    // Recent sessions
-    recentSessions = await getSessions(s.language, 10);
-
-    // SR stats for word mastery
-    const srStats = await getSRStats(s.language);
     wordsMastered = srStats.mastered;
     wordsInProgress = srStats.learning;
     wordsNew = srStats.new;
+    countsAreStricter = await isMasteryStillLower(srStats.mastered);
 
-    // Streak
-    const streakInfo = await getStreakInfo();
     streakCurrent = streakInfo.current;
     streakLongest = streakInfo.longest;
 
@@ -138,7 +136,9 @@
       </button>
     </header>
 
-    {#if totalSessions === 0 && categoryBreakdown.length === 0}
+    <PracticeTime byDay={practiceByDay} />
+
+    {#if practiceByDay.size === 0}
       <Card>
         <div class="empty-state">
           <span class="empty-emoji">🎯</span>
@@ -154,9 +154,13 @@
       <section class="top-stats">
         <Card>
           <div class="overall-content">
-            <span class="overall-value" style="color: {accuracyColor(overallAccuracy)}">
-              {formatAccuracy(overallAccuracy)}
-            </span>
+            {#if totalSessions > 0}
+              <span class="overall-value" style="color: {accuracyColor(overallAccuracy)}">
+                {formatAccuracy(overallAccuracy)}
+              </span>
+            {:else}
+              <span class="overall-value">–</span>
+            {/if}
             <span class="overall-label">{$t('progress.overall_accuracy')}</span>
           </div>
         </Card>
@@ -193,6 +197,10 @@
             </div>
           </Card>
         </div>
+        <p class="counters-note">{$t('progress.mastered_explained')}</p>
+        {#if countsAreStricter}
+          <p class="counters-note">{$t('progress.stricter_counts')}</p>
+        {/if}
       </section>
 
       <!-- Accuracy over the last 14 days -->
@@ -376,7 +384,7 @@
   /* Top stats row */
   .top-stats {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-sm);
   }
 
@@ -396,6 +404,7 @@
   .overall-label {
     font-size: var(--font-size-base);
     color: var(--text-dim);
+    text-align: center;
   }
 
   .streak-value {
@@ -405,13 +414,14 @@
 
   .streak-record {
     font-size: var(--font-size-sm);
+    text-align: center;
     color: var(--text-dim);
   }
 
   /* Counters */
   .counters-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-sm);
   }
 
@@ -420,7 +430,7 @@
     flex-direction: column;
     align-items: center;
     gap: var(--space-xs);
-    padding: var(--space-sm);
+    padding: var(--space-sm) 0;
   }
 
   .counter-value {
@@ -432,6 +442,13 @@
     font-size: var(--font-size-sm);
     color: var(--text-dim);
     text-align: center;
+  }
+
+  .counters-note {
+    margin-top: var(--space-sm);
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+    color: var(--text-dim);
   }
 
   /* Section titles */
@@ -535,7 +552,7 @@
   /* Responsive: on small phones make counters 2+1 */
   @media (max-width: 374px) {
     .counters-row {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -585,12 +602,12 @@
   /* Landscape tablet: side-by-side breakdowns */
   @media (min-width: 768px) and (orientation: landscape) {
     .top-stats {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-md);
     }
 
     .counters-row {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: var(--space-md);
     }
 

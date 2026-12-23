@@ -218,12 +218,3 @@ export interface ExerciseConfig {
   icon: string;
   estimated_minutes: number;
 }
-
-export interface DailyStats {
-  date: string;
-  sessions: number;
-  exercises: number;
-  accuracy: number;
-  words_practiced: number;
-  streak: number;
-}

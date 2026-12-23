@@ -1,5 +1,7 @@
 import { db } from './database';
 import {
+  FORMERLY_MASTERED_KEY,
+  countFormerlyMastered,
   normalizeAttempt,
   normalizeCards,
   normalizeSession,
@@ -65,7 +67,10 @@ export async function restoreBackup(file: BackupFile): Promise<void> {
     await db.sessions.bulkAdd(file.sessions.map(normalizeSession).map(withoutId));
     await db.spacedRepetition.clear();
     await db.spacedRepetition.bulkAdd(normalizeCards(file.spacedRepetition, new Date()).map(withoutId));
+    await db.settings.delete(FORMERLY_MASTERED_KEY); // it described the progress just replaced
     await db.settings.bulkPut(file.settings.filter((s) => !describesDevice(s)));
+    const formerlyMastered = countFormerlyMastered(file.spacedRepetition);
+    if (formerlyMastered > 0) await db.settings.put({ key: FORMERLY_MASTERED_KEY, value: formerlyMastered });
   });
 }
 

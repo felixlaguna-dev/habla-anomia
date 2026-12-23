@@ -1,14 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { BONES, CONFUSABLE_BONES, boneViews } from './bone-data';
+import { BONES, CONFUSABLE_BONES } from './bone-data';
 import { SKELETON_FIGURE } from './skeleton-paths';
 import { GEO_ENTITIES } from '$lib/data/geo/geo-data';
 import { WORDS_ES } from '$lib/data/words-es';
+import { regionIdsOf, viewsShowing } from '$lib/utils/figure';
 
-const { regions, groups = {}, views = {} } = SKELETON_FIGURE;
+const { layers, views = {} } = SKELETON_FIGURE;
+const regions = Object.assign({}, ...layers) as Record<string, string>;
 const LOCALES = ['es', 'ca', 'eu', 'en'] as const;
 
-const regionsOf = (regionId: string) => groups[regionId] ?? [regionId];
+const regionsOf = (regionId: string) => regionIdsOf(regionId, SKELETON_FIGURE);
 
 describe('bone bank', () => {
   it('has the 21 bones of the three tiers, by Spanish name', () => {
@@ -37,11 +39,10 @@ describe('bone bank', () => {
   it('is shown enlarged in one view, except the phalanges (hand and foot)', () => {
     for (const b of BONES) {
       const expected = b.id === 'bone-phalanges' ? ['hand', 'foot'] : [expect.any(String)];
-      expect(boneViews(b, SKELETON_FIGURE), b.id).toEqual(expected);
+      expect(viewsShowing(regionsOf(b.regionId), SKELETON_FIGURE), b.id).toEqual(expected);
     }
-    const viewOf = (id: string) => boneViews(BONES.find((b) => b.id === id)!, SKELETON_FIGURE);
-    expect(viewOf('bone-coccyx')).toEqual(['pelvis']);
-    expect(viewOf('bone-tarsals')).toEqual(['foot']);
+    expect(viewsShowing(['coccyx'], SKELETON_FIGURE)).toEqual(['pelvis']);
+    expect(viewsShowing(['tarsals'], SKELETON_FIGURE)).toEqual(['foot']);
   });
 
   /** "Còccix" and "coccix" look the same to a reader in a hurry. */
@@ -283,8 +284,9 @@ describe('skeleton anatomy', () => {
     expect(at('patella').bottom).toBeGreaterThan(at('tibia').top);
   });
 
-  it('paints overlapping bones in the order they lie', () => {
-    const order = Object.keys(regions);
+  it('stacks overlapping bones in the order they lie, each in its own layer', () => {
+    for (const layer of layers) expect(Object.keys(layer)).toHaveLength(1);
+    const order = layers.flatMap((layer) => Object.keys(layer));
     const pairs: [under: string, over: string][] = [
       ['scapula', 'ribs'],
       ['ribs', 'sternum'],

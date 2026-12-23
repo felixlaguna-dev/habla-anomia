@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import { GEO_BANKS, getGeoEntity, GEO_ENTITIES } from './geo-data';
+import { highlightRegionIds } from './geo-session';
 import { GEO_MAP_WORLD } from './geo-paths-world';
 import { GEO_MAP_SPAIN } from './geo-paths-spain';
 import { WORDS_ES } from '$lib/data/words-es';
+import { contains, highlightBoxes, viewBoxToBox, viewsShowing, type Box } from '$lib/utils/figure';
 import type { GeoEntity } from '$lib/types/figure-types';
 
 const world = GEO_BANKS['world-map'];
 const spain = GEO_BANKS['spain-map'];
 
 const allRegionsIn = (map: typeof GEO_MAP_WORLD) => {
-  const ids = new Set(Object.keys(map.regions));
+  const ids = new Set(map.layers.flatMap((layer) => Object.keys(layer)));
   for (const ins of map.insets ?? []) for (const id of Object.keys(ins.regions)) ids.add(id);
   return ids;
 };
@@ -157,7 +159,7 @@ describe('generated path data sanity', () => {
   it('never leaves antimeridian wraps inside a subpath', () => {
     // Regression: Russia's far-east ring mixed x=180 and x=−179 vertices,
     // painting a spurious band across the whole Arctic.
-    for (const [id, d] of Object.entries({ ...GEO_MAP_WORLD.regions })) {
+    for (const [id, d] of GEO_MAP_WORLD.layers.flatMap((layer) => Object.entries(layer))) {
       for (const pts of subpaths(d)) {
         for (let i = 0; i < pts.length - 1; i++) {
           expect(Math.abs(pts[i + 1][0] - pts[i][0]), id).toBeLessThanOrEqual(180);
@@ -170,9 +172,7 @@ describe('generated path data sanity', () => {
     // Regression: the inset transform Y anchor was wrong, so Canarias/Ceuta/
     // Melilla painted far outside the SVG canvas (invisible questions).
     for (const ins of GEO_MAP_SPAIN.insets ?? []) {
-      const m = ins.transform.match(/translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)/);
-      expect(m, ins.id).toBeTruthy();
-      const [tx, ty, s] = [Number(m![1]), Number(m![2]), Number(m![3])];
+      const { x: tx, y: ty, scale: s } = ins.transform;
       // round6 rounding of the emitted transform can overshoot the frame by
       // ~1e-6 — tolerate that, nothing more.
       const EPSILON = 1e-3;
@@ -185,6 +185,43 @@ describe('generated path data sanity', () => {
           expect(py, `${ins.id} y`).toBeGreaterThanOrEqual(ins.frame.y - EPSILON);
           expect(py, `${ins.id} y`).toBeLessThanOrEqual(ins.frame.y + ins.frame.h + EPSILON);
         }
+      }
+    }
+  });
+});
+
+describe('continent close-ups', () => {
+  const { views = {} } = GEO_MAP_WORLD;
+  const viewsOf = (e: GeoEntity) => viewsShowing(highlightRegionIds(e, GEO_MAP_WORLD), GEO_MAP_WORLD);
+  const kind = (k: GeoEntity['kind']) => world.filter((e) => e.kind === k);
+
+  it('has one for every continent but Antarctica', () => {
+    const continents = kind('continent').map((e) => e.regionId);
+    expect(Object.keys(views).toSorted()).toEqual(
+      continents.filter((id) => id !== 'antarctica').toSorted()
+    );
+  });
+
+  it('shows every country in the view of its continent, except Russia', () => {
+    const elsewhere = kind('country').filter(
+      (e) => viewsOf(e).join() !== e.parentId?.replace('continent-', '')
+    );
+    expect(elsewhere.map((e) => e.regionId)).toEqual(['rus']);
+    expect(elsewhere.flatMap(viewsOf)).toEqual([]);
+  });
+
+  it('shows the continents that a view would cut on the whole map', () => {
+    const whole = kind('continent').filter((e) => viewsOf(e).length === 0).map((e) => e.regionId);
+    expect(whole.toSorted()).toEqual(['antarctica', 'asia', 'europe', 'north-america']);
+  });
+
+  it('frames the largest shape of every country it shows', () => {
+    const area = (b: Box) => (b.right - b.left) * (b.bottom - b.top);
+    for (const e of kind('country')) {
+      const mainland = highlightBoxes(GEO_MAP_WORLD, highlightRegionIds(e, GEO_MAP_WORLD))
+        .reduce((a, b) => (area(b) > area(a) ? b : a));
+      for (const id of viewsOf(e)) {
+        expect(contains(viewBoxToBox(views[id].viewBox), mainland), `${id}: ${e.id}`).toBe(true);
       }
     }
   });

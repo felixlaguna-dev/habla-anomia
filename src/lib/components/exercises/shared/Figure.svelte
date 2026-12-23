@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Map figure for the geography exercises: muted base regions with one
+  // SVG figure of the map and skeleton data: muted base regions with one
   // region (or group of regions) highlighted by fill + a contrasting thick
   // stroke + a slow thickness pulse — the highlight never relies on colour
   // alone and survives dark / high-contrast themes (the accent is an exercise
@@ -8,11 +8,11 @@
   // All region paths are aria-hidden: an aria-label naming the region would
   // leak the answer. The figure carries only a neutral label ("mapa con una
   // zona resaltada"), passed by the caller.
-  import type { GeoMapData } from '$lib/types/geo-types';
+  import type { FigureData } from '$lib/types/figure-types';
 
   type Props = {
     /** Path module (null while it dynamic-imports — shows a placeholder). */
-    map: GeoMapData | null;
+    figure: FigureData | null;
     /** Region ids to highlight; may span the main frame and insets. */
     highlight: string[];
     /** Neutral aria label — must NOT name the highlighted region. */
@@ -22,11 +22,11 @@
     loading?: boolean;
   };
 
-  let { map, highlight, figureLabel, accent = 'var(--primary)', loading = false }: Props = $props();
+  let { figure, highlight, figureLabel, accent = 'var(--primary)', loading = false }: Props = $props();
 
   let highlightSet = $derived(new Set(highlight));
-  let mainEntries = $derived(Object.entries(map?.regions ?? {}));
-  let insets = $derived(map?.insets ?? []);
+  let mainEntries = $derived(Object.entries(figure?.regions ?? {}));
+  let insets = $derived(figure?.insets ?? []);
 </script>
 
 {#snippet regionLayers(entries: [string, string][], transform = '')}
@@ -44,10 +44,10 @@
   </g>
 {/snippet}
 
-<div class="map-figure" style="--geo-accent: {accent}">
-  {#if map}
+<div class="figure" style="--figure-accent: {accent}">
+  {#if figure}
     <svg
-      viewBox={map.viewBox}
+      viewBox={figure.viewBox}
       role="img"
       aria-label={figureLabel}
       preserveAspectRatio="xMidYMid meet"
@@ -67,14 +67,14 @@
       {/each}
     </svg>
   {:else}
-    <div class="map-placeholder" role="img" aria-label={figureLabel} aria-busy="true">
-      {#if loading}<span class="map-loading-dot" aria-hidden="true">·</span>{/if}
+    <div class="figure-placeholder" role="img" aria-label={figureLabel} aria-busy="true">
+      {#if loading}<span class="figure-loading-dot" aria-hidden="true">·</span>{/if}
     </div>
   {/if}
 </div>
 
 <style>
-  .map-figure {
+  .figure {
     width: 100%;
     background: var(--surface-2);
     border: 2px solid var(--border);
@@ -99,7 +99,7 @@
   .base path {
     fill: var(--surface-3);
     stroke: var(--border-light);
-    /* Map units differ per map; px strokes keep line weight consistent. */
+    /* Figure units differ per figure; px strokes keep line weight consistent. */
     vector-effect: non-scaling-stroke;
     stroke-width: 1px;
     stroke-linejoin: round;
@@ -110,12 +110,12 @@
      internal borders get covered by the identical colour. The pulse animates
      stroke thickness (a non-colour cue). */
   .hl .hl-region {
-    fill: var(--geo-accent);
-    stroke: var(--geo-accent);
+    fill: var(--figure-accent);
+    stroke: var(--figure-accent);
     vector-effect: non-scaling-stroke;
     stroke-width: 4px;
     stroke-linejoin: round;
-    animation: map-pulse 1.8s ease-in-out infinite;
+    animation: figure-pulse 1.8s ease-in-out infinite;
   }
 
   .inset-frame {
@@ -125,7 +125,7 @@
     stroke-width: 1px;
   }
 
-  .map-placeholder {
+  .figure-placeholder {
     width: 100%;
     aspect-ratio: 2 / 1;
     display: flex;
@@ -133,12 +133,12 @@
     justify-content: center;
   }
 
-  .map-loading-dot {
+  .figure-loading-dot {
     font-size: var(--font-size-2xl);
     color: var(--text-muted);
   }
 
-  @keyframes map-pulse {
+  @keyframes figure-pulse {
     0%,
     100% {
       stroke-width: 3px;
@@ -155,9 +155,9 @@
     }
   }
 
-  /* Tablet: the map grows with the side-by-side grid from ExerciseShell. */
+  /* Tablet: the figure grows with the side-by-side grid from ExerciseShell. */
   @media (min-width: 768px) {
-    .map-figure {
+    .figure {
       min-height: 320px;
       padding: var(--space-sm);
     }

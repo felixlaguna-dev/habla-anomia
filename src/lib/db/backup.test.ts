@@ -3,8 +3,8 @@ import { resetDb } from '../../../tests/test-db';
 import v3Export from '../../../tests/fixtures/export-v3.json';
 import { db } from './database';
 import { exportBackup, parseBackup, restoreBackup, summarizeBackup } from './backup';
-import { getDueGeoIds, getDueWords, getSRStats } from './cards';
-import { getAccuracyOverTime } from './attempts';
+import { getDueGeoIds, getDueWords, getSRStats, isMasteryStillLower } from './cards';
+import { accuracyOverTime, getAttempts } from './attempts';
 import { getAllSettings } from './settings';
 
 const NOW = new Date(2026, 11, 23, 10, 0);
@@ -65,7 +65,7 @@ describe('restoring a v3 export', () => {
       expect(row).not.toHaveProperty('repetitions');
     }
     expect(await db.spacedRepetition.get({ word_id: 'perro' })).toMatchObject({ interval: 27, ease_factor: 2.5 });
-    const days = await getAccuracyOverTime(14, 'es');
+    const days = accuracyOverTime(await getAttempts('es'), 14);
     expect(days.reduce((sum, d) => sum + d.total, 0)).toBe(v3Export.attempts.length);
     for (const s of await db.sessions.toArray()) {
       expect(s.started_at).toBeInstanceOf(Date);
@@ -126,6 +126,32 @@ describe('restoring odd but valid files', () => {
       fileText((f) => Object.assign(f.spacedRepetition[0], { next_review: null, interval: null, ease_factor: null }))
     );
     expect((await getDueWords('es', 10)).map((w) => w.id)).toContain('gato');
+  });
+});
+
+describe('how many words the previous version showed as mastered', () => {
+  const formerly = async () => (await db.settings.get('formerly_mastered'))?.value;
+
+  it('is kept when restoring a v3 file', async () => {
+    await restoreText(fileText());
+    expect(await formerly()).toBe(1);
+    expect(await isMasteryStillLower(0)).toBe(true);
+  });
+
+  it('travels with a current backup', async () => {
+    await db.settings.put({ key: 'formerly_mastered', value: 9 });
+    const file = JSON.stringify(await exportBackup());
+    await resetDb({ words });
+    await restoreText(file);
+    expect(await formerly()).toBe(9);
+  });
+
+  it('is gone after restoring the current backup of a device that never had it', async () => {
+    const file = JSON.stringify(await exportBackup());
+    await db.settings.put({ key: 'formerly_mastered', value: 9 });
+    await restoreText(file);
+    expect(await formerly()).toBeUndefined();
+    expect(await isMasteryStillLower(0)).toBe(false);
   });
 });
 

@@ -1,5 +1,11 @@
 import Dexie, { type Table } from 'dexie';
-import { normalizeAttempt, normalizeCards, normalizeSession } from './normalize';
+import {
+  FORMERLY_MASTERED_KEY,
+  countFormerlyMastered,
+  normalizeAttempt,
+  normalizeCards,
+  normalizeSession,
+} from './normalize';
 import type { Word, Attempt, Session, SpacedRepetitionEntry, AppSettings } from '$lib/types';
 
 export class HablaAnomiaDB extends Dexie {
@@ -39,8 +45,13 @@ export class HablaAnomiaDB extends Dexie {
 
     // v4: graded scheduler. Cards lose `repetitions`, inflated intervals and
     // duplicates. Also revives date strings that earlier versions wrote when
-    // importing a backup. No index changes.
+    // importing a backup, and keeps how many words used to show as mastered, to
+    // explain the drop. No index changes.
     this.version(4).stores({}).upgrade(async tx => {
+      const formerlyMastered = countFormerlyMastered(await tx.table('spacedRepetition').toArray());
+      if (formerlyMastered > 0) {
+        await tx.table('settings').put({ key: FORMERLY_MASTERED_KEY, value: formerlyMastered });
+      }
       const rewrite = async (name: string, normalize: (rows: any[]) => object[]) => {
         const table = tx.table(name);
         const rows = normalize(await table.toArray());

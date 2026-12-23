@@ -84,18 +84,23 @@ function evidenceColumns(evidence: TrialInput['evidence']): EvidenceColumns {
     return {
       correct: evidence.correct,
       cue_level_used: evidence.hintsUsed || undefined,
-      response_time_ms: evidence.responseMs,
+      response_time_ms: duration(evidence.responseMs),
     };
   }
   return {
     correct: evidence.firstTapCorrect,
     cue_level_used: cueLevel(evidence.cueAtFirstTap) || undefined,
-    response_time_ms: evidence.responseMs,
+    response_time_ms: duration(evidence.responseMs),
     cue_level_reached: cueLevel(evidence.highestCue),
     wrong_taps: evidence.wrongTaps,
     ...(evidence.kind === 'naming' && {
       self_report: evidence.have ? 'have' : 'not',
-      report_time_ms: evidence.reportMs,
+      report_time_ms: duration(evidence.reportMs),
     }),
   };
+}
+
+/** Never negative: the device clock may be set back while the patient answers. */
+function duration(ms: number): number {
+  return Math.max(0, ms);
 }

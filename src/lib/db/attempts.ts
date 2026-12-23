@@ -1,4 +1,5 @@
 import { db } from './database';
+import { dayKey } from '$lib/utils/day-key';
 import { getGeoEntity } from '$lib/data/geo/geo-data';
 import { toPseudoWord } from '$lib/data/geo/geo-session';
 import type { Attempt, Language, ExerciseType, Category, Word } from '$lib/types';
@@ -22,6 +23,25 @@ export async function getAttemptsByWord(wordId: string): Promise<Attempt[]> {
     .equals(wordId)
     .reverse()
     .sortBy('timestamp');
+}
+
+/** The whole history of a language. Load it once and derive the figures from it. */
+export async function getAttempts(language: Language): Promise<Attempt[]> {
+  return db.attempts.where('language').equals(language).toArray();
+}
+
+/**
+ * When the patient last practised, or undefined if never. An attempt dated after
+ * now was saved while the device clock was ahead and says nothing.
+ */
+export async function getLastPracticeDate(language: Language): Promise<Date | undefined> {
+  const last = await db.attempts
+    .where('timestamp')
+    .belowOrEqual(new Date())
+    .reverse()
+    .filter(a => a.language === language)
+    .first();
+  return last?.timestamp;
 }
 
 /**
@@ -71,30 +91,26 @@ export async function getRecentFirstTries(
     .then(arr => arr.slice(0, count));
 }
 
-/**
- * Calculate accuracy grouped by category for a language.
- * Returns an array of { category, accuracy, correct, total }.
- */
-export async function getAccuracyByCategory(
-  language: Language
-): Promise<Array<{ category: Category; accuracy: number; correct: number; total: number }>> {
-  const attempts = await db.attempts
-    .where('language')
-    .equals(language)
-    .filter(countsForAccuracy)
-    .toArray();
+export interface CategoryAccuracy {
+  category: Category;
+  accuracy: number;
+  correct: number;
+  total: number;
+}
+
+export async function getAccuracyByCategory(language: Language): Promise<CategoryAccuracy[]> {
+  return accuracyByCategory(await getAttempts(language));
+}
+
+/** Accuracy grouped by category, best first. Reads the categories of the words from the bank. */
+export async function accuracyByCategory(history: readonly Attempt[]): Promise<CategoryAccuracy[]> {
+  const attempts = history.filter(countsForAccuracy);
 
   // Join with words to get categories (multi-category: credit all categories)
   const wordCategories = new Map<string, Category[]>();
-  const wordIds = [...new Set(attempts.map(a => a.word_id))];
-
-  // Batch-fetch word categories
-  await Promise.all(
-    wordIds.map(async (wid) => {
-      const word = await db.words.get(wid);
-      if (word) wordCategories.set(wid, getWordCategories(word));
-    })
-  );
+  for (const word of await db.words.bulkGet([...new Set(attempts.map(a => a.word_id))])) {
+    if (word) wordCategories.set(word.id, getWordCategories(word));
+  }
 
   // Group by category — each word credits ALL its categories
   const grouped = new Map<Category, { correct: number; total: number }>();
@@ -113,7 +129,7 @@ export async function getAccuracyByCategory(
     }
   }
 
-  const results: Array<{ category: Category; accuracy: number; correct: number; total: number }> = [];
+  const results: CategoryAccuracy[] = [];
   for (const [category, { correct, total }] of grouped) {
     results.push({
       category,
@@ -142,27 +158,21 @@ export async function getAccuracyByExercise(
   language: Language,
   before?: Date
 ): Promise<ExerciseAccuracy[]> {
-  return accuracyByExercise(
-    language,
-    a => countsForAccuracy(a) && (!before || a.timestamp < before)
-  );
+  const attempts = await getAttempts(language);
+  return accuracyByExercise(before ? attempts.filter(a => a.timestamp < before) : attempts);
 }
 
 /** {@link getAccuracyByExercise} for place-finding trials: "where is it?". */
 export async function getPlaceAccuracyByExercise(language: Language): Promise<ExerciseAccuracy[]> {
-  return accuracyByExercise(language, a => a.direction === 'place' && !a.repeat);
+  return groupByExercise((await getAttempts(language)).filter(a => a.direction === 'place' && !a.repeat));
 }
 
-async function accuracyByExercise(
-  language: Language,
-  include: (attempt: Attempt) => boolean
-): Promise<ExerciseAccuracy[]> {
-  const attempts = await db.attempts
-    .where('language')
-    .equals(language)
-    .filter(include)
-    .toArray();
+/** Accuracy grouped by exercise type, best first. */
+export function accuracyByExercise(attempts: readonly Attempt[]): ExerciseAccuracy[] {
+  return groupByExercise(attempts.filter(countsForAccuracy));
+}
 
+function groupByExercise(attempts: readonly Attempt[]): ExerciseAccuracy[] {
   const grouped = new Map<ExerciseType, { correct: number; total: number }>();
 
   for (const attempt of attempts) {
@@ -186,23 +196,17 @@ async function accuracyByExercise(
 }
 
 /**
- * Get daily accuracy over the last N days for charts.
+ * Daily accuracy over the last N days for charts.
  * Returns an array of { date, accuracy, correct, total }.
  */
-export async function getAccuracyOverTime(
-  days: number,
-  language: Language
-): Promise<Array<{ date: string; accuracy: number; correct: number; total: number }>> {
+export function accuracyOverTime(
+  attempts: readonly Attempt[],
+  days: number
+): Array<{ date: string; accuracy: number; correct: number; total: number }> {
   const now = new Date();
   const startDate = new Date(now);
   startDate.setDate(startDate.getDate() - days + 1);
   startDate.setHours(0, 0, 0, 0);
-
-  const attempts = await db.attempts
-    .where('language')
-    .equals(language)
-    .filter(a => countsForAccuracy(a) && a.timestamp >= startDate)
-    .toArray();
 
   // Group by date string YYYY-MM-DD
   const grouped = new Map<string, { correct: number; total: number }>();
@@ -211,12 +215,13 @@ export async function getAccuracyOverTime(
   for (let i = 0; i < days; i++) {
     const d = new Date(startDate);
     d.setDate(d.getDate() + i);
-    const key = formatDate(d);
+    const key = dayKey(d);
     grouped.set(key, { correct: 0, total: 0 });
   }
 
   for (const attempt of attempts) {
-    const key = formatDate(attempt.timestamp);
+    if (attempt.timestamp < startDate || !countsForAccuracy(attempt)) continue;
+    const key = dayKey(attempt.timestamp);
     const entry = grouped.get(key);
     if (entry) {
       entry.total++;
@@ -310,28 +315,12 @@ export async function getTodaysFailures(
 
 /**
  * Count distinct words practiced (any attempt, correct or incorrect) in the
- * last `days` days for a language.
+ * last `days` days.
  */
-export async function getDistinctWordsPracticed(
-  days: number,
-  language: Language
-): Promise<number> {
+export function countDistinctWords(attempts: readonly Attempt[], days: number): number {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days + 1);
   startDate.setHours(0, 0, 0, 0);
 
-  const attempts = await db.attempts
-    .where('language')
-    .equals(language)
-    .filter(a => a.timestamp >= startDate)
-    .toArray();
-
-  return new Set(attempts.map(a => a.word_id)).size;
-}
-
-function formatDate(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return new Set(attempts.filter(a => a.timestamp >= startDate).map(a => a.word_id)).size;
 }

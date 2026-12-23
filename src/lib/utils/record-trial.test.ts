@@ -210,6 +210,15 @@ describe('the attempt row', () => {
     ]);
   });
 
+  it('never holds a negative time, even if the clock was set back during the trial', async () => {
+    await seed();
+    await record('picture-naming', { ...tapped(true), responseMs: -5000 });
+    await record('picture-naming', { ...named, reportMs: -1, responseMs: -1 });
+    const [legacy, naming] = await attempts();
+    expect(legacy.response_time_ms).toBe(0);
+    expect(naming).toMatchObject({ response_time_ms: 0, report_time_ms: 0 });
+  });
+
   it('holds the whole evidence of a naming trial', async () => {
     await seed();
     await record(

@@ -3,9 +3,11 @@ import { resetDb } from '../../../tests/test-db';
 import type { Attempt } from '$lib/types';
 
 import {
+  accuracyOverTime,
+  getAttempts,
   getAccuracyByCategory,
   getAccuracyByExercise,
-  getAccuracyOverTime,
+  getLastPracticeDate,
   getPlaceAccuracyByExercise,
   getRecentFirstTries,
 } from './attempts';
@@ -37,7 +39,7 @@ describe('accuracy counts first presentations and leaves place-finding out', () 
     expect(await getAccuracyByCategory('es')).toEqual([{ category: 'animals', ...half }]);
   });
   it('over time', async () => {
-    expect(await getAccuracyOverTime(1, 'es')).toMatchObject([half]);
+    expect(accuracyOverTime(await getAttempts('es'), 1)).toMatchObject([half]);
   });
   it('in the recent attempts that seed difficulty', async () => {
     expect((await getRecentFirstTries(50, 'es')).map((a) => a.correct).sort()).toEqual([false, true]);
@@ -53,4 +55,25 @@ it('recent attempts come newest first, before the count is applied', async () =>
   const on = (day: number, response: string) => attempt({ response, timestamp: new Date(2026, 11, day) });
   await resetDb({ attempts: [on(2, 'middle'), on(1, 'oldest'), on(3, 'newest')] });
   expect((await getRecentFirstTries(2, 'es')).map((a) => a.response)).toEqual(['newest', 'middle']);
+});
+
+it('the last practice is the newest attempt, whatever the order of the rows', async () => {
+  const on = (day: number) => attempt({ timestamp: new Date(2025, 11, day) });
+  await resetDb({ attempts: [on(2), on(9), on(4)] });
+  expect(await getLastPracticeDate('es')).toEqual(new Date(2025, 11, 9));
+  await resetDb();
+  expect(await getLastPracticeDate('es')).toBeUndefined();
+});
+
+it('the last practice ignores other languages and attempts dated after now', async () => {
+  const now = Date.now();
+  const past = new Date(now - 5 * 86_400_000);
+  await resetDb({
+    attempts: [
+      attempt({ timestamp: past }),
+      attempt({ timestamp: new Date(now - 1000), language: 'ca' }),
+      attempt({ timestamp: new Date(now + 30 * 86_400_000) }),
+    ],
+  });
+  expect(await getLastPracticeDate('es')).toEqual(past);
 });

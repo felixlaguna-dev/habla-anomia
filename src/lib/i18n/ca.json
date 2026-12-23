@@ -418,6 +418,7 @@
   },
   "review": {
     "title": "Repassar els errors d'avui",
+    "not_loaded": "Sense carregar: {count}. Comprova la connexió a internet.",
     "group_progress": "Exercici {current} de {total}",
     "cleared": "Paraules superades: {count}",
     "remaining": "Paraules pendents: {count}",

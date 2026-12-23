@@ -5,6 +5,7 @@ import { db } from '$lib/db/database';
 import { addDays } from '$lib/engine/spaced-repetition';
 import { hasCategorySpread, type ExerciseType, type Word, type SpacedRepetitionEntry } from '$lib/types';
 import { EXERCISE_REGISTRY, getExerciseMeta } from './registry';
+import { FIGURE_BANKS } from './sources/figures';
 import { prepareFailureReviews, prepareSession } from './session';
 
 const NOW = new Date(2026, 11, 23, 10);
@@ -22,7 +23,10 @@ beforeEach(async () => {
   await db.spacedRepetition.clear();
   await db.attempts.clear();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('prepareSession', () => {
   it.each(EXERCISE_REGISTRY.map((meta) => meta.type))('gives a new user a session of %s', async (type) => {
@@ -75,10 +79,10 @@ describe('prepareSession', () => {
     }
   });
 
-  it('is not empty in a chosen category when the learning set is full of others', async () => {
+  it('is a normal session in a chosen category when the learning set is full of others', async () => {
     await db.spacedRepetition.bulkAdd(withCategory('vehicles').slice(0, 10).map((w) => card(w.id, 3, 1)));
     expect((await prepare('picture-naming')).items.every((i) => withCategory('vehicles').some((w) => w.id === i.id))).toBe(true);
-    expect((await prepare('picture-naming', 'music')).items).toHaveLength(3);
+    expect((await prepare('picture-naming', 'music')).items).toHaveLength(10);
   });
 
   it('shows mostly the words being learned in a support exercise', async () => {
@@ -123,10 +127,34 @@ describe('prepareFailureReviews', () => {
       attempt('country-fra', 'world-map', false, 9),
       { ...attempt(cleared.id, 'yes-no', false, 9), timestamp: addDays(NOW, -1) },
     ] as never[]);
-    const reviews = await prepareFailureReviews('es');
+    const { reviews, notLoaded } = await prepareFailureReviews('es');
+    expect(notLoaded).toBe(0);
     expect(reviews.map(({ meta, items }) => [meta.type, items.map((i) => i.word)])).toEqual([
       ['picture-naming', [failed.word]],
       ['world-map', ['Francia']],
     ]);
+  });
+
+  it('reviews what it can load and counts what it cannot', async () => {
+    const [failed] = WORDS_ES;
+    vi.spyOn(FIGURE_BANKS.world, 'loadFigure').mockRejectedValue(new Error('offline'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await db.attempts.bulkAdd([
+      attempt('country-fra', 'world-map', false, 9),
+      attempt('continent-asia', 'world-map', false, 9),
+    ] as never[]);
+    expect(await prepareFailureReviews('es')).toEqual({ reviews: [], notLoaded: 2 });
+
+    await db.attempts.bulkAdd([
+      attempt(failed.id, 'picture-naming', false, 9),
+      attempt('province-bi', 'spain-map', false, 9),
+    ] as never[]);
+    const { reviews, notLoaded } = await prepareFailureReviews('es');
+    expect(reviews.map(({ meta, items }) => [meta.type, items.map((i) => i.word)])).toEqual([
+      ['picture-naming', [failed.word]],
+      ['spain-map', ['Bizkaia']],
+    ]);
+    expect(notLoaded).toBe(2);
+    expect(warn).toHaveBeenCalled();
   });
 });

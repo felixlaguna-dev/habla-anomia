@@ -5,9 +5,6 @@ import { PATIENTS, simulate, type Day } from '../../../tests/simulate';
 import { WORDS_ES } from '$lib/data/words-es';
 import { LEARNING_SET_CAP } from './selection';
 
-/** New items a session gets when it has nothing else: 30% of ten. */
-const NEW_SHARE = 3;
-
 const run = (patient: keyof typeof PATIENTS): Day[] => {
   const random = seededRandom(1);
   return simulate(WORDS_ES, 365, PATIENTS[patient](random), random);
@@ -18,26 +15,14 @@ const YEARS = Object.fromEntries(
 const most = (days: Day[], value: (day: Day) => number) => Math.max(...days.map(value));
 
 describe.each(Object.entries(YEARS))('a patient who %s', (_, days) => {
-  it('gets new items past the cap only when there is next to nothing else to show', () => {
-    for (const { naming, introduced, learningBefore } of days) {
-      const free = Math.max(0, LEARNING_SET_CAP - learningBefore);
-      if (naming.length > NEW_SHARE) expect(introduced).toBeLessThanOrEqual(free);
-      else expect(introduced).toBeLessThanOrEqual(NEW_SHARE);
+  it('gets no new item past the cap of what the session draws from', () => {
+    for (const { introduced, learningBefore } of days) {
+      expect(introduced).toBeLessThanOrEqual(Math.max(0, LEARNING_SET_CAP - learningBefore));
     }
   });
 
-  it('has no more in learning than the cap and what relapsed, outside such sessions', () => {
-    for (const { naming, learningBefore, learningAfter, relapsed } of days) {
-      if (naming.length <= NEW_SHARE) continue;
-      expect(learningAfter).toBeLessThanOrEqual(Math.max(LEARNING_SET_CAP, learningBefore) + relapsed);
-    }
-  });
-
-  it('never gets an empty session or a repeated item', () => {
-    for (const { naming } of days) {
-      expect(naming.length).toBeGreaterThanOrEqual(NEW_SHARE);
-      expect(new Set(naming).size).toBe(naming.length);
-    }
+  it('gets full sessions of different items', () => {
+    for (const { naming } of days) expect(new Set(naming).size).toBe(10);
   });
 
   it('gets support sessions with at most 60% learning items and no other due item', () => {
@@ -49,9 +34,11 @@ describe.each(Object.entries(YEARS))('a patient who %s', (_, days) => {
   });
 });
 
-it('gives full sessions to everyone who practises the whole bank', () => {
+it('has no more in learning than the cap and what relapsed, practising the whole bank', () => {
   for (const name of ['retrieves', 'recognises', 'mixed', 'misses days'] as const) {
-    for (const { naming } of YEARS[name]) expect(naming, name).toHaveLength(10);
+    for (const { learningBefore, learningAfter, relapsed } of YEARS[name]) {
+      expect(learningAfter, name).toBeLessThanOrEqual(Math.max(LEARNING_SET_CAP, learningBefore) + relapsed);
+    }
   }
 });
 
@@ -71,9 +58,12 @@ it('keeps the learning set small', () => {
   expect(most(YEARS['misses days'], (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 5);
 });
 
-it('bounds what a different category every day adds: three new words in each unseen one', () => {
-  const firstWeeks = YEARS['rotates categories'].slice(0, 21);
-  expect(most(firstWeeks, (d) => d.learningAfter)).toBeLessThanOrEqual(40);
+it('lets a patient who chooses another category every day learn more at a time', () => {
+  // Accepted: breadth is what this patient asks for. Sessions of the whole bank
+  // then add nothing new until the set drains (see selection.test.ts).
+  const after21 = YEARS['rotates categories'][20].learningAfter;
+  expect(after21).toBeGreaterThan(LEARNING_SET_CAP);
+  expect(after21).toBeLessThan(120);
 });
 
 it('keeps bringing new words to the patient who only recognises them', () => {

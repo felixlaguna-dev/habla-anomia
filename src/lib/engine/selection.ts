@@ -1,14 +1,14 @@
 // Which items a session presents, and in which order. Pure: the caller brings
 // the cards, today's date and, in tests, the random source.
 //
-// One rule set serves every bank. What an exercise needs is an input: which
-// items of the bank it can use, and its focus, which says what it is for.
+// One rule set serves every bank. What an exercise needs is an input: the
+// bank, which holds only items it can use, and its focus: what it is for.
 
 import type { Item } from '$lib/types';
 import { shuffleArray } from '$lib/utils/shuffle';
 import { LEARNED, addDays, isDue, type Card } from './spaced-repetition';
 
-/** Most items of a source being learned at a time. No new item enters while the set is full. */
+/** Most items of a session's bank being learned at a time. No new item enters while the set is full. */
 export const LEARNING_SET_CAP = 10;
 /** Most of a support session that comes from the learning set. */
 export const SUPPORT_FOCUS_SHARE = 0.6;
@@ -36,10 +36,11 @@ export type Cards = ReadonlyMap<string, Card>;
 export type FocusKind = 'naming' | 'support';
 
 export interface SessionRequest<T extends Item> {
-  /** Every item of the source. The learning set is counted over all of it. */
+  /**
+   * What the session draws from. The learning set is counted within it, so a
+   * part of a source chosen by the patient has a learning set of its own.
+   */
   bank: readonly T[];
-  /** Those of the bank that this session may show. */
-  usable: readonly T[];
   cards: Cards;
   focus: FocusKind;
   level: number;
@@ -56,14 +57,14 @@ export function planSession<T extends Item>(
 }
 
 function planNaming<T extends Item>(
-  { bank, usable, cards, level, length, today }: SessionRequest<T>,
+  { bank, cards, level, length, today }: SessionRequest<T>,
   random: Random
 ): T[] {
-  const due = dueItems(usable, cards, today);
+  const due = dueItems(bank, cards, today);
   const session = oldestFirst(due, cards, random).slice(0, length);
   const introduced = new Set<T>();
   const introduce = (count: number) => {
-    for (const item of pickNew(usable, cards, level, count, random, session)) {
+    for (const item of pickNew(bank, cards, level, count, random, session)) {
       introduced.add(item);
       session.push(item);
     }
@@ -75,26 +76,23 @@ function planNaming<T extends Item>(
     (item) => cards.get(item.id)!.interval < LEARNED && !learning.includes(item)
   );
   const places = LEARNING_SET_CAP - learning.length - resumed.length;
-  const newShare = Math.floor(NEW_ITEM_SHARE * length);
-  introduce(Math.min(newShare, places, length - session.length));
+  introduce(Math.min(Math.floor(NEW_ITEM_SHARE * length), places, length - session.length));
 
-  const seen = without(usable.filter((item) => cards.has(item.id)), due);
+  const seen = without(bank.filter((item) => cards.has(item.id)), due);
   session.push(...pickByLevel(seen, level, length - session.length, random, session));
 
   // Too little seen so far to fill the session, as on the first day.
   introduce(Math.min(places - introduced.size, length - session.length));
-  // Still next to nothing to show: a few new items, even past the cap.
-  introduce(newShare - session.length);
   return interleave(session, random, introduced);
 }
 
 function planSupport<T extends Item>(
-  { usable, cards, level, length, today }: SessionRequest<T>,
+  { bank, cards, level, length, today }: SessionRequest<T>,
   random: Random
 ): T[] {
-  const learning = learningSet(usable, cards, today);
-  const awaitingReview = without(dueItems(usable, cards, today), learning);
-  const others = without(usable, [...learning, ...awaitingReview]);
+  const learning = learningSet(bank, cards, today);
+  const awaitingReview = without(dueItems(bank, cards, today), learning);
+  const others = without(bank, [...learning, ...awaitingReview]);
 
   const session = shuffleArray(learning, random).slice(0, Math.floor(SUPPORT_FOCUS_SHARE * length));
   // Showing an item just before its review spoils it, so those come last.

@@ -418,6 +418,7 @@
   },
   "review": {
     "title": "Repasar fallos de hoy",
+    "not_loaded": "Sin cargar: {count}. Comprueba la conexión a internet.",
     "group_progress": "Ejercicio {current} de {total}",
     "cleared": "Palabras superadas: {count}",
     "remaining": "Palabras pendientes: {count}",

@@ -418,6 +418,7 @@
   },
   "review": {
     "title": "Berrikusi gaurko akatsak",
+    "not_loaded": "Kargatu gabe: {count}. Egiaztatu interneteko konexioa.",
     "group_progress": "Ariketa {current} / {total}",
     "cleared": "Gainditutako hitzak: {count}",
     "remaining": "Falta diren hitzak: {count}",

@@ -35,8 +35,8 @@ const count = (items: readonly Item[], prefix: string) =>
   items.filter((i) => i.id.startsWith(prefix)).length;
 const plan = (
   bank: readonly Item[], cards: Map<string, Card>, focus: FocusKind,
-  { level = 1, length = 10, seed = 1, usable = bank } = {}
-) => planSession({ bank, usable, cards, focus, level, length, today: TODAY }, seededRandom(seed));
+  { level = 1, length = 10, seed = 1 } = {}
+) => planSession({ bank, cards, focus, level, length, today: TODAY }, seededRandom(seed));
 
 describe('the learning set', () => {
   it('holds cards under 7 days that are at most 14 days overdue', () => {
@@ -154,31 +154,27 @@ describe('a naming session', () => {
   });
 });
 
-describe('the learning set is that of the whole source, whatever the session may show', () => {
+describe('the learning set is counted within the bank of the session', () => {
   const learning = many('learning', 10);
   const unseen = many('unseen', 12);
   const bank = [...learning, ...unseen];
   const cards = new Map(deck(learning, 3, 1));
 
-  it('still gives a few new items when there would be next to nothing to show', () => {
-    for (const [length, expected] of [[5, 1], [10, 3], [15, 4]]) {
-      const session = plan(bank, cards, 'naming', { usable: unseen, length });
-      expect(session).toHaveLength(expected);
-      expect(count(session, 'unseen')).toBe(expected);
+  it('gives a full session of a part never opened, even when the whole has a full set', () => {
+    for (const length of [5, 10]) {
+      expect(plan(unseen, cards, 'naming', { length })).toHaveLength(length);
     }
   });
 
-  it('tops a session up to that share only', () => {
-    const usable = (seen: number) => [...learning.slice(0, seen), ...unseen];
-    const news = (seen: number) => count(plan(bank, cards, 'naming', { usable: usable(seen) }), 'unseen');
-    expect([0, 1, 2, 3, 6].map(news)).toEqual([3, 2, 1, 0, 0]);
-  });
-
-  it('leaves only the places that are free in the source', () => {
-    const eight = new Map(deck(learning.slice(0, 8), 3, 1));
-    // Two enter, and one more brings the session up to three.
-    expect(plan(bank, eight, 'naming', { usable: unseen })).toHaveLength(3);
-    expect(count(plan(bank, eight, 'naming'), 'unseen')).toBeLessThanOrEqual(2);
+  it('admits nothing new to a session of the whole while its set is at or over the cap', () => {
+    const over = new Map([...cards, ...deck(unseen.slice(0, 5), 3, 1)]);
+    for (const full of [cards, over]) {
+      for (const seed of SEEDS) {
+        const session = plan(bank, full, 'naming', { seed });
+        expect(session).toHaveLength(10);
+        expect(session.every((i) => full.has(i.id))).toBe(true);
+      }
+    }
   });
 
   it('counts the abandoned items under review: they are being learned again', () => {
@@ -221,8 +217,8 @@ describe('a support session', () => {
   it('is full with a whole bank that is mature and due, and with every opposite due', () => {
     const allDue = new Map(WORDS_ES.map((w) => [w.id, card(28, -3)]));
     expect(plan(WORDS_ES, allDue, 'support')).toHaveLength(10);
-    const usable = WORDS_ES.filter((w) => w.opposite);
-    expect(plan(WORDS_ES, allDue, 'support', { usable })).toHaveLength(10);
+    const opposites = WORDS_ES.filter((w) => w.opposite);
+    expect(plan(opposites, allDue, 'support')).toHaveLength(10);
   });
 
   it('is full in one category after a year of practice and 60 days away', () => {
@@ -231,13 +227,13 @@ describe('a support session', () => {
     for (let d = -425; d < -60; d++) {
       const today = addDays(TODAY, d);
       const session = planSession(
-        { bank: WORDS_ES, usable: WORDS_ES, cards, focus: 'naming', level: 4, length: 10, today }, random
+        { bank: WORDS_ES, cards, focus: 'naming', level: 4, length: 10, today }, random
       );
       for (const w of session) cards.set(w.id, schedule(cards.get(w.id), 'full', today));
     }
     for (const category of ['colors', 'emotions', 'music']) {
-      const usable = WORDS_ES.filter((w) => (w.categories as string[]).includes(category));
-      expect(plan(WORDS_ES, cards, 'support', { usable, level: 4 }), category).toHaveLength(10);
+      const words = WORDS_ES.filter((w) => (w.categories as string[]).includes(category));
+      expect(plan(words, cards, 'support', { level: 4 }), category).toHaveLength(10);
     }
   });
 
@@ -363,7 +359,7 @@ describe('a new user, on the real word bank', () => {
     const introduced: Item[][] = [];
     for (let i = 0; i < 12; i++) {
       const session = planSession(
-        { bank: WORDS_ES, usable: WORDS_ES, cards, focus: 'naming', level: 1, length: 10, today: TODAY }, random
+        { bank: WORDS_ES, cards, focus: 'naming', level: 1, length: 10, today: TODAY }, random
       );
       introduced.push(session.filter((w) => !cards.has(w.id)));
       for (const w of session) if (!cards.has(w.id)) cards.set(w.id, card(7, 7));
@@ -400,7 +396,7 @@ describe('the world map after a first session of the seven continents', async ()
     const random = seededRandom(seed);
     const cards = new Map<string, Card>();
     const session = (level: number, today: Date) =>
-      planSession({ bank: world.items, usable: world.items, cards, focus: 'naming', level, length: 10, today }, random);
+      planSession({ bank: world.items, cards, focus: 'naming', level, length: 10, today }, random);
     const first = session(1, TODAY);
     expect(first).toHaveLength(7);
     first.forEach((it, i) => cards.set(it.id, schedule(undefined, i < right ? 'full' : 'lapse', TODAY)));

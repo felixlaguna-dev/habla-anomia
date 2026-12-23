@@ -46,11 +46,13 @@
   // can never re-run. Without this, dropping them would let the "all
   // cleared" celebration fire with failures outstanding.
   let unretriableCount = $state(0);
+  /** Failures whose exercise could not be loaded: still failed, never shown here. */
+  let notLoadedCount = $state(0);
 
   let totalStarted = $derived(groups.reduce((sum, g) => sum + g.items.length, 0));
   let totalRemaining = $derived(groups.reduce((sum, g) => sum + g.remaining.length, 0));
-  /** All still-wrong words: retryable (in groups) + dropped-unretriable. */
-  let totalPending = $derived(totalRemaining + unretriableCount);
+  /** All still-wrong words: retryable (in groups), dropped as unretriable, or not loaded. */
+  let totalPending = $derived(totalRemaining + unretriableCount + notLoadedCount);
   /** Still-wrong words that can actually re-run their exercise. */
   let retriableCount = $derived(
     groups.reduce(
@@ -80,10 +82,12 @@
         settings = await getAllSettings();
         if (destroyed) return;
 
-        const built = buildGroups(await prepareFailureReviews(settings.language));
+        const { reviews, notLoaded } = await prepareFailureReviews(settings.language);
         if (destroyed) return;
+        const built = buildGroups(reviews);
+        notLoadedCount = notLoaded;
         if (built.length === 0) {
-          phase = 'empty';
+          phase = notLoaded > 0 ? 'failed' : 'empty';
           return;
         }
 
@@ -278,6 +282,12 @@
               <span class="stat-icon" aria-hidden="true">📌</span>
               <span>{$t('review.remaining', { count: String(totalPending) })}</span>
             </div>
+            {#if notLoadedCount > 0}
+              <div class="stat-row">
+                <span class="stat-icon" aria-hidden="true">📡</span>
+                <span>{$t('review.not_loaded', { count: String(notLoadedCount) })}</span>
+              </div>
+            {/if}
           </div>
           {#if retriableCount > 0}
             <button class="primary-btn retry-btn" onclick={handleRetryRemaining}>

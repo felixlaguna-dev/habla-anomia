@@ -71,6 +71,10 @@ export function viewsShowing(regionIds: readonly string[], figure: FigureData): 
     .map(([id]) => id);
 }
 
+/** The figure as one of its close-ups shows it; without one, the whole figure. */
+export const cutTo = (figure: FigureData, view?: string): FigureData =>
+  view ? { ...figure, viewBox: figure.views![view].viewBox, views: undefined } : figure;
+
 // ── Boxes ──────────────────────────────────────────────────────────────
 
 export function viewBoxToBox(viewBox: string): Box {
@@ -259,4 +263,28 @@ export function layOut(
     if (fits || round === MAX_ROUNDS) return { viewBox: grown, ...drawing, rings };
     grown = rings.map((ring) => ringBox(ring, drawing.scale, RING_ROOM)).reduce(union, grown);
   }
+}
+
+// ── Options drawn side by side ─────────────────────────────────────────
+
+/** Room for the drawing in the smallest option, in px: two columns on a 360 px phone. */
+const SMALLEST_TILE: Room = { width: 124, height: 104 };
+/** Two marks that share more than this part of the area they cover look like the same place. */
+const SAME_PLACE = 0.3;
+
+/** The box, in figure units, of what catches the eye in a small drawing: the highlight, or its rings. */
+export function markOf(figure: FigureData, regionIds: readonly string[]): Box {
+  const highlight = highlightBoxes(figure, regionIds);
+  const { rings, scale, visible } = layOut(viewBoxToBox(figure.viewBox), SMALLEST_TILE, highlight);
+  const marks = rings.length > 0
+    ? rings.map((ring) => ringBox(ring, scale))
+    : highlight.filter((box) => overlaps(box, visible));
+  return marks.reduce(union);
+}
+
+/** Whether two marks of the same drawing can be told apart at a glance. */
+export function areApart(a: Box, b: Box): boolean {
+  const area = (box: Box) => width(box) * height(box);
+  const shared = overlaps(a, b) ? area(intersection(a, b)) : 0;
+  return shared <= SAME_PLACE * (area(a) + area(b) - shared);
 }

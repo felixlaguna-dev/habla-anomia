@@ -23,6 +23,25 @@ const START_TIMEOUT_MS = 3000;
  */
 const longestDuration = (text: string, rate: number) => 1000 + (text.length * 130) / rate;
 
+let isUnlocking = false;
+
+/**
+ * Safari on iPhone and iPad refuses to speak until the page has spoken inside a
+ * tap, and most of what we say comes a moment after one. So the first tap of the
+ * page says a silent blank. Safe to call any number of times.
+ */
+export function unlockSpeechOnFirstTap(): void {
+  if (isUnlocking || !SpeechSynthesisService.isSupported()) return;
+  isUnlocking = true;
+  const unlock = () => {
+    const blank = new SpeechSynthesisUtterance(' ');
+    blank.volume = 0;
+    window.speechSynthesis.speak(blank);
+  };
+  // While capturing: before the tapped control says something of its own.
+  window.addEventListener('click', unlock, { capture: true, once: true });
+}
+
 export class SpeechSynthesisService {
   private synthesis: SpeechSynthesis | null = null;
   private currentRate: number = 0.8;

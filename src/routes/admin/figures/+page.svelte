@@ -3,7 +3,7 @@
   import { FIGURE_BANKS, regionsOf, type FigureBank } from '$lib/exercises/sources/figures';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { FigureData } from '$lib/types/figure-types';
-  import { viewsShowing } from '$lib/utils/figure';
+  import { cutTo, viewsShowing } from '$lib/utils/figure';
 
   /** What the page needs of an entity, whichever bank it comes from. */
   type Entry = { id: string; name: string; kind: string; regions: (figure: FigureData) => string[] };
@@ -147,9 +147,8 @@
         {#each tiles as entry (entry.id)}
           <figure>
             <Figure
-              {figure}
+              figure={cutTo(figure, tileView)}
               highlight={entry.regions(figure)}
-              view={tileView}
               figureLabel={LABEL}
               accent={subject.accent}
             />
@@ -261,7 +260,7 @@
   /* Four options as a phone shows them: two columns of about 155 px. */
   .tiles {
     --figure-min-height: 0;
-    --figure-max-height: 184px;
+    --figure-max-height: 168px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 155px));
     gap: 0.5rem;

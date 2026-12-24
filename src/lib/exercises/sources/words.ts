@@ -6,7 +6,7 @@ import { sameName, soundCue, type ItemSource, type PhotoStimulus } from './sourc
 export function wordSource(words: readonly Word[]): ItemSource<Word, PhotoStimulus> {
   return {
     items: words,
-    returns: WORD_RETURNS,
+    returns: () => WORD_RETURNS,
     content: (word) => ({
       prompt: {
         key: classOf(word) === 'verb'

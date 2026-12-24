@@ -1,14 +1,15 @@
 <script lang="ts">
-  // Renders 2-4 answer options as OptionCards. Card visual state is derived
-  // centrally via getCardState so every exercise scores feedback the same way.
+  // Renders 2-4 answer options as OptionCards: words, or whatever `draw` draws.
+  import type { Snippet } from 'svelte';
+  import type { CardState } from '$lib/utils/exercise-helpers';
   import OptionCard from './OptionCard.svelte';
-  import { getCardState, type FeedbackState } from '$lib/utils/exercise-helpers';
 
   type Props = {
-    options: string[];
-    feedbackState: FeedbackState;
-    selectedIndex: number | null;
-    correctIndex: number;
+    /** The name of each option: what it shows, unless it is drawn. */
+    options: readonly string[];
+    states: readonly CardState[];
+    /** Draws the option of this index in the place of its name. */
+    draw?: Snippet<[number]>;
     disabled?: boolean;
     speakEnabled?: boolean;
     isSpeaking?: boolean;
@@ -20,9 +21,8 @@
 
   let {
     options,
-    feedbackState,
-    selectedIndex,
-    correctIndex,
+    states,
+    draw,
     disabled = false,
     speakEnabled = false,
     isSpeaking = false,
@@ -32,12 +32,14 @@
   }: Props = $props();
 </script>
 
-<div class="options-grid" class:two-col={twoColumns}>
+<div class="options-grid" class:two-col={twoColumns} class:drawn={!!draw} class:two-by-two={options.length === 4}>
   {#each options as option, i}
+    {#snippet drawing()}{@render draw?.(i)}{/snippet}
     <OptionCard
       text={option}
-      state={getCardState(i, feedbackState, selectedIndex, correctIndex)}
-      {disabled}
+      state={states[i]}
+      drawing={draw && drawing}
+      disabled={disabled || states[i] === 'crossed'}
       {speakEnabled}
       {isSpeaking}
       onselect={() => onselect(i)}
@@ -52,6 +54,25 @@
     grid-template-columns: 1fr;
     gap: var(--space-sm, 8px);
     width: 100%;
+  }
+
+  /* Drawings share the height the exercise gives them (--drawings-height): four
+     as 2 x 2, three one above the other. All are equally tall, whatever they
+     show, so nothing moves and they can be compared. */
+  .options-grid.drawn {
+    --rows: 3;
+    --gaps: (var(--rows) - 1) * var(--space-sm, 8px);
+    --card-height: calc((var(--drawings-height) - var(--gaps)) / var(--rows));
+    grid-auto-rows: var(--card-height);
+    /* The card is the frame: a figure fills it, less its border and padding. */
+    --figure-border: none;
+    --figure-min-height: calc(var(--card-height) - 6px);
+    --figure-max-height: calc(var(--card-height) - 6px - 2 * var(--space-sm, 8px));
+  }
+
+  .options-grid.drawn.two-by-two {
+    --rows: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* Halves the height four options take. Flex, not grid: a card is never

@@ -6,6 +6,8 @@ import { shuffleArray } from '$lib/utils/shuffle';
 import { rhymeOf, syllableSounds, withoutArticle } from '$lib/utils/syllables';
 import { areRelated, type Random } from './selection';
 
+/** The most wrong options a trial has. */
+export const MOST_FOILS = 3;
 /** From this level on, one foil is close in meaning. */
 const SEMANTIC_FROM = 2;
 /** Above this level, another one is close in sound. */
@@ -47,7 +49,7 @@ export function buildFoils<T extends Item>(
   direction: Direction,
   random: Random = Math.random
 ): T[] {
-  const pool = shuffleArray(source.foilPool(target), random);
+  let pool = shuffleArray(source.foilPool(target, direction), random);
   const startOf = ({ word }: Item) => syllableSounds(withoutArticle(word))[0];
   const start = startOf(target);
   const isAllowed: Test = (item) => direction === 'place' || startOf(item) !== start;
@@ -56,11 +58,14 @@ export function buildFoils<T extends Item>(
 
   const foils: T[] = [];
   for (const fits of [...kinds, ...kinds.map(() => anyFoil)]) {
-    if (foils.length === kinds.length) break;
     // Two items may share a name (the fruit and the colour naranja).
     const isRepeated: Test = (item) => foils.some((foil) => foil.word === item.word);
     const foil = pool.find((item) => fits(item) && isAllowed(item) && !isRepeated(item));
-    if (foil) foils.push(foil);
+    if (!foil) continue;
+    foils.push(foil);
+    if (foils.length === kinds.length) break;
+    const canJoin = new Set(source.foilPool(target, direction, foils));
+    pool = pool.filter((item) => canJoin.has(item));
   }
   return foils;
 }

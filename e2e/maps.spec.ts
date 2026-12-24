@@ -57,6 +57,7 @@ async function installSpeech(page: Page, supported: boolean) {
         return current !== null;
       },
       speak(utterance: any) {
+        if (utterance.volume === 0) return; // the blank that unlocks speech on an iPhone
         said.push(utterance.text);
         current = utterance;
         utterance.onstart?.();
@@ -275,17 +276,84 @@ test.describe('map games: the naming flow', () => {
     expect(await page.locator('.exercise-shell [aria-live]').count()).toBe(1);
   });
 
-  test('help and word can be heard again with the speak buttons off', async ({ page }) => {
+  test('with the speak buttons off it speaks only when asked, and takes its time to move on', async ({ page }) => {
     await startSession(page, FRANCE);
     await store(page, 'settings', [{ key: 'speak_buttons_enabled', value: false }]);
     await page.reload();
     await press(page, 'No me sale');
     await expect(page.locator('.option-card .speak-btn')).toHaveCount(0);
+    await page.waitForTimeout(SETTLE);
+    expect(await said(page)).toEqual([]);
     await panel(page).getByRole('button', { name: 'Escuchar' }).click();
+    await expect.poll(() => said(page)).toEqual(['Continente: Europa']);
     await press(page, 'París');
-    await expect.poll(() => said(page)).toContain('París');
+    await page.waitForTimeout(1000); // the chime and more
+    expect(await said(page)).toEqual(['Continente: Europa']);
     await panel(page).getByRole('button', { name: 'Escuchar' }).click();
-    await expect.poll(() => said(page)).toEqual(['Continente: Europa', 'Continente: Europa', 'París', 'París']);
+    await expect.poll(() => said(page)).toEqual(['Continente: Europa', 'París']);
+  });
+
+  test('with the speak buttons off a clean success still moves on by itself', async ({ page }) => {
+    await startSession(page, FRANCE);
+    await store(page, 'settings', [{ key: 'speak_buttons_enabled', value: false }]);
+    await page.reload();
+    await press(page, 'La tengo');
+    await press(page, 'París');
+    await page.waitForTimeout(1800); // longer than with audio
+    await expect(button(page, 'Siguiente')).toBeVisible();
+    await expect(page.locator('.results-card')).toBeVisible();
+    expect(await said(page)).toEqual([]);
+  });
+
+  test('the word is said after the chime, not over it', async ({ page }) => {
+    await page.addInitScript(() => {
+      const heard: [string, number][] = ((window as any).heard = []);
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (when) {
+        heard.push(['chime', performance.now()]);
+        start.call(this, when);
+      };
+    });
+    await startSession(page, FRANCE);
+    await page.evaluate(() => {
+      const { speak } = window.speechSynthesis;
+      window.speechSynthesis.speak = (utterance) => {
+        (window as any).heard.push([utterance.text, performance.now()]);
+        speak.call(window.speechSynthesis, utterance);
+      };
+    });
+    await press(page, 'La tengo');
+    await press(page, 'París');
+    const heard = () => page.evaluate(() => (window as any).heard as [string, number][]);
+    await expect.poll(async () => (await heard()).some(([what]) => what === 'París')).toBe(true);
+    const times = await heard();
+    const chime = times.find(([what]) => what === 'chime')![1];
+    const word = times.find(([what]) => what === 'París')![1];
+    expect(word - chime).toBeGreaterThanOrEqual(390);
+  });
+
+  test('the listen buttons of question, help and word are large enough to tap', async ({ page }) => {
+    await startSession(page, FRANCE);
+    const small = () =>
+      page.locator('.prompt .speak-btn, .panel:not(.waiting) .speak-btn').evaluateAll((els) =>
+        els.map((el) => el.getBoundingClientRect()).filter(({ width, height }) => width < 56 || height < 56).length);
+    await press(page, 'No me sale');
+    await expect(panel(page).locator('.speak-btn')).toBeVisible();
+    expect(await small()).toBe(0);
+    await press(page, 'París');
+    await expect(panel(page).locator('.speak-btn')).toBeVisible();
+    expect(await small()).toBe(0);
+  });
+
+  test('the focus is not lost when "Pista" goes away', async ({ page }) => {
+    await startSession(page, FRANCE);
+    await press(page, 'La tengo');
+    await button(page, 'Pista').focus();
+    while (await button(page, 'Pista').isVisible()) {
+      await page.waitForTimeout(SETTLE);
+      await page.keyboard.press('Enter');
+    }
+    await expect(controls(page)).toBeFocused();
   });
 
   test('the second tap of a double tap does not answer for the patient', async ({ page }) => {
@@ -366,6 +434,104 @@ test.describe('map games: the naming flow', () => {
     for (const card of cards) {
       expect(card.interval, card.word_id).toBe(card.word_id === missed ? 1 : 8);
     }
+  });
+});
+
+test.describe('map games: finding the place of what was not named', () => {
+  const COUNTRIES = ['fra', 'esp', 'nor', 'grc', 'pol'].map((id) => `country-${id}`);
+  const tiles = (page: Page) => page.locator('.option-card.drawn');
+  const shapeIn = (page: Page, place: string) =>
+    page.locator(`${place} .drawing .hl-region`).first().getAttribute('d');
+
+  /**
+   * Misses the first country, names the others with help, and stops at the
+   * return of the first. Its shape tells which of the drawings is right.
+   */
+  async function reachPlaceTrial(page: Page) {
+    test.setTimeout(120_000);
+    await startSession(page, COUNTRIES);
+    await store(page, 'settings', [{ key: 'difficulty_levels', value: { 'world-map': 3 } }]);
+    await page.reload();
+    let missed = { name: '', shape: '' };
+    for (let i = 0; i < COUNTRIES.length; i++) {
+      await expect(button(page, 'La tengo')).toBeVisible();
+      const shape = (await shapeIn(page, '.stimulus'))!;
+      await press(page, 'La tengo');
+      while (await button(page, 'Pista').isVisible()) await press(page, 'Pista');
+      const name = (await page.locator('.option-card.answer .option-text').innerText()).trim();
+      if (i === 0) {
+        missed = { name, shape };
+        await tapWrong(page, name);
+      }
+      await press(page, name);
+      await press(page, 'Siguiente');
+    }
+    await expect(prompt(page)).toContainText(`Encuentra: ${missed.name}`);
+    await expect(prompt(page)).toContainText('Repaso');
+    await expect(tiles(page)).toHaveCount(4);
+    const shapes: (string | null)[] = [];
+    for (let i = 0; i < 4; i++) shapes.push(await shapeIn(page, `.option-card:nth-child(${i + 1})`));
+    expect(new Set(shapes).size).toBe(4);
+    const right = shapes.indexOf(missed.shape);
+    expect(right).toBeGreaterThanOrEqual(0);
+    const id: string = (await store(page, 'attempts'))[0].word_id;
+    return { ...missed, id, right, wrong: right === 0 ? 1 : 0 };
+  }
+
+  const tapTile = async (page: Page, index: number) => {
+    await page.waitForTimeout(SETTLE);
+    await options(page).nth(index).click();
+  };
+
+  test('a wrong drawing brings the right one, as all lie in one continent, and moves no card', async ({ page }) => {
+    const { id, name, shape, right, wrong } = await reachPlaceTrial(page);
+    await expect(button(page, 'La tengo')).toHaveCount(0);
+    await expect(page.locator('.stimulus')).toHaveCount(0);
+    await expect.poll(async () => (await said(page)).at(-1)).toBe(`Encuentra: ${name}`);
+    for (let i = 0; i < 4; i++) await expect(options(page).nth(i)).toHaveAccessibleName(`Opción ${i + 1}`);
+
+    const cards = await store(page, 'spacedRepetition');
+    const places = () => tiles(page).evaluateAll((els) =>
+      els.map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x, y + scrollY, width, height].map(Math.round);
+      }));
+    const before = await places();
+    expect(new Set(before.map(([, , width, height]) => `${width}x${height}`)).size).toBe(1);
+
+    await tapTile(page, wrong);
+    await expect(tiles(page).nth(wrong)).toHaveClass(/crossed/);
+    await expect(options(page).nth(wrong)).toBeDisabled();
+    await expect(panel(page)).toContainText('Toca este dibujo');
+    await expect(button(page, 'Pista')).toHaveCount(0);
+    await expect(tiles(page).nth(right)).toHaveClass(/answer/);
+    await expect(page.locator('[aria-live]')).toHaveText(`Toca este dibujo. Opción ${right + 1}`);
+    expect(await places()).toEqual(before);
+
+    await tapTile(page, right);
+    await expect(panel(page)).toContainText(name);
+    expect(await shapeIn(page, '.stimulus')).toBe(shape);
+    await expect.poll(async () => (await said(page)).at(-1)).toBe(name);
+
+    expect((await store(page, 'attempts')).at(-1)).toMatchObject({
+      word_id: id, direction: 'place', repeat: true, correct: false, wrong_taps: 1, cue_level_reached: 3,
+    });
+    expect(await store(page, 'spacedRepetition')).toEqual(cards);
+  });
+
+  test('finding it waits for "Siguiente", moves no card and does not clear the failure', async ({ page }) => {
+    const { id, right } = await reachPlaceTrial(page);
+    const cards = await store(page, 'spacedRepetition');
+    await tapTile(page, right);
+    await page.waitForTimeout(3500);
+    await expect(button(page, 'Siguiente')).toBeVisible();
+    const row = (await store(page, 'attempts')).at(-1)!;
+    expect(row).toMatchObject({ word_id: id, direction: 'place', repeat: true, correct: true });
+    expect(row.self_report).toBeUndefined();
+    expect(await store(page, 'spacedRepetition')).toEqual(cards);
+
+    await page.goto('./', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Tienes 1 fallos hoy')).toBeVisible();
   });
 });
 

@@ -1,9 +1,10 @@
-import { WORD_RETURNS } from '$lib/engine/session-queue';
+import { FIGURE_RETURNS, WORD_RETURNS } from '$lib/engine/session-queue';
 import { BONES, CONFUSABLE_BONES } from '$lib/data/anatomy/bone-data';
 import { GEO_BANKS } from '$lib/data/geo/geo-data';
 import type { Item, Language } from '$lib/types';
 import type { BoneEntity, FigureData, GeoEntity } from '$lib/types/figure-types';
-import { regionIdsOf, viewsShowing } from '$lib/utils/figure';
+import { cutTo, regionIdsOf, viewsShowing } from '$lib/utils/figure';
+import { placeQuestions } from './place';
 import { sameName, soundCue, type FigureStimulus, type ItemSource } from './source';
 
 type Entity = GeoEntity | BoneEntity;
@@ -58,7 +59,11 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
     const parent = parentOf(entity);
     return parent ? [parent, ...ancestorsOf(parent)] : [];
   };
-  const viewsOf = (entity: Entity) => viewsShowing(regionsOf(entity, bank.entities, figure), figure);
+  /** A capital has none of its own: it is drawn as its country, so only its name can be asked for. */
+  const hasPlace = (entity: Entity) => parentOf(entity)?.regionId !== entity.regionId;
+  const regions = (entity: Entity) => regionsOf(entity, bank.entities, figure);
+  const views = new Map(bank.entities.map((entity) => [entity, viewsShowing(regions(entity), figure)]));
+  const viewsOf = (entity: Entity) => views.get(entity)!;
   const confusableWith = (id: string) =>
     (bank.confusable ?? []).filter((pair) => pair.includes(id)).map(([a, b]) => (a === id ? b : a));
 
@@ -69,11 +74,25 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
     categories: [...ancestorsOf(entity).map(({ id }) => id), ...viewsOf(entity)],
     confusableWith: confusableWith(entity.id),
   }));
+  const itemOf = new Map(bank.entities.map((entity, i) => [entity, items[i]]));
+
+  const canBeCalled = (entity: Entity, name: string) =>
+    [nameOf(entity), ...(entity.acceptedNames ?? [])].some((known) => sameName(known, name));
+  /** Another kind would not answer the question. */
+  const rivalsOf = (target: Entity) =>
+    bank.entities.filter(
+      (other) =>
+        other.kind === target.kind &&
+        // The same part of the figure would answer it as well: two capitals of one country.
+        other.regionId !== target.regionId &&
+        !canBeCalled(target, nameOf(other)) &&
+        !canBeCalled(other, nameOf(target))
+    );
+  const placeQuestion = placeQuestions(figure, regions, viewsOf, rivalsOf);
 
   return {
     items,
-    // Both returns ask for the name until there is a place direction to play.
-    returns: WORD_RETURNS,
+    returns: ({ id }) => (hasPlace(byId.get(id)!) ? FIGURE_RETURNS : WORD_RETURNS),
     content({ id }, direction) {
       const entity = byId.get(id)!;
       const name = nameOf(entity);
@@ -81,45 +100,49 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
       // The nearest one the prompt does not name: for a capital, the continent
       // or community and not its country or province.
       const whereabouts = ancestorsOf(entity).at(-1);
+      const stimulus: FigureStimulus = {
+        kind: 'figure',
+        figure,
+        label: { key: bank.label },
+        regions: regions(entity),
+      };
+      const cues = {
+        ...(whereabouts && {
+          meaning: {
+            key: `exercises.figures.belongs_to.${whereabouts.kind}`,
+            params: { name: nameOf(whereabouts) },
+          },
+        }),
+        answer: name,
+      };
+      if (direction === 'name') {
+        return {
+          prompt: { key: NAME_PROMPTS[entity.kind], params: parent && { name: nameOf(parent) } },
+          stimulus: { ...stimulus, view: viewsOf(entity)[0] },
+          cues: { ...cues, ...soundCue(name) },
+        };
+      }
+      if (!hasPlace(entity)) throw new Error(`${id} has no place of its own to ask for`);
+      const view = placeQuestion(entity).view;
       return {
-        prompt:
-          direction === 'place'
-            ? { key: 'exercises.figures.prompt_place', params: { name } }
-            : { key: NAME_PROMPTS[entity.kind], params: parent && { name: nameOf(parent) } },
-        stimulus: {
-          kind: 'figure',
-          figure,
-          label: { key: bank.label },
-          regions: regionsOf(entity, bank.entities, figure),
-          view: viewsOf(entity)[0],
-        },
-        cues: {
-          ...(whereabouts && {
-            meaning: {
-              key: `exercises.figures.belongs_to.${whereabouts.kind}`,
-              params: { name: nameOf(whereabouts) },
-            },
-          }),
-          ...soundCue(name),
-          answer: name,
-        },
+        // A label, not a sentence: some names would need an article or a plural verb.
+        prompt: { key: 'exercises.figures.prompt_place', params: { name } },
+        stimulus: { ...stimulus, view },
+        // The question says the name, so there is no first syllable to help with.
+        cues,
+        drawOption: (option) => ({
+          ...stimulus,
+          figure: cutTo(figure, view),
+          regions: regions(byId.get(option.id)!),
+        }),
       };
     },
-    foilPool({ id }) {
+    foilPool({ id }, direction, chosen = []) {
       const target = byId.get(id)!;
-      const canBeCalled = (entity: Entity, name: string) =>
-        [nameOf(entity), ...(entity.acceptedNames ?? [])].some((known) => sameName(known, name));
-      return items.filter((item) => {
-        const other = byId.get(item.id)!;
-        // Another kind would not answer the question. The same part of the figure
-        // would answer it as well: two capitals of one country.
-        return (
-          other.kind === target.kind &&
-          other.regionId !== target.regionId &&
-          !canBeCalled(target, nameOf(other)) &&
-          !canBeCalled(other, nameOf(target))
-        );
-      });
+      const foils = direction === 'name'
+        ? rivalsOf(target)
+        : placeQuestion(target).foils(chosen.map((item) => byId.get(item.id)!));
+      return foils.map((entity) => itemOf.get(entity)!);
     },
   };
 }

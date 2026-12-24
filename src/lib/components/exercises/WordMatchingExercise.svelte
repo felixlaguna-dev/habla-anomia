@@ -7,6 +7,7 @@
     buildDistractors,
     optionTextFor,
     shuffleArray,
+    cardStates,
   } from '$lib/utils/exercise-helpers';
   import { buildFoils } from '$lib/engine/foils';
   import type { ItemSource } from '$lib/exercises/sources/source';
@@ -246,9 +247,7 @@
     <div class="options-slot">
       <OptionGrid
         {options}
-        {feedbackState}
-        {selectedIndex}
-        {correctIndex}
+        states={cardStates(options.length, feedbackState, selectedIndex, correctIndex)}
         disabled={feedbackState !== 'none'}
         speakEnabled={speakButtonsEnabled}
         isSpeaking={tts.isSpeaking}

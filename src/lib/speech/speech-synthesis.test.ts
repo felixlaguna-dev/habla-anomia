@@ -59,7 +59,7 @@ const ready = () => {
 beforeEach(() => {
   vi.useFakeTimers();
   device = new FakeSynthesis();
-  vi.stubGlobal('window', { speechSynthesis: device });
+  vi.stubGlobal('window', { speechSynthesis: device, addEventListener: () => {} });
   vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
 });
 afterEach(() => {
@@ -202,4 +202,44 @@ it('keeps a long utterance from pausing, and stops once it is over', async () =>
   await said;
   await vi.advanceTimersByTimeAsync(25_000);
   expect(device.resumed).toBe(2);
+});
+
+describe('the first tap', () => {
+  /** A page just loaded: nothing has been said on it yet. */
+  const load = async (speechSynthesis: FakeSynthesis | undefined) => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', Object.assign(page, { speechSynthesis }));
+    vi.resetModules();
+    const { unlockSpeechOnFirstTap } = await import('./speech-synthesis');
+    return { page, unlockSpeechOnFirstTap };
+  };
+
+  it('says a silent blank inside it, once, however many exercises ask', async () => {
+    const spoken = vi.spyOn(device, 'speak');
+    const { page, unlockSpeechOnFirstTap } = await load(device);
+    unlockSpeechOnFirstTap();
+    unlockSpeechOnFirstTap();
+    expect(device.said).toEqual([]);
+    page.dispatchEvent(new Event('click'));
+    expect(device.said).toEqual([' ']);
+    expect(spoken.mock.calls[0][0]).toMatchObject({ volume: 0 });
+    page.dispatchEvent(new Event('click'));
+    unlockSpeechOnFirstTap();
+    page.dispatchEvent(new Event('click'));
+    expect(device.said).toEqual([' ']);
+  });
+
+  it('is left alone where there is no speech', async () => {
+    const { page, unlockSpeechOnFirstTap } = await load(undefined);
+    unlockSpeechOnFirstTap();
+    expect(() => page.dispatchEvent(new Event('click'))).not.toThrow();
+  });
+
+  it('is waited for by every exercise that speaks', async () => {
+    const { page } = await load(device);
+    const { useTts } = await import('$lib/utils/tts.svelte');
+    useTts().init();
+    page.dispatchEvent(new Event('click'));
+    expect(device.said).toEqual([' ']);
+  });
 });

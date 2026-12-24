@@ -18,7 +18,7 @@ const label = (p: Presentation<Item>) => (p.pass === 0 ? p.item.id : `${p.item.i
 /** Play a whole session; `grade` decides each naming trial, place trials have no grade. */
 function play(n: number, returns: ReturnDirections, grade: (p: Presentation<Item>) => Grade): Played[] {
   const shown: Played[] = [];
-  let queue: SessionQueue<Item> = createQueue(items(n), returns);
+  let queue: SessionQueue<Item> = createQueue(items(n), () => returns);
   for (let p = currentPresentation(queue); p; p = currentPresentation(queue)) {
     const played = { ...p, grade: p.direction === 'name' ? grade(p) : null, waiting: queue.upcoming.length - 1 };
     shown.push(played);
@@ -66,6 +66,12 @@ describe('session queue rules', () => {
     expect(sequence(8, FIGURE_RETURNS, missing('1'))).toBe('1 2 3 4 5 1place1 6 7 8 1name2');
   });
 
+  it('gives each item its own kind of return', () => {
+    let queue = createQueue(items(8), ({ id }) => (id === '1' ? WORD_RETURNS : FIGURE_RETURNS));
+    queue = advanceQueue(advanceQueue(queue, 'lapse'), 'lapse');
+    expect(queue.upcoming.filter((p) => p.pass === 1).map(label)).toEqual(['1name1', '2place1']);
+  });
+
   it('may end a figure session on a place trial when the naming return has no room', () => {
     expect(sequence(5, FIGURE_RETURNS, missing('1'))).toBe('1 2 3 4 5 1place1');
   });
@@ -90,12 +96,12 @@ describe('session queue rules', () => {
   });
 
   it('does not spend the item cap on a return that was dropped', () => {
-    const queue = createQueue(items(3), WORD_RETURNS);
+    const queue = createQueue(items(3), () => WORD_RETURNS);
     expect(advanceQueue(queue, 'lapse').returningItemsLeft).toBe(queue.returningItemsLeft);
   });
 
   it('rejects a grade that does not match the direction', () => {
-    let queue = createQueue(items(8), FIGURE_RETURNS);
+    let queue = createQueue(items(8), () => FIGURE_RETURNS);
     expect(() => advanceQueue(queue, null)).toThrow(/grade/);
     queue = advanceQueue(queue, 'lapse');
     for (let i = 0; i < 4; i++) queue = advanceQueue(queue, 'full');
@@ -105,7 +111,7 @@ describe('session queue rules', () => {
   });
 
   it('reports progress over first presentations and flags returns', () => {
-    let queue = createQueue(items(4), WORD_RETURNS);
+    let queue = createQueue(items(4), () => WORD_RETURNS);
     expect(queueProgress(queue)).toEqual({ done: 0, total: 4, isReturn: false });
     queue = advanceQueue(queue, 'lapse');
     expect(queueProgress(queue)).toEqual({ done: 1, total: 4, isReturn: false });
@@ -118,11 +124,11 @@ describe('session queue rules', () => {
   });
 
   it('is finished from the start when there are no items', () => {
-    expect(currentPresentation(createQueue([], WORD_RETURNS))).toBeUndefined();
+    expect(currentPresentation(createQueue([], () => WORD_RETURNS))).toBeUndefined();
   });
 
   it('rejects repeated items', () => {
-    expect(() => createQueue([{ id: 'a' }, { id: 'a' }], WORD_RETURNS)).toThrow(/repeated/);
+    expect(() => createQueue([{ id: 'a' }, { id: 'a' }], () => WORD_RETURNS)).toThrow(/repeated/);
   });
 });
 

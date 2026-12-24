@@ -31,16 +31,25 @@ export interface Content<S extends Stimulus = Stimulus> {
    * in the content language (a definition, a syllable, the name itself).
    */
   cues: { meaning?: string | Message; sound?: string; answer: string };
+  /**
+   * For a place trial: how an option is drawn. All options of the question get
+   * the same drawing, each with its own place highlighted.
+   */
+  drawOption?: (option: Item) => S;
 }
 
 export interface ItemSource<T extends Item = Item, S extends Stimulus = Stimulus> {
   /** The whole bank. */
   readonly items: readonly T[];
   /** Directions of a missed item's returns within a session. */
-  readonly returns: ReturnDirections;
+  returns(item: T): ReturnDirections;
   content(item: T, direction: Direction): Content<S>;
-  /** The items that can stand as a wrong option for this one: never another right answer. */
-  foilPool(item: T): T[];
+  /**
+   * The items that can stand as a wrong option for this one, next to the foils
+   * already chosen: never another right answer, nor, among drawn options, one
+   * that looks the same as another.
+   */
+  foilPool(item: T, direction: Direction, chosen?: readonly T[]): T[];
 }
 
 /**

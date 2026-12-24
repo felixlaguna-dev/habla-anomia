@@ -43,8 +43,11 @@
       "not_have": "No em surt",
       "hint": "Pista",
       "choose": "Tria la paraula",
+      "choose_drawing": "Tria el dibuix",
       "starts_with": "Comença per",
       "tap_this": "Toca aquesta paraula",
+      "tap_this_drawing": "Toca aquest dibuix",
+      "option": "Opció {number}",
       "review": "Repàs",
       "answer_area": "La teva resposta"
     },

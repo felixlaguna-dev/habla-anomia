@@ -455,12 +455,11 @@ for (const width of [360, 412]) {
       ]);
       for (const type of ['world-map', 'picture-naming']) {
         await page.goto(`./exercises/${type}`, { waitUntil: 'domcontentloaded' });
-        const start = button(page, 'Ez zait ateratzen');
-        if (type === 'world-map') {
-          await expect(start).toBeVisible();
-          await page.waitForTimeout(SETTLE);
-          await start.click();
-        }
+        // Both open on the same invitation to say the word before any option shows.
+        const step = button(page, type === 'world-map' ? 'Ez zait ateratzen' : 'Badakit');
+        await expect(step).toBeVisible();
+        await page.waitForTimeout(SETTLE);
+        await step.click();
         await expect(options(page).first()).toBeVisible();
         const clipped = await page.locator('.option-card, .option-button, .attempt-button').evaluateAll((els) =>
           els

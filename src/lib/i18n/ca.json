@@ -82,9 +82,9 @@
       "now_name_it": "Ara intenta anomenar-lo"
     },
     "phonological_cueing": {
-      "name": "Pistes fonològiques",
-      "short_name": "Fonètica",
-      "description": "Rep pistes de so per endevinar la paraula",
+      "name": "Treball amb sons",
+      "short_name": "Sons",
+      "description": "Pensa com sona la paraula i després anomena-la",
       "first_sound": "Primera síl·laba: {value}",
       "syllable_count": "Nombre de síl·labes: {value}",
       "rhyming_word": "Rima amb: {value}",
@@ -95,7 +95,11 @@
       "revealed": "Revelat",
       "hint_n": "Pista {n}",
       "playing": "Reproduint...",
-      "no_hints": "Sense pistes"
+      "no_hints": "Sense pistes",
+      "first_sound_prompt": "Amb quin so comença?",
+      "syllable_count_prompt": "Quantes síl·labes té?",
+      "rhyme_prompt": "Quina rima amb aquesta paraula?",
+      "now_name_it": "Ara intenta anomenar-ho"
     },
     "category_sorting": {
       "name": "Classificar per categories",

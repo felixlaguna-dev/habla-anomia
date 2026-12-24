@@ -29,7 +29,7 @@ const anyWord = () => true;
 const LOADERS: Record<ExerciseType, Loader> = {
   'picture-naming': words(wordHasImage),
   'semantic-features': words(wordHasImage, 'semantic'),
-  'phonological-cueing': words(wordHasImage),
+  'phonological-cueing': words(wordHasImage, 'sound'),
   'category-sorting': words(wordHasImage),
   // All verbs are actions and all feelings are emotions: those two categories have
   // no wrong word of the same class to put on the board.

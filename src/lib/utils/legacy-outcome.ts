@@ -4,7 +4,6 @@
 // its component to real trial evidence; the last one deletes this file.
 //
 // Components still reporting a legacy outcome:
-//   primed naming: PhonologicalCueing
 //   choice (recorded, never graded): CategorySorting, WordMatching,
 //     OppositesSynonyms, OddOneOut, ListenChoose, YesNo
 

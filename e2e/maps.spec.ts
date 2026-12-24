@@ -453,11 +453,12 @@ for (const width of [360, 412]) {
         { key: 'text_size', value: textSize },
         { key: 'ui_language', value: 'eu' },
       ]);
-      for (const type of ['world-map', 'picture-naming', 'sentence-completion', 'semantic-features']) {
+      const invites = ['world-map', 'picture-naming', 'sentence-completion'];
+      for (const type of [...invites, 'semantic-features', 'phonological-cueing']) {
         await page.goto(`./exercises/${type}`, { waitUntil: 'domcontentloaded' });
-        if (type !== 'semantic-features') {
+        if (invites.includes(type)) {
           // These open on the invitation to say the word before any option shows;
-          // semantic features opens on its first feature question.
+          // semantic features and sound work open on their first question.
           const step = button(page, type === 'world-map' ? 'Ez zait ateratzen' : 'Badakit');
           await expect(step).toBeVisible();
           await page.waitForTimeout(SETTLE);

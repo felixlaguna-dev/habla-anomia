@@ -82,9 +82,9 @@
       "now_name_it": "Now try to name it"
     },
     "phonological_cueing": {
-      "name": "Phonological cueing",
-      "short_name": "Phonetic",
-      "description": "Get sound clues to guess the word",
+      "name": "Sound work",
+      "short_name": "Sounds",
+      "description": "Think how the word sounds, then name it",
       "first_sound": "First syllable: {value}",
       "syllable_count": "Number of syllables: {value}",
       "rhyming_word": "Rhymes with: {value}",
@@ -95,7 +95,11 @@
       "revealed": "Revealed",
       "hint_n": "Hint {n}",
       "playing": "Playing...",
-      "no_hints": "No hints"
+      "no_hints": "No hints",
+      "first_sound_prompt": "What sound does it start with?",
+      "syllable_count_prompt": "How many syllables does it have?",
+      "rhyme_prompt": "Which word rhymes with it?",
+      "now_name_it": "Now try to name it"
     },
     "category_sorting": {
       "name": "Category sorting",

@@ -82,9 +82,9 @@
       "now_name_it": "Ahora intenta nombrarlo"
     },
     "phonological_cueing": {
-      "name": "Pistas fonológicas",
-      "short_name": "Fonética",
-      "description": "Usa pistas de sonido para adivinar la palabra",
+      "name": "Trabajo con sonidos",
+      "short_name": "Sonidos",
+      "description": "Piensa cómo suena la palabra y luego nómbrala",
       "first_sound": "Primera sílaba: {value}",
       "syllable_count": "Número de sílabas: {value}",
       "rhyming_word": "Rima con: {value}",
@@ -95,7 +95,11 @@
       "revealed": "Revelado",
       "hint_n": "Pista {n}",
       "playing": "Reproduciendo...",
-      "no_hints": "Sin pistas"
+      "no_hints": "Sin pistas",
+      "first_sound_prompt": "¿Con qué sonido empieza?",
+      "syllable_count_prompt": "¿Cuántas sílabas tiene?",
+      "rhyme_prompt": "¿Cuál rima con esta palabra?",
+      "now_name_it": "Ahora intenta nombrarlo"
     },
     "category_sorting": {
       "name": "Clasificar por categorías",

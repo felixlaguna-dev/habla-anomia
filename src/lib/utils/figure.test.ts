@@ -408,4 +408,11 @@ describe('options drawn side by side', () => {
     expect(areApart(a, box(5.3, 0, 15.3, 10))).toBe(false); // 4.7 of 15.3
     expect(areApart(a, box(4, 4, 6, 6))).toBe(true); // Portugal beside Spain
   });
+
+  it('measures at the smallest tile the grid draws: two columns, largest text (124 x 96 px)', () => {
+    // In the close-up of South America the rings of Colombia and Venezuela share
+    // two thirds of their box at that size, so the two are never offered together.
+    const south = cutTo(GEO_MAP_WORLD, 'south-america');
+    expect(areApart(markOf(south, ['col']), markOf(south, ['ven']))).toBe(false);
+  });
 });

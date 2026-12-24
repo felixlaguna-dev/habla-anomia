@@ -267,8 +267,13 @@ export function layOut(
 
 // ── Options drawn side by side ─────────────────────────────────────────
 
-/** Room for the drawing in the smallest option, in px: two columns on a 360 px phone. */
-const SMALLEST_TILE: Room = { width: 124, height: 104 };
+/**
+ * Room for the drawing in the smallest option, in px: measured in the app at
+ * 360 px wide with the largest text (two columns; the largest text shrinks it
+ * most through the rem paddings). The option grid never draws a tile smaller
+ * (see OptionGrid.svelte): options are always two columns, never three stacked.
+ */
+const SMALLEST_TILE: Room = { width: 124, height: 96 };
 /** Two marks that share more than this part of the area they cover look like the same place. */
 const SAME_PLACE = 0.3;
 

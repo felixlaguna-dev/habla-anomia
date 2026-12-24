@@ -49,7 +49,9 @@
       "tap_this_drawing": "Tap this picture",
       "option": "Option {number}",
       "review": "Review",
-      "answer_area": "Your answer"
+      "answer_area": "Your answer",
+      "photo_failed": "The photo could not be loaded. This item does not count; you can go on whenever you like.",
+      "photos_failed": "No photo could be loaded."
     },
     "picture_naming": {
       "name": "Picture naming",
@@ -57,6 +59,8 @@
       "description": "Look at the picture and say or write what it is",
       "what_is_this": "What is this?",
       "what_action": "What action is this?",
+      "what_feeling": "What emotion is this?",
+      "what_colour": "What colour is this?",
       "hint": "Hint",
       "hints": {
         "category": "Category: {value}",

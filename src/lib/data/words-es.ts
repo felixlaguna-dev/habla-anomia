@@ -7,7 +7,7 @@ import type { Word } from '$lib/types';
  * changes, so existing installs pick up changes to this file. See
  * src/lib/db/words.ts seedWords().
  */
-export const WORDS_ES_VERSION = 6;
+export const WORDS_ES_VERSION = 7;
 
 export const WORDS_ES: Word[] = [
   // ==========================================
@@ -1318,7 +1318,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/esparrago.webp',
-    definition: 'Brote tierno y comestible de una planta de huerta, largo y delgado, de color verde o blanco.',
+    definition: 'Brote tierno, largo y delgado, verde o blanco, de una planta de huerta.',
     features: {
       category: 'food',
       function: 'alimentar, guarnición',
@@ -1654,7 +1654,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/mandarina.webp',
-    definition: 'Fruta cítrica pequeña de piel anaranjada fácil de pelar, similar a la naranja.',
+    definition: 'Fruta cítrica pequeña, de piel anaranjada y fácil de pelar.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1698,7 +1698,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/pasta.webp',
-    definition: 'Alimento hecho de harina y agua, con diversas formas, muy popular en la cocina italiana.',
+    definition: 'Alimento de harina y agua con diversas formas, típico de Italia.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1719,7 +1719,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/aceite.webp',
-    definition: 'Líquido graso que se obtiene de las aceitunas o semillas, usado para cocinar.',
+    definition: 'Líquido graso que se obtiene de las olivas o semillas, usado para cocinar.',
     features: {
       category: 'food',
       function: 'cocinar, aliñar',
@@ -1784,7 +1784,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/yogur.webp',
-    definition: 'Producto lácteo fermentado de textura cremosa, generalmente de sabor dulce o natural.',
+    definition: 'Producto lácteo fermentado, cremoso, de sabor dulce o ácido.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1911,7 +1911,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/pan-tostado.webp',
-    definition: 'Rebanada de pan que se ha tostado hasta quedar crujiente.',
+    definition: 'Rebanada dorada y crujiente que se come en el desayuno.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1996,7 +1996,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/cereales.webp',
-    definition: 'Alimentos elaborados a partir de granos como trigo, avena o maíz, consumidos en el desayuno.',
+    definition: 'Alimentos hechos con granos como trigo, avena o maíz, típicos del desayuno.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -2187,7 +2187,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/paella.webp',
-    definition: 'Plato de arroz con azafrán, marisco o carne, típico de Valencia.',
+    definition: 'Guiso de granos con azafrán, marisco o carne, típico de Valencia.',
     features: {
       category: 'food',
       function: 'alimentar como plato fuerte',
@@ -2555,7 +2555,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/lavadora.webp',
-    definition: 'Electrodoméstico para lavar la ropa.',
+    definition: 'Electrodoméstico que limpia la ropa con agua y jabón.',
     features: {
       category: 'household',
       function: 'lavar ropa',
@@ -2598,7 +2598,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/lavabo.webp',
-    definition: 'Receptáculo con agua corriente para lavarse las manos y la cara.',
+    definition: 'Pila de porcelana con grifo para asearse las manos y la cara.',
     features: {
       category: 'household',
       function: 'lavarse las manos, la cara',
@@ -2661,7 +2661,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/cortina.webp',
-    definition: 'Tela colgada que cubre ventanas o separa espacios, como en la ducha.',
+    definition: 'Tela colgada que oculta el cristal o separa espacios, como en la ducha.',
     features: {
       category: 'household',
       function: 'cubrir, separar, decorar',
@@ -2812,7 +2812,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/aspiradora.webp',
-    definition: 'Máquina eléctrica que aspira el polvo y la suciedad del suelo.',
+    definition: 'Máquina eléctrica que recoge el polvo y la suciedad del suelo.',
     features: {
       category: 'household',
       function: 'limpiar, aspirar',
@@ -2856,7 +2856,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/fregona.webp',
-    definition: 'Instrumento de limpieza con un palo y una tela para fregar suelos.',
+    definition: 'Instrumento de limpieza con un palo y una tela húmeda para el suelo.',
     features: {
       category: 'household',
       function: 'fregar, limpiar suelos',
@@ -2899,7 +2899,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/contenedor.webp',
-    definition: 'Recipiente grande para tirar la basura, situado en la calle o en espacios exteriores.',
+    definition: 'Recipiente grande de la calle para tirar la basura.',
     features: {
       category: 'household',
       function: 'recoger basura a gran escala',
@@ -2943,7 +2943,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/almohada.webp',
-    definition: 'Cojín blando que se pone en la cama para apoyar la cabeza al dormir.',
+    definition: 'Cojín blando para apoyar la cabeza al dormir.',
     features: {
       category: 'household',
       function: 'apoyar la cabeza',
@@ -3076,7 +3076,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/horno.webp',
-    definition: 'Aparato cerrado que genera calor para cocinar alimentos.',
+    definition: 'Aparato cerrado que genera calor para asar o gratinar alimentos.',
     features: {
       category: 'household',
       function: 'cocinar, hornear',
@@ -3289,7 +3289,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/timbre.webp',
-    definition: 'Dispositivo que produce un sonido para avisar cuando alguien llama a la puerta.',
+    definition: 'Dispositivo que suena para avisar de que alguien llama.',
     features: {
       category: 'household',
       function: 'avisar, llamar',
@@ -3418,7 +3418,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/persiana.webp',
-    definition: 'Láminas de madera o metal que cubren la ventana.',
+    definition: 'Láminas de madera o metal que se enrollan y tapan la luz del exterior.',
     features: {
       category: 'household',
       function: 'bloquear la luz, dar privacidad',
@@ -3487,7 +3487,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/mano.webp',
-    definition: 'Extremidad del brazo con cinco dedos.',
+    definition: 'Parte final del brazo con la que se agarra y se saluda.',
     features: {
       category: 'body-parts',
       function: 'agarrar, tocar, escribir',
@@ -3509,7 +3509,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/pie.webp',
-    definition: 'Parte final de la pierna que sirve para caminar.',
+    definition: 'Extremidad inferior que sirve para caminar y mantener el equilibrio.',
     features: {
       category: 'body-parts',
       function: 'caminar, mantener el equilibrio',
@@ -3638,7 +3638,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/brazo.webp',
-    definition: 'Extremidad superior del cuerpo desde el hombro a la mano.',
+    definition: 'Extremidad superior del cuerpo que une el tronco con la mano.',
     features: {
       category: 'body-parts',
       function: 'mover, agarrar, abrazar',
@@ -3977,7 +3977,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/cabello.webp',
-    definition: 'Conjunto de pelos que crecen en la cabeza humana.',
+    definition: 'Conjunto de pelos que crecen sobre el cráneo.',
     features: {
       category: 'body-parts',
       function: 'proteger, adornar',
@@ -4044,7 +4044,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/vestido.webp',
-    definition: 'Prenda de vestir de una sola pieza que cubre el cuerpo.',
+    definition: 'Ropa de una sola pieza que cubre el tronco y las piernas.',
     features: {
       category: 'clothing',
       function: 'vestir, elegante',
@@ -4194,7 +4194,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/cinturon.webp',
-    definition: 'Banda de cuero o tela que se usa en la cintura.',
+    definition: 'Banda de cuero o tela con hebilla que sujeta el pantalón.',
     features: {
       category: 'clothing',
       function: 'ajustar la ropa, sostener pantalón',
@@ -4364,7 +4364,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/gafas.webp',
-    definition: 'Accesorio con cristales que se colocan sobre los ojos para ver mejor o protegerse del sol.',
+    definition: 'Accesorio con dos cristales que se apoya en la nariz para ver mejor.',
     features: {
       category: 'clothing',
       function: 'ver, proteger del sol',
@@ -4386,7 +4386,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/reloj-de-pulsera.webp',
-    definition: 'Reloj pequeño que se lleva atado a la muñeca.',
+    definition: 'Aparato pequeño con correa que se ata a la muñeca y marca las horas.',
     features: {
       category: 'clothing',
       function: 'medir el tiempo',
@@ -4563,7 +4563,7 @@ export const WORDS_ES: Word[] = [
     categories: ['vehicles'],
     language: 'es',
     image_url: '/images/words/moto.webp',
-    definition: 'Vehículo de dos ruedas con motor.',
+    definition: 'Vehículo de dos ruedas con manillar y sillín.',
     features: {
       category: 'vehicles',
       function: 'transporte',
@@ -4647,7 +4647,7 @@ export const WORDS_ES: Word[] = [
     categories: ['vehicles'],
     language: 'es',
     image_url: '/images/words/helicoptero.webp',
-    definition: 'Aeronave que se sostiene mediante hélices giratorias.',
+    definition: 'Aeronave que se sostiene en el aire gracias a un rotor giratorio.',
     features: {
       category: 'vehicles',
       function: 'volar verticalmente, rescate',
@@ -4799,7 +4799,7 @@ export const WORDS_ES: Word[] = [
     categories: ['vehicles', 'sports'],
     language: 'es',
     image_url: '/images/words/canoa.webp',
-    definition: 'Barca pequeña y estrecha que se mueve con remos.',
+    definition: 'Barca pequeña y estrecha que se impulsa con una pala.',
     features: {
       category: 'vehicles',
       function: 'navegar en ríos y lagos',
@@ -4822,7 +4822,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/velero.webp',
-    definition: 'Barco que se mueve con el viento usando velas.',
+    definition: 'Barco que navega impulsado por el viento con una lona grande.',
     features: {
       category: 'vehicles',
       function: 'navegar con el viento',
@@ -5152,7 +5152,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions', 'school'],
     language: 'es',
     image_url: '/images/words/profesor.webp',
-    definition: 'Profesional que enseña y educa a los alumnos.',
+    definition: 'Persona que enseña en una escuela a los alumnos.',
     features: {
       category: 'professions',
       function: 'enseñar, educar',
@@ -5299,7 +5299,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/electricista.webp',
-    definition: 'Profesional que instala y repara instalaciones eléctricas.',
+    definition: 'Persona que instala y repara cables, enchufes y luces.',
     features: {
       category: 'professions',
       function: 'instalar y reparar electricidad',
@@ -5341,7 +5341,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/pintor.webp',
-    definition: 'Profesional que pinta edificios o crea obras de arte.',
+    definition: 'Persona que decora paredes con brochas o hace cuadros.',
     features: {
       category: 'professions',
       function: 'pintar, decorar',
@@ -5362,7 +5362,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions', 'music'],
     language: 'es',
     image_url: '/images/words/musico.webp',
-    definition: 'Profesional que toca instrumentos o compone música.',
+    definition: 'Persona que toca un instrumento o compone canciones.',
     features: {
       category: 'professions',
       function: 'tocar música, componer',
@@ -5384,7 +5384,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/granjero.webp',
-    definition: 'Profesional que trabaja en una granja cultivando o criando animales.',
+    definition: 'Persona que vive en el campo y cuida cultivos y animales.',
     features: {
       category: 'professions',
       function: 'cultivar, criar animales',
@@ -5427,7 +5427,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/carnicero.webp',
-    definition: 'Persona que vende carne en la tienda.',
+    definition: 'Persona que corta y vende trozos de res, cerdo o pollo.',
     features: {
       category: 'professions',
       function: 'cortar y vender carne',
@@ -5448,7 +5448,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/jardinero.webp',
-    definition: 'Persona que cuida y mantiene los jardines.',
+    definition: 'Persona que cuida las plantas y el césped de un parque.',
     features: {
       category: 'professions',
       function: 'cuidar plantas y jardines',
@@ -5469,7 +5469,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/taxista.webp',
-    definition: 'Persona que conduce un taxi para transportar pasajeros.',
+    definition: 'Persona que conduce un automóvil con tarifa para llevar pasajeros.',
     features: {
       category: 'professions',
       function: 'transportar personas en taxi',
@@ -5491,7 +5491,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions', 'music'],
     language: 'es',
     image_url: '/images/words/cantante.webp',
-    definition: 'Persona que canta canciones como profesión.',
+    definition: 'Artista que interpreta canciones con su voz.',
     features: {
       category: 'professions',
       function: 'cantar, entretener con música',
@@ -5575,7 +5575,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/veterinario.webp',
-    definition: 'Médico que cura a los animales.',
+    definition: 'Persona que cura y cuida a los animales enfermos.',
     features: {
       category: 'professions',
       function: 'curar animales, cuidar su salud',
@@ -5644,7 +5644,7 @@ export const WORDS_ES: Word[] = [
     categories: ['colors'],
     language: 'es',
     image_url: '/images/words/verde.webp',
-    definition: 'Color de la hierba y las hojas de los árboles.',
+    definition: 'Color de las hojas en primavera.',
     features: {
       category: 'colors',
       function: 'describir objetos',
@@ -5994,7 +5994,7 @@ export const WORDS_ES: Word[] = [
     categories: ['actions'],
     language: 'es',
     image_url: '/images/words/escribir.webp',
-    definition: 'Acción de plasmar ideas en un medio escrito.',
+    definition: 'Acción de trazar letras con lápiz o bolígrafo.',
     features: {
       category: 'actions',
       function: 'plasmar ideas por escrito',
@@ -6533,7 +6533,7 @@ export const WORDS_ES: Word[] = [
     categories: ['nature', 'places'],
     language: 'es',
     image_url: '/images/words/playa.webp',
-    definition: 'Orilla del mar cubierta de arena.',
+    definition: 'Franja de tierra junto a las olas donde la gente se baña.',
     features: {
       category: 'nature',
       function: 'recreo, bañarse',
@@ -7138,7 +7138,7 @@ export const WORDS_ES: Word[] = [
     categories: ['nature', 'weather'],
     language: 'es',
     image_url: '/images/words/sol.webp',
-    definition: 'Estrella que ilumina y calienta la Tierra.',
+    definition: 'Astro brillante que ilumina y da calor a la Tierra.',
     features: {
       category: 'nature',
       function: 'iluminar, calentar',
@@ -7308,7 +7308,7 @@ export const WORDS_ES: Word[] = [
     categories: ['nature', 'places'],
     language: 'es',
     image_url: '/images/words/bosque.webp',
-    definition: 'Extensión de terreno cubierta de árboles.',
+    definition: 'Terreno extenso con muchos troncos y copas frondosas.',
     features: {
       category: 'nature',
       function: 'hábitat de animales, producir oxígeno',
@@ -7523,7 +7523,7 @@ export const WORDS_ES: Word[] = [
     categories: ['places', 'nature'],
     language: 'es',
     image_url: '/images/words/archipielago.webp',
-    definition: 'Grupo de islas cercanas entre sí.',
+    definition: 'Conjunto de tierras rodeadas de agua y próximas entre sí.',
     features: {
       category: 'places',
       function: 'territorio natural',
@@ -7590,7 +7590,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['weather'],
     language: 'es',
     image_url: '/images/words/eclipse.webp',
-    definition: 'Cuando la luna tapa el sol o la tierra tapa la luna.',
+    definition: 'Fenómeno en que un astro tapa la luz de otro.',
     features: {
       category: 'nature',
       function: 'evento natural',
@@ -7791,7 +7791,7 @@ export const WORDS_ES: Word[] = [
     categories: ['family'],
     language: 'es',
     image_url: '/images/words/esposo.webp',
-    definition: 'Hombre casado respecto de su esposa.',
+    definition: 'Hombre unido en matrimonio a una mujer.',
     features: {
       category: 'family',
       function: 'compañero de matrimonio',
@@ -7813,7 +7813,7 @@ export const WORDS_ES: Word[] = [
     categories: ['family'],
     language: 'es',
     image_url: '/images/words/esposa.webp',
-    definition: 'Mujer casada respecto de su esposo.',
+    definition: 'Mujer unida en matrimonio a un hombre.',
     features: {
       category: 'family',
       function: 'compañera de matrimonio',
@@ -7859,7 +7859,7 @@ export const WORDS_ES: Word[] = [
     categories: ['weather'],
     language: 'es',
     image_url: '/images/words/tormenta.webp',
-    definition: 'Fenómeno atmosférico violento con lluvia, viento y rayos.',
+    definition: 'Fenómeno violento del cielo, con rayos, viento fuerte y agua.',
     features: {
       category: 'weather',
       function: 'descarga eléctrica, lluvia intensa',
@@ -7903,7 +7903,7 @@ export const WORDS_ES: Word[] = [
     categories: ['weather'],
     language: 'es',
     image_url: '/images/words/arcoiris.webp',
-    definition: 'Arco de colores que aparece en el cielo tras la lluvia.',
+    definition: 'Franja curva de colores que aparece en el cielo después de la lluvia.',
     features: {
       category: 'weather',
       function: 'decoración del cielo',
@@ -8165,7 +8165,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/gemelo.webp',
     has_image: true,
-    definition: 'Hermano nacido del mismo parto que otro',
+    definition: 'Cada uno de dos niños nacidos en el mismo parto.',
     features: {
       category: 'family',
       function: 'Es un hermano del mismo parto',
@@ -8213,7 +8213,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/lima.webp',
     has_image: true,
-    definition: 'Herramienta de metal con rugosidad para limar o pulir',
+    definition: 'Herramienta estrecha de metal áspero para desgastar superficies.',
     features: {
       category: 'tools',
       function: 'Pule, alisa o desgasta superficies duras',
@@ -8424,7 +8424,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/cinta-metrica.webp',
     has_image: true,
-    definition: 'Cinta flexible con marcas de medición que se enrolla automáticamente',
+    definition: 'Tira flexible con marcas y números que se enrolla en su carcasa.',
     features: {
       category: 'tools',
       function: 'Mide longitudes de forma flexible',
@@ -8727,7 +8727,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/llovizna.webp',
     has_image: true,
-    definition: 'Lluvia muy fina y suave con gotas pequeñas',
+    definition: 'Agua que cae fina y suave, en gotas diminutas.',
     features: {
       category: 'weather',
       function: 'Es una precipitación de gotas muy finas y ligeras',
@@ -8775,7 +8775,7 @@ export const WORDS_ES: Word[] = [
     borderline: ['weather'],
     language: 'es',
     image_url: '/images/words/estacion.webp',
-    definition: 'Lugar donde paran los trenes o autobuses para recoger pasajeros',
+    definition: 'Lugar con andenes donde suben y bajan los viajeros.',
     features: {
       category: 'places',
       function: 'Punto de partida y llegada de trenes y autobuses',
@@ -9169,7 +9169,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/gafas-de-sol.webp',
     has_image: true,
-    definition: 'Gafas con cristales oscuros para proteger los ojos del sol',
+    definition: 'Lentes de cristal oscuro para proteger los ojos del brillo del día.',
     features: {
       category: 'clothing',
       function: 'Protegen los ojos de la luz solar intensa',
@@ -9240,7 +9240,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/moto-de-agua.webp',
     has_image: true,
-    definition: 'Embarcación pequeña con motor que se conduce sobre el agua',
+    definition: 'Vehículo acuático ligero con manillar que surca las olas.',
     features: {
       category: 'vehicles',
       function: 'Se desliza a gran velocidad sobre el agua',
@@ -9360,7 +9360,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/autobus-escolar.webp',
     has_image: true,
-    definition: 'Autobús que transporta estudiantes de casa a la escuela',
+    definition: 'Vehículo largo y amarillo que lleva niños al colegio.',
     features: {
       category: 'vehicles',
       function: 'Transporta niños y estudiantes al colegio',
@@ -9454,7 +9454,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/kayak.webp',
     has_image: true,
-    definition: 'Embarcación pequeña y estrecha que se impulsa con remo de doble pala',
+    definition: 'Embarcación estrecha que se impulsa con una pala de dos hojas.',
     features: {
       category: 'vehicles',
       function: 'Navega en aguas tranquilas o rápidos con remo de doble hoja',
@@ -9663,7 +9663,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/escritorio.webp',
     has_image: true,
-    definition: 'Mueble con superficie plana para escribir.',
+    definition: 'Mesa de trabajo con cajones para estudiar o leer.',
     features: {
       category: 'school',
       function: 'Se usa en la escuela para aprender.',
@@ -9779,7 +9779,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/calculadora.webp',
     has_image: true,
-    definition: 'Dispositivo para realizar cálculos matemáticos.',
+    definition: 'Aparato con teclas y pantalla para hacer operaciones con números.',
     features: {
       category: 'school',
       function: 'Se usa en la escuela para aprender.',
@@ -9942,7 +9942,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/balonmano.webp',
     has_image: true,
-    definition: 'Deporte de equipo en el que se lanza una pelota con la mano hacia la portería contraria',
+    definition: 'Deporte de equipo en el que se lanza una pelota con la mano a la portería.',
     features: { category: 'sports', function: 'se juega pasando y lanzando un balón con las manos', location: 'en un polideportivo o pista cubierta', properties: 'deporte de equipo con siete jugadores por bando', associations: 'portería, equipo, pelota, pista, lanzamiento' },
     phonetic: { first_sound: '/b/', syllables: 4, rhyming_word: 'hermano', first_phonemes: '/b/' },
     difficulty: 2,
@@ -10025,7 +10025,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/golf.webp',
     has_image: true,
-    definition: 'Deporte en el que se golpea una pequeña pelota para meterla en hoyos con el menor número de golpes',
+    definition: 'Deporte en el que se golpea una pelota con un palo para meterla en hoyos.',
     features: { category: 'sports', function: 'se juega golpeando una pelota con palos hasta meterla en un hoyo', location: 'en un campo de golf al aire libre con césped', properties: 'deporte de precisión con palos y pelota blanca pequeña', associations: 'palo, pelota, hoyo, césped, campo' },
     phonetic: { first_sound: '/ɡ/', syllables: 1, rhyming_word: 'golfo', first_phonemes: '/ɡ/' },
     difficulty: 1,
@@ -10077,7 +10077,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/remo.webp',
     has_image: true,
-    definition: 'Deporte acuático en el que se avanza en una barca moviendo remos con los brazos',
+    definition: 'Deporte acuático en una barca estrecha movida con palas.',
     features: { category: 'sports', function: 'se practica impulsando una embarcación con remos sobre el agua', location: 'en ríos, lagos o canales de remo', properties: 'deporte acuático que requiere fuerza en brazos y espalda', associations: 'barca, remo, agua, equipo, canale' },
     phonetic: { first_sound: '/r/', syllables: 2, rhyming_word: 'temo', first_phonemes: '/r/' },
     difficulty: 2,
@@ -10148,7 +10148,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/proyector.webp',
     has_image: true,
-    definition: 'Aparato que proyecta una imagen grande sobre una pared o pantalla blanca',
+    definition: 'Aparato que lanza una imagen grande sobre una pared o pantalla blanca.',
     features: { category: 'technology', function: 'proyecta vídeos e imágenes amplificadas sobre una superficie blanca', location: 'en aulas, salas de reuniones o en casa para cine', properties: 'aparato cuadrado con una lente que emite luz hacia una pared', associations: 'pantalla, luz, imagen, presentación, cine' },
     phonetic: { first_sound: '/p/', syllables: 3, rhyming_word: 'sector', first_phonemes: '/p/' },
     difficulty: 2,
@@ -10217,7 +10217,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/pila.webp',
     has_image: true,
-    definition: 'Pequeño cilindro que proporciona energía eléctrica a aparatos como el mando o el reloj',
+    definition: 'Cilindro pequeño que da energía a aparatos como el mando o el reloj.',
     features: { category: 'technology', function: 'proporciona energía eléctrica a aparatos pequeños como el mando', location: 'dentro del mando, el reloj o el juguete', properties: 'cilindro pequeño de metal con polo positivo y negativo', associations: 'energía, mando, reloj, recarga, metal' },
     phonetic: { first_sound: '/p/', syllables: 2, rhyming_word: 'fila', first_phonemes: '/p/' },
     difficulty: 1,
@@ -10373,7 +10373,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/balancin.webp',
     has_image: true,
-    definition: 'Juguete con forma de caballo montado sobre una base curva que se balancea',
+    definition: 'Juguete con forma de animal sobre una base curva que sube y baja.',
     features: { category: 'toys', function: 'se balancea hacia adelante y atrás montado sobre una base curva', location: 'en la habitación de los niños o en el cuarto de juegos', properties: 'figura de caballo de madera o plástico sobre una base curva', associations: 'caballo, madera, balanceo, niños, juego' },
     phonetic: { first_sound: '/b/', syllables: 3, rhyming_word: 'jardín', first_phonemes: '/b/' },
     difficulty: 1,
@@ -10391,7 +10391,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/castillo-de-arena.webp',
     has_image: true,
-    definition: 'Construcción hecha con arena húmeda en la playa con forma de fortaleza',
+    definition: 'Fortaleza de torres y muros hecha con granos húmedos en la orilla.',
     features: { category: 'toys', function: 'se construye con arena mojada y un cubo para formar torres', location: 'en la playa junto al mar', properties: 'estructura de arena con torres y muros que se deshace con el agua', associations: 'playa, arena, cubo, torres, mar' },
     phonetic: { first_sound: '/k/', syllables: 6, rhyming_word: 'faena', first_phonemes: '/k/' },
     difficulty: 1,
@@ -10565,7 +10565,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/palo-de-lluvia.webp',
     has_image: true,
-    definition: 'Tubo de madera largo que produce un sonido de lluvia al girarlo',
+    definition: 'Tubo de madera con semillas dentro que suena a agua al girarlo.',
     features: { category: 'toys', function: 'produce un sonido similar a la lluvia cuando se voltea lentamente', location: 'en el cuarto de juegos o en la clase de música', properties: 'tubo largo de madera o plástico lleno de semillas o piedritas', associations: 'lluvia, sonido, madera, instrumento, giro' },
     phonetic: { first_sound: '/p/', syllables: 5, rhyming_word: 'curia', first_phonemes: '/p/' },
     difficulty: 3,
@@ -10735,7 +10735,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/bongo.webp',
     has_image: true,
-    definition: 'Tambor pequeño formado por dos tambores unidos.',
+    definition: 'Instrumento de percusión con dos cuerpos huecos de madera unidos.',
     features: { category: 'music', function: 'Marcar el ritmo en música caribeña.', location: 'En agrupaciones musicales.', properties: 'Dos pequeños tambores unidos de diferentes tamaños.', associations: 'salsa, cuba, ritmo, percusión, mano' },
     phonetic: { first_sound: '/b/', syllables: 2, rhyming_word: 'mongó', first_phonemes: '/bo/' },
     difficulty: 1,
@@ -10923,7 +10923,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/pegamento.webp',
     has_image: true,
-    definition: 'Sustancia pegajosa para unir papel u otros materiales.',
+    definition: 'Sustancia que une papel u otros materiales al secarse.',
     features: { category: 'school', function: 'Pegar papeles y materiales.', location: 'En el estuche y la mochila.', properties: 'Líquido blanco o barra, pegajoso.', associations: 'cola, papel, manualidad, pegar, unir' },
     phonetic: { first_sound: '/p/', syllables: 4, rhyming_word: 'mento', first_phonemes: '/pe/' },
     difficulty: 1,

@@ -177,7 +177,8 @@
       sessionId = null;
       await endSession(id, accuracy, total);
 
-      await updateDifficultyAfterSession(exerciseType, accuracy);
+      // Nothing was asked (every photo failed to load): no level to move.
+      if (total > 0) await updateDifficultyAfterSession(exerciseType, accuracy);
     }
 
     // Update streak

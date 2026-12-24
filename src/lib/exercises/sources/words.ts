@@ -10,11 +10,7 @@ export function wordSource(words: readonly Word[]): ItemSource<Word, PhotoStimul
     items: words,
     returns: () => WORD_RETURNS,
     content: (word) => ({
-      prompt: {
-        key: classOf(word) === 'verb'
-          ? 'exercises.picture_naming.what_action'
-          : 'exercises.picture_naming.what_is_this',
-      },
+      prompt: { key: promptKeyOf(word) },
       stimulus: { kind: 'photo', url: word.image_url },
       cues: { meaning: word.definition, ...soundCue(word.word), answer: word.word },
     }),
@@ -30,6 +26,20 @@ export function wordSource(words: readonly Word[]): ItemSource<Word, PhotoStimul
         .map((other) => other.word);
     },
   };
+}
+
+/** What is asked of its picture: a verb is an action, a feeling an emotion, a colour its colour. */
+export function promptKeyOf(word: Word): string {
+  switch (classOf(word)) {
+    case 'verb':
+      return 'exercises.picture_naming.what_action';
+    case 'feeling':
+      return 'exercises.picture_naming.what_feeling';
+    default:
+      return word.categories.includes('colors')
+        ? 'exercises.picture_naming.what_colour'
+        : 'exercises.picture_naming.what_is_this';
+  }
 }
 
 /**

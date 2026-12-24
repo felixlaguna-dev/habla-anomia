@@ -1,6 +1,5 @@
 import type { ExerciseType } from '$lib/types';
 
-import PictureNamingExercise from './PictureNamingExercise.svelte';
 import SemanticFeaturesExercise from './SemanticFeaturesExercise.svelte';
 import PhonologicalCueingExercise from './PhonologicalCueingExercise.svelte';
 import CategorySortingExercise from './CategorySortingExercise.svelte';
@@ -14,7 +13,6 @@ import YesNoExercise from './YesNoExercise.svelte';
 import NamingExercise from './shared/NamingExercise.svelte';
 
 export {
-  PictureNamingExercise,
   SemanticFeaturesExercise,
   PhonologicalCueingExercise,
   CategorySortingExercise,
@@ -34,7 +32,7 @@ export {
  * exercises are added.
  */
 export const EXERCISE_COMPONENTS: Record<ExerciseType, any> = {
-  'picture-naming': PictureNamingExercise,
+  'picture-naming': NamingExercise,
   'semantic-features': SemanticFeaturesExercise,
   'phonological-cueing': PhonologicalCueingExercise,
   'category-sorting': CategorySortingExercise,

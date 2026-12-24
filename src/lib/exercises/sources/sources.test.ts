@@ -41,6 +41,14 @@ describe('the word source', () => {
     expect(words.returns(gato)).toEqual(['name', 'name']);
   });
 
+  it('asks of a verb its action, of a feeling its emotion and of a colour its colour', () => {
+    const promptOf = (word: Word) => say(words.content(word, 'name').prompt);
+    expect(promptOf(byWord('correr'))).toBe(es.exercises.picture_naming.what_action);
+    expect(promptOf(WORDS_ES.find((w) => w.categories.includes('emotions'))!)).toBe(es.exercises.picture_naming.what_feeling);
+    expect(promptOf(WORDS_ES.find((w) => w.categories.includes('colors'))!)).toBe(es.exercises.picture_naming.what_colour);
+    expect(promptOf(byWord('gato'))).toBe(es.exercises.picture_naming.what_is_this);
+  });
+
   it.each([
     ['pollo', 'gallina'], // synonym on one side only
     ['sombrero', 'gorra'],

@@ -5,6 +5,7 @@ import type { ReturnDirections } from '$lib/engine/session-queue';
 import type { Direction, Item } from '$lib/types';
 import type { FigureData } from '$lib/types/figure-types';
 import { firstSyllable, withoutArticle } from '$lib/utils/syllables';
+import type { Question } from '../questions';
 
 /** A sentence of the interface: an i18n key and its parameters. */
 export interface Message {
@@ -50,6 +51,11 @@ export interface ItemSource<T extends Item = Item, S extends Stimulus = Stimulus
    * that looks the same as another.
    */
   foilPool(item: T, direction: Direction, chosen?: readonly T[]): T[];
+  /**
+   * Questions that prime the naming trial of an item, asked over its stimulus
+   * before the first presentation (semantic features; later sound work, faces).
+   */
+  questions?(item: T): Question[];
 }
 
 /**

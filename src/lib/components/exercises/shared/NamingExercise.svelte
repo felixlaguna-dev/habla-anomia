@@ -17,6 +17,7 @@
     advanceDelay, announcementOf, automaticUtterance, gradeOfTrial, hasMoreHelp, openTrial, optionLabels,
     optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus, utteranceOf, type NamingTrial,
   } from '$lib/exercises/naming';
+  import { nextQuestion, quizOptionStates, quizStep, startQuiz, tapQuiz, type QuizState } from '$lib/exercises/questions';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { FigureStimulus, ItemSource, Message, PhotoStimulus, TextStimulus } from '$lib/exercises/sources/source';
   import { locale, t } from '$lib/i18n';
@@ -74,15 +75,31 @@
   let queue = $state.raw(createQueue(words, source.returns));
   /** The current item's photo could not be loaded: it cannot be asked. */
   let photoFailed = $state(false);
+  /** Questions that prime a naming trial: while one is up, the trial is not open yet. */
+  let quiz = $state.raw<QuizState | null>(null);
+  /** The stimulus the questions are asked over (the item's photo). */
+  let quizStimulus = $state.raw<Drawn | null>(null);
   let trial = $state.raw(openCurrent());
   let progress = $derived(queueProgress(queue));
   const results: Result[] = [];
   /** When the screen last changed, on the trial's clock. */
   let changedAt = performance.now();
 
+  /**
+   * Opens what the queue holds next: the questions that prime an item's naming
+   * (first presentations only), or the trial itself.
+   */
   function openCurrent(): Trial | undefined {
     photoFailed = false;
     const presentation = currentPresentation(queue);
+    const questions = presentation?.pass === 0 ? source.questions?.(presentation.item) : undefined;
+    if (presentation && questions?.length) {
+      quiz = startQuiz(questions);
+      quizStimulus = source.content(presentation.item, presentation.direction).stimulus;
+      return undefined;
+    }
+    quiz = null;
+    quizStimulus = null;
     return presentation && openTrial(presentation, source, level, performance.now());
   }
 
@@ -150,6 +167,8 @@
       speak(trial);
     } else {
       tts.cancel();
+      // The questions that prime the next item are on show: the session goes on.
+      if (quiz) return;
       const score = results.filter(({ correct }) => correct).length;
       // Nothing asked at all (no photo could be loaded): say so instead of scoring 0 of 0.
       const explanation = results.length === 0 ? { key: 'exercises.naming.photos_failed' } : undefined;
@@ -163,6 +182,37 @@
 
   function tapSkip() {
     if (!isStrayTap(changedAt, performance.now())) skip();
+  }
+
+  /** A beat to see the right option marked before the next question. */
+  const QUIZ_BEAT_MS = 700;
+
+  function quizTap(index: number) {
+    const now = performance.now();
+    if (!quiz || photoFailed || isStrayTap(changedAt, now)) return;
+    const next = tapQuiz(quiz, index);
+    if (next === quiz) return;
+    quiz = next;
+    changedAt = now;
+    playFeedback(next.settled);
+    if (next.settled) advanceTimer.schedule(advanceQuiz, QUIZ_BEAT_MS);
+  }
+
+  /** The next question, or the naming trial once they are over. */
+  function advanceQuiz() {
+    if (!quiz) return;
+    const next = nextQuestion(quiz);
+    changedAt = performance.now();
+    if (next) {
+      quiz = next;
+      return;
+    }
+    quiz = null;
+    const presentation = currentPresentation(queue);
+    if (!presentation) return;
+    trial = openTrial(presentation, source, level, performance.now());
+    speak(trial);
+    changedAt = performance.now();
   }
 
   /** Nothing to name without its picture: speech stops and the failure is shown. */
@@ -213,21 +263,31 @@
     else tapNext();
   }
 
-  let keyboardNavParams = $derived<KeyboardNavParams>({
-    getFeedbackState: () => 'none',
-    optionCount: trial?.state.phase === 'choose' ? trial.options.length : 0,
-    onSelectOption: (index) => act({ type: 'tap', index }),
-    onConfirm: doPrimary,
-    onToggleHint: trial && hasMoreHelp(trial) ? () => act({ type: 'cue' }) : undefined,
-    isActive: !!trial,
-  });
+  let keyboardNavParams = $derived<KeyboardNavParams>(
+    quiz
+      ? {
+          getFeedbackState: () => 'none',
+          optionCount: quizStep(quiz).options.length,
+          onSelectOption: (index) => quizTap(index),
+          onConfirm: () => {},
+          isActive: !photoFailed,
+        }
+      : {
+          getFeedbackState: () => 'none',
+          optionCount: trial?.state.phase === 'choose' ? trial.options.length : 0,
+          onSelectOption: (index) => act({ type: 'tap', index }),
+          onConfirm: doPrimary,
+          onToggleHint: trial && hasMoreHelp(trial) ? () => act({ type: 'cue' }) : undefined,
+          isActive: !!trial,
+        }
+  );
 
   // When the control in use goes away with the change, the focus moves to what
   // came in its place. What does not fit is scrolled to: the controls above all.
   let promptEl = $state<HTMLElement>();
   let controlsEl = $state<HTMLElement>();
   $effect(() => {
-    if (!trial || !controlsEl) return;
+    if (!(trial || quiz) || !controlsEl) return;
     const focused = document.activeElement;
     if (
       !focused || focused === document.body || focused.matches(':disabled') ||
@@ -274,24 +334,19 @@
   {/if}
 {/snippet}
 
-{#if trial}
-  {@const { state: { phase }, tiles, content: { prompt, stimulus } } = trial}
-  {@const utterance = utteranceOf(trial)}
+{#if trial || quiz}
   <ExerciseShell
     current={progressIndex(progress)}
     total={progress.total}
-    ariaLabel={textOf(prompt)}
+    ariaLabel={textOf(quiz ? quizStep(quiz).prompt : trial!.content.prompt)}
     {keyboardNavParams}
   >
-    <!-- The one thing read out by screen readers. What is on screen is not live:
-         it would be read twice, or not at all when it was already there. -->
-    <p class="sr-only" aria-live="polite" aria-atomic="true">
-      {photoFailed ? photoFailedText : announcementOf(trial).map(textOf).join('. ')}
-    </p>
-
     {#if photoFailed}
+      <!-- The one thing read out by screen readers. What is on screen is not live:
+           it would be read twice, or not at all when it was already there. -->
+      <p class="sr-only" aria-live="polite" aria-atomic="true">{photoFailedText}</p>
       <div class="trial">
-        <div class="stimulus">{@render drawing(stimulus)}</div>
+        <div class="stimulus">{@render drawing((quiz ? quizStimulus : trial!.content.stimulus)!)}</div>
         <div
           class="controls"
           role="group"
@@ -305,7 +360,37 @@
           <Button size="xl" fullWidth onclick={tapSkip}>{$t('common.next')}</Button>
         </div>
       </div>
-    {:else}
+    {:else if quiz}
+      {@const step = quizStep(quiz)}
+      <p class="sr-only" aria-live="polite" aria-atomic="true">{textOf(step.prompt)}</p>
+      <div class="prompt" bind:this={promptEl}>
+        <p class="fitted" style:--longest-word={longestWord(textOf(step.prompt))}>{textOf(step.prompt)}</p>
+        <SpeakButton onclick={() => listen(step.prompt)} />
+      </div>
+      <div class="trial">
+        {#if quizStimulus}<div class="stimulus">{@render drawing(quizStimulus)}</div>{/if}
+        <div
+          class="controls"
+          role="group"
+          aria-label={$t('exercises.naming.answer_area')}
+          tabindex="-1"
+          bind:this={controlsEl}
+        >
+          <!-- Feature values are phrases: two columns, one when a value is too wide for half a row. -->
+          <OptionGrid
+            options={step.options}
+            states={quizOptionStates(quiz)}
+            speakEnabled={speakButtonsEnabled}
+            twoColumns
+            onselect={(index) => quizTap(index)}
+            onspeak={listen}
+          />
+        </div>
+      </div>
+    {:else if trial}
+      {@const { state: { phase }, tiles, content: { prompt, stimulus } } = trial}
+      {@const utterance = utteranceOf(trial)}
+      <p class="sr-only" aria-live="polite" aria-atomic="true">{announcementOf(trial).map(textOf).join('. ')}</p>
     <div class="prompt" bind:this={promptEl}>
       <p class="fitted" style:--longest-word={longestWord(textOf(prompt))}>
         {#if progress.isReturn}<span class="return-label">{$t('exercises.naming.review')}</span>{/if}

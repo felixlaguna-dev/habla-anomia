@@ -16,10 +16,10 @@ const SOURCES: Record<string, ItemSource> = {
   spain: await figure(FIGURE_BANKS.spain),
   skeleton: await figure(FIGURE_BANKS.skeleton),
 };
-const startOf = (item: Item) => syllableSounds(withoutArticle(item.word))[0];
 
 describe.each(Object.entries(SOURCES))('foils for every item of %s', (name, source) => {
   const directions: Direction[] = name === 'words' ? ['name'] : ['name', 'place'];
+  const starts = new Map(source.items.map((item) => [item, syllableSounds(withoutArticle(item.word))[0]]));
   const cases = directions.flatMap((d) => [1, 3, 5].map((level) => [d, level] as const));
 
   it.each(cases)('%s direction, level %d', { timeout: 30_000 }, (direction, level) => {
@@ -27,9 +27,9 @@ describe.each(Object.entries(SOURCES))('foils for every item of %s', (name, sour
     for (const target of source.items) {
       const foils = buildFoils(target, source, level, direction, random);
       const message = `${target.word}: ${foils.map((f) => f.word).join()}`;
-      const start = startOf(target);
+      const start = starts.get(target);
       const pool = source.foilPool(target).filter(
-        (item) => direction === 'place' || startOf(item) !== start
+        (item) => direction === 'place' || starts.get(item) !== start
       );
       const isSemantic = (item: Item) => areRelated(item, target);
       const isPhonological = soundsLike(target);

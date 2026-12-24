@@ -6,7 +6,7 @@ import {
   normalizeCards,
   normalizeSession,
 } from './normalize';
-import type { Word, Attempt, Session, SpacedRepetitionEntry, AppSettings } from '$lib/types';
+import type { Word, Attempt, Session, SpacedRepetitionEntry, AppSettings, Person } from '$lib/types';
 
 export class HablaAnomiaDB extends Dexie {
   words!: Table<Word, string>;
@@ -14,6 +14,7 @@ export class HablaAnomiaDB extends Dexie {
   sessions!: Table<Session, number>;
   spacedRepetition!: Table<SpacedRepetitionEntry, number>;
   settings!: Table<{ key: string; value: any }, string>;
+  people!: Table<Person, string>;
 
   constructor() {
     super('habla-anomia');
@@ -61,6 +62,12 @@ export class HablaAnomiaDB extends Dexie {
       await rewrite('spacedRepetition', rows => normalizeCards(rows, new Date()));
       await rewrite('attempts', rows => rows.map(normalizeAttempt));
       await rewrite('sessions', rows => rows.map(normalizeSession));
+    });
+
+    // v5: the personal faces deck "Mi gente". Photos are blobs in the device's
+    // database and never leave it except through the user's own backup file.
+    this.version(5).stores({
+      people: 'id, created_at'
     });
   }
 }

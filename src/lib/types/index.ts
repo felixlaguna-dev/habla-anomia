@@ -31,7 +31,8 @@ export type ExerciseType =
   | 'yes-no'
   | 'world-map'
   | 'spain-map'
-  | 'skeleton';
+  | 'skeleton'
+  | 'faces';
 
 export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
 
@@ -217,6 +218,22 @@ export interface Session {
   accuracy: number;
   language: Language;
   exercise_types: ExerciseType[];
+}
+
+/**
+ * A person of the personal faces deck ("Mi gente"): a photo kept on the device
+ * and what the helper typed about it. The relation is both the person-knowledge
+ * question and the meaning cue of the name.
+ */
+export interface Person {
+  id: string;
+  name: string;
+  /** Relationship or occupation as the helper wrote it: "Tu hija", "Nieto", "Médico". */
+  relation: string;
+  /** For wrong names and relations of the same kind; unknown when absent. */
+  sex?: 'f' | 'm';
+  photo: Blob;
+  created_at: number;
 }
 
 /** One scheduler card per item and language. */

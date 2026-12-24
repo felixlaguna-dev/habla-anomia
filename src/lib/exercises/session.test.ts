@@ -3,7 +3,7 @@ import { resetDb } from '../../../tests/test-db';
 import { WORDS_ES } from '$lib/data/words-es';
 import { db } from '$lib/db/database';
 import { addDays } from '$lib/engine/spaced-repetition';
-import { hasCategorySpread, type ExerciseType, type Word, type SpacedRepetitionEntry } from '$lib/types';
+import { hasCategorySpread, type ExerciseType, type Word, type SpacedRepetitionEntry, type Person } from '$lib/types';
 import { EXERCISE_REGISTRY, getExerciseMeta } from './registry';
 import { FIGURE_BANKS } from './sources/figures';
 import { prepareFailureReviews, prepareSession } from './session';
@@ -16,12 +16,18 @@ const prepare = (type: ExerciseType, category?: string) =>
   prepareSession(getExerciseMeta(type)!, 'es', 10, category);
 const withCategory = (category: string) =>
   WORDS_ES.filter((w) => (w.categories as string[]).includes(category));
+const people = (n: number): Person[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `person-${i}`, name: `Nombre ${i}`, relation: 'Tu hija', sex: 'f',
+    photo: new Blob(['x'], { type: 'image/jpeg' }), created_at: i,
+  }));
 
 beforeAll(() => resetDb({ words: WORDS_ES }));
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
   await db.spacedRepetition.clear();
   await db.attempts.clear();
+  await db.people.clear();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -30,6 +36,8 @@ afterEach(() => {
 
 describe('prepareSession', () => {
   it.each(EXERCISE_REGISTRY.map((meta) => meta.type))('gives a new user a session of %s', async (type) => {
+    // Mi gente has no bank of its own: the helper adds the people.
+    if (type === 'faces') await db.people.bulkAdd(people(10));
     const { items, level } = await prepare(type);
     // Seven continents are all a beginner can be asked on the world map.
     expect(items).toHaveLength(type === 'world-map' ? 7 : 10);

@@ -1,6 +1,6 @@
 import { db } from '$lib/db/database';
 
-type TableName = 'words' | 'attempts' | 'sessions' | 'settings' | 'spacedRepetition';
+type TableName = 'words' | 'attempts' | 'sessions' | 'settings' | 'spacedRepetition' | 'people';
 type Seed = Partial<Record<TableName, readonly object[]>>;
 
 /**

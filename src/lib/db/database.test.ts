@@ -51,7 +51,7 @@ describe('upgrade from version 3', () => {
         v3Card('frozen', 120_000_000, new Date(NaN)),
       ],
     });
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(5);
     const row = (word_id: string, interval: number, next_review: Date) => ({
       word_id, interval, next_review, ease_factor: 2.5, language: 'es', id: expect.any(Number),
     });

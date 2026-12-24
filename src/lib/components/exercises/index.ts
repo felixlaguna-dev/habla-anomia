@@ -39,5 +39,6 @@ export const EXERCISE_COMPONENTS: Record<ExerciseType, any> = {
   'yes-no': YesNoExercise,
   'world-map': NamingExercise,
   'spain-map': NamingExercise,
-  'skeleton': NamingExercise
+  'skeleton': NamingExercise,
+  'faces': NamingExercise
 };

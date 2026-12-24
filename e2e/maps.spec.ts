@@ -453,9 +453,9 @@ for (const width of [360, 412]) {
         { key: 'text_size', value: textSize },
         { key: 'ui_language', value: 'eu' },
       ]);
-      for (const type of ['world-map', 'picture-naming']) {
+      for (const type of ['world-map', 'picture-naming', 'sentence-completion']) {
         await page.goto(`./exercises/${type}`, { waitUntil: 'domcontentloaded' });
-        // Both open on the same invitation to say the word before any option shows.
+        // All open on the same invitation to say the word before any option shows.
         const step = button(page, type === 'world-map' ? 'Ez zait ateratzen' : 'Badakit');
         await expect(step).toBeVisible();
         await page.waitForTimeout(SETTLE);

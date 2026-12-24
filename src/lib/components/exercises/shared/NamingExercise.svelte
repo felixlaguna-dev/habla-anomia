@@ -18,7 +18,7 @@
     optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus, utteranceOf, type NamingTrial,
   } from '$lib/exercises/naming';
   import { getExerciseMeta } from '$lib/exercises/registry';
-  import type { FigureStimulus, ItemSource, Message, PhotoStimulus } from '$lib/exercises/sources/source';
+  import type { FigureStimulus, ItemSource, Message, PhotoStimulus, TextStimulus } from '$lib/exercises/sources/source';
   import { locale, t } from '$lib/i18n';
   import type { ExerciseType, Item, Language } from '$lib/types';
   import { playFeedback } from '$lib/utils/feedback';
@@ -37,7 +37,7 @@
 
   type Result = { word: Item; correct: boolean };
   /** The kinds of stimulus this view draws: a new one here does not compile until it is drawn below. */
-  type Drawn = FigureStimulus | PhotoStimulus;
+  type Drawn = FigureStimulus | PhotoStimulus | TextStimulus;
   type Trial = NamingTrial<Drawn>;
   type Props = {
     exerciseType: ExerciseType;
@@ -267,6 +267,8 @@
         <img src={resolveImageUrl(stimulus.url)} alt="" onerror={photoError} />
       {/if}
     </div>
+  {:else if stimulus.kind === 'text'}
+    <p class="text-stimulus">{stimulus.text}</p>
   {:else}
     {cannotDraw(stimulus)}
   {/if}
@@ -434,6 +436,19 @@
     width: 100%;
     --figure-min-height: 0;
     --figure-max-height: clamp(130px, 100dvh - 35rem, 46dvh);
+  }
+
+  /* A sentence with a gap: one readable paragraph where the picture would be. */
+  .text-stimulus {
+    margin: 0 auto;
+    max-width: 100%;
+    padding: var(--space-sm);
+    font-size: var(--font-size-2xl);
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   /* The photos are square (512 x 512) and fill the same box in every phase: the

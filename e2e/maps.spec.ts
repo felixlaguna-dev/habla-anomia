@@ -453,13 +453,16 @@ for (const width of [360, 412]) {
         { key: 'text_size', value: textSize },
         { key: 'ui_language', value: 'eu' },
       ]);
-      for (const type of ['world-map', 'picture-naming', 'sentence-completion']) {
+      for (const type of ['world-map', 'picture-naming', 'sentence-completion', 'semantic-features']) {
         await page.goto(`./exercises/${type}`, { waitUntil: 'domcontentloaded' });
-        // All open on the same invitation to say the word before any option shows.
-        const step = button(page, type === 'world-map' ? 'Ez zait ateratzen' : 'Badakit');
-        await expect(step).toBeVisible();
-        await page.waitForTimeout(SETTLE);
-        await step.click();
+        if (type !== 'semantic-features') {
+          // These open on the invitation to say the word before any option shows;
+          // semantic features opens on its first feature question.
+          const step = button(page, type === 'world-map' ? 'Ez zait ateratzen' : 'Badakit');
+          await expect(step).toBeVisible();
+          await page.waitForTimeout(SETTLE);
+          await step.click();
+        }
         await expect(options(page).first()).toBeVisible();
         const clipped = await page.locator('.option-card, .option-button, .attempt-button').evaluateAll((els) =>
           els

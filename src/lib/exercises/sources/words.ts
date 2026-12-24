@@ -1,9 +1,20 @@
 import { WORD_RETURNS } from '$lib/engine/session-queue';
-import type { Word } from '$lib/types';
+import type { SemanticFeatures, Word } from '$lib/types';
+import type { Question } from '../questions';
 import { nameKey, soundCue, type ItemSource, type PhotoStimulus, type TextStimulus } from './source';
 
-/** What the patient is shown of a word: its photo, or the sentence with the word missing. */
-export type WordFraming = 'photo' | 'sentence';
+/**
+ * What the patient is shown of a word: its photo, the sentence with the word
+ * missing, or its photo after three questions about what it is like.
+ */
+export type WordFraming = 'photo' | 'sentence' | 'semantic';
+
+/** The fields asked about before naming in semantic features: the three that single a word out most. */
+export const FEATURE_QUESTIONS: readonly { field: keyof Pick<SemanticFeatures, 'function' | 'properties' | 'associations'>; prompt: string }[] = [
+  { field: 'function', prompt: 'exercises.semantic_features.function_prompt' },
+  { field: 'properties', prompt: 'exercises.semantic_features.properties_prompt' },
+  { field: 'associations', prompt: 'exercises.semantic_features.associations_prompt' },
+];
 
 /** The word bank: name the photo, or the word that completes the sentence. */
 export function wordSource(
@@ -26,11 +37,21 @@ export function wordSource(
         };
       }
       return {
-        prompt: { key: promptKeyOf(word) },
+        prompt: {
+          key: framing === 'semantic' ? 'exercises.semantic_features.now_name_it' : promptKeyOf(word),
+        },
         stimulus: { kind: 'photo', url: word.image_url },
         cues,
       };
     },
+    ...(framing === 'semantic' && {
+      questions: (word: Word): Question[] =>
+        FEATURE_QUESTIONS.map(({ field, prompt }) => ({
+          prompt: { key: prompt },
+          answer: word.features[field],
+          wrong: otherValues(words, word, field),
+        })),
+    }),
     foilPool: (word) => {
       const target = answersOf(word);
       return candidates
@@ -44,6 +65,30 @@ export function wordSource(
     },
   };
 }
+
+/**
+ * Three other words' values of the same field: words of the same category first
+ * (their values are the plausible confusions), then the rest of the bank. The
+ * starting point depends on the word, so different words meet different wrongs.
+ */
+function otherValues(bank: readonly Word[], word: Word, field: keyof SemanticFeatures): string[] {
+  const seen = new Set([word.features[field].trim().toLowerCase()]);
+  const kindred = (other: Word) => other.categories.some((c) => word.categories.includes(c));
+  const offset = hashCode(word.id) % bank.length;
+  const ordered = [...bank.slice(offset), ...bank.slice(0, offset)].filter((other) => other.id !== word.id);
+  const out: string[] = [];
+  for (const other of [...ordered.filter(kindred), ...ordered.filter((other) => !kindred(other))]) {
+    const value = other.features[field].trim();
+    const key = value.toLowerCase();
+    if (!value || seen.has(key)) continue;
+    seen.add(key);
+    out.push(value);
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
+const hashCode = (text: string) => [...text].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
 
 /** What is asked of its picture: a verb is an action, a feeling an emotion, a colour its colour. */
 export function promptKeyOf(word: Word): string {

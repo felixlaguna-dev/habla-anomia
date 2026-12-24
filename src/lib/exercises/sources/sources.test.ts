@@ -51,6 +51,30 @@ describe('the word source', () => {
     expect(() => sentences.content({ ...perro, sentence: '' }, 'name')).toThrow(/no sentence/);
   });
 
+  it('with the semantic framing asks the three feature questions over the photo, then names it', () => {
+    const semantic = wordSource(WORDS_ES, 'semantic');
+    const perro = byWord('perro');
+    const { prompt, stimulus, cues } = semantic.content(perro, 'name');
+    expect(say(prompt)).toBe(es.exercises.semantic_features.now_name_it);
+    expect(stimulus).toEqual({ kind: 'photo', url: perro.image_url });
+    expect(cues).toEqual({ meaning: perro.definition, sound: 'pe', answer: 'perro' });
+    const questions = semantic.questions!(perro);
+    expect(questions.map((q) => say(q.prompt as Message))).toEqual([
+      es.exercises.semantic_features.function_prompt,
+      es.exercises.semantic_features.properties_prompt,
+      es.exercises.semantic_features.associations_prompt,
+    ]);
+    expect(questions.map((q) => q.answer)).toEqual([
+      perro.features.function, perro.features.properties, perro.features.associations,
+    ]);
+    for (const q of questions) {
+      expect(q.wrong).toHaveLength(3);
+      expect(new Set([q.answer, ...q.wrong].map((v) => v.trim().toLowerCase())).size, q.answer).toBe(4);
+    }
+    expect(wordSource(WORDS_ES).questions).toBeUndefined();
+    expect(wordSource(WORDS_ES, 'sentence').questions).toBeUndefined();
+  });
+
   it('asks of a verb its action, of a feeling its emotion and of a colour its colour', () => {
     const promptOf = (word: Word) => say(words.content(word, 'name').prompt);
     expect(promptOf(byWord('correr'))).toBe(es.exercises.picture_naming.what_action);

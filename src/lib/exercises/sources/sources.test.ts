@@ -41,6 +41,16 @@ describe('the word source', () => {
     expect(words.returns(gato)).toEqual(['name', 'name']);
   });
 
+  it('with the sentence framing shows the sentence with its gap, and the same cues', () => {
+    const sentences = wordSource(WORDS_ES, 'sentence');
+    const perro = byWord('perro');
+    const { prompt, stimulus, cues } = sentences.content(perro, 'name');
+    expect(say(prompt)).toBe(es.exercises.sentence_completion.fill_blank);
+    expect(stimulus).toEqual({ kind: 'text', text: 'El _____ juega en el parque con su pelota.' });
+    expect(cues).toEqual({ meaning: perro.definition, sound: 'pe', answer: 'perro' });
+    expect(() => sentences.content({ ...perro, sentence: '' }, 'name')).toThrow(/no sentence/);
+  });
+
   it('asks of a verb its action, of a feeling its emotion and of a colour its colour', () => {
     const promptOf = (word: Word) => say(words.content(word, 'name').prompt);
     expect(promptOf(byWord('correr'))).toBe(es.exercises.picture_naming.what_action);

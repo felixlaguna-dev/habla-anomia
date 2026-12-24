@@ -5,7 +5,7 @@ import type { ExerciseType, Item, Language, Word } from '$lib/types';
 import { wordHasImage } from '$lib/types';
 import { FIGURE_BANKS, figureSource, type FigureBank } from './figures';
 import type { ItemSource } from './source';
-import { classOf, wordSource } from './words';
+import { classOf, wordSource, type WordFraming } from './words';
 
 export interface ExerciseContent {
   source: ItemSource;
@@ -14,8 +14,8 @@ export interface ExerciseContent {
 }
 type Loader = (language: Language) => Promise<ExerciseContent>;
 
-const words = (canUse: (word: Word) => boolean): Loader => async (language) => {
-  const source = wordSource(await db.words.where('language').equals(language).toArray());
+const words = (canUse: (word: Word) => boolean, framing?: WordFraming): Loader => async (language) => {
+  const source = wordSource(await db.words.where('language').equals(language).toArray(), framing);
   return { source, usable: source.items.filter(canUse) };
 };
 
@@ -35,7 +35,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   // no wrong word of the same class to put on the board.
   'generative-naming': words((word) => classOf(word) === 'other'),
   'word-matching': words(anyWord),
-  'sentence-completion': words((word) => !!word.sentence),
+  'sentence-completion': words((word) => !!word.sentence, 'sentence'),
   'opposites-synonyms': words((word) => !!word.opposite),
   'odd-one-out': words(wordHasImage),
   'listen-choose': words(wordHasImage),

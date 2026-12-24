@@ -5,7 +5,6 @@ import PhonologicalCueingExercise from './PhonologicalCueingExercise.svelte';
 import CategorySortingExercise from './CategorySortingExercise.svelte';
 import GenerativeNamingExercise from './GenerativeNamingExercise.svelte';
 import WordMatchingExercise from './WordMatchingExercise.svelte';
-import SentenceCompletionExercise from './SentenceCompletionExercise.svelte';
 import OppositesSynonymsExercise from './OppositesSynonymsExercise.svelte';
 import OddOneOutExercise from './OddOneOutExercise.svelte';
 import ListenChooseExercise from './ListenChooseExercise.svelte';
@@ -18,7 +17,6 @@ export {
   CategorySortingExercise,
   GenerativeNamingExercise,
   WordMatchingExercise,
-  SentenceCompletionExercise,
   OppositesSynonymsExercise,
   OddOneOutExercise,
   ListenChooseExercise,
@@ -38,7 +36,7 @@ export const EXERCISE_COMPONENTS: Record<ExerciseType, any> = {
   'category-sorting': CategorySortingExercise,
   'generative-naming': GenerativeNamingExercise,
   'word-matching': WordMatchingExercise,
-  'sentence-completion': SentenceCompletionExercise,
+  'sentence-completion': NamingExercise,
   'opposites-synonyms': OppositesSynonymsExercise,
   'odd-one-out': OddOneOutExercise,
   'listen-choose': ListenChooseExercise,

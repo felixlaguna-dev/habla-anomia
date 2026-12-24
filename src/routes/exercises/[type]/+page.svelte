@@ -329,7 +329,15 @@
   {:else}
     <div class="error-container">
       <span class="error-icon" aria-hidden="true">😕</span>
-      <p class="error-message">{$t(loadFailed ? 'common.load_failed' : 'common.no_words')}</p>
+      {#if exerciseType === 'faces' && !loadFailed}
+        <!-- Mi gente is filled in by the helper on its own page. -->
+        <p class="error-message">{$t('people.empty')}</p>
+        <button class="retry-btn" onclick={() => goto(`${base}/people`)}>
+          {$t('people.add')}
+        </button>
+      {:else}
+        <p class="error-message">{$t(loadFailed ? 'common.load_failed' : 'common.no_words')}</p>
+      {/if}
       <button class="retry-btn" onclick={() => goto(`${base}/`)}>
         ↩ {$t('common.back')}
       </button>

@@ -1,9 +1,10 @@
 // Where each exercise gets its items from, and which of them it can use.
 
 import { db } from '$lib/db/database';
-import type { ExerciseType, Item, Language, Word } from '$lib/types';
+import type { ExerciseType, Item, Language, Person, Word } from '$lib/types';
 import { wordHasImage } from '$lib/types';
 import { FIGURE_BANKS, figureSource, type FigureBank } from './figures';
+import { peopleSource } from './people';
 import type { ItemSource } from './source';
 import { classOf, wordSource, type WordFraming } from './words';
 
@@ -21,6 +22,22 @@ const words = (canUse: (word: Word) => boolean, framing?: WordFraming): Loader =
 
 const figures = (bank: FigureBank): Loader => async (language) => {
   const source = figureSource(bank, await bank.loadFigure(), language);
+  return { source, usable: source.items };
+};
+
+/** The personal faces deck: photos are blobs in the device's database, shown as object URLs. */
+const faces: Loader = async () => {
+  const people = await db.people.toArray();
+  const urls = new Map<string, string>();
+  const photoUrl = (person: Person) => {
+    let url = urls.get(person.id);
+    if (!url) {
+      url = URL.createObjectURL(person.photo);
+      urls.set(person.id, url);
+    }
+    return url;
+  };
+  const source = peopleSource(people, photoUrl) as ItemSource;
   return { source, usable: source.items };
 };
 
@@ -43,6 +60,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'world-map': figures(FIGURE_BANKS.world),
   'spain-map': figures(FIGURE_BANKS.spain),
   'skeleton': figures(FIGURE_BANKS.skeleton),
+  'faces': faces,
 };
 
 export const loadContent = (type: ExerciseType, language: Language): Promise<ExerciseContent> =>

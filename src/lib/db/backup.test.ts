@@ -183,6 +183,7 @@ describe('the summary shown before restoring', () => {
       exportedAt: new Date(v3Export.exportedAt),
       sessions: 2,
       items: 3,
+      people: 0,
     });
   });
 
@@ -192,13 +193,16 @@ describe('the summary shown before restoring', () => {
         delete f.exportedAt;
         f.attempts = f.sessions = f.spacedRepetition = [];
       })
-    ).toEqual({ exportedAt: undefined, sessions: 0, items: 0 });
+    ).toEqual({ exportedAt: undefined, sessions: 0, items: 0, people: 0 });
   });
 });
 
 describe('a file that is not a valid backup', () => {
   const everyTable = (value: unknown): [string, Edit][] =>
-    ['attempts', 'sessions', 'spacedRepetition', 'settings'].map((t) => [`${t}: ${JSON.stringify(value)}`, (f) => (f[t] = value)]);
+    ['attempts', 'sessions', 'spacedRepetition', 'settings', 'people']
+      // Files from before the faces deck have no people key at all: that is valid.
+      .filter((t) => !(t === 'people' && value === undefined))
+      .map((t) => [`${t}: ${JSON.stringify(value)}`, (f) => (f[t] = value)]);
 
   it.each<[string, Edit]>([
     ...[[{}], [5], ['abc'], [null], [[]], undefined, {}, 'x'].flatMap(everyTable),
@@ -247,4 +251,52 @@ describe('a restore that fails half way', () => {
       expect(await contents()).toEqual(before);
     }
   );
+});
+
+describe('the people of Mi gente in a backup', () => {
+  const PHOTO = [0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10];
+  const photo = () => new Blob([new Uint8Array(PHOTO)], { type: 'image/jpeg' });
+  const person = (id: string, name: string) => ({
+    id, name, relation: 'Tu hija', sex: 'f' as const, photo: photo(), created_at: 5,
+  });
+
+  it('exports their photos inside the file and restores them on another device', async () => {
+    await db.people.put(person('person-a', 'María'));
+    const text = JSON.stringify(await exportBackup());
+    const file = JSON.parse(text);
+    expect(file.people).toHaveLength(1);
+    expect(file.people[0].photo).toMatch(/^data:image\/jpeg;base64,/);
+    expect(summarizeBackup(parseBackup(text)!)).toMatchObject({ people: 1 });
+
+    await resetDb({ people: [person('person-x', 'Otro')] });
+    await restoreText(text);
+    const restored = await db.people.toArray();
+    expect(restored.map((p) => [p.id, p.name, p.relation, p.sex])).toEqual([['person-a', 'María', 'Tu hija', 'f']]);
+    expect(restored[0].photo).toBeInstanceOf(Blob);
+    expect(restored[0].photo.type).toBe('image/jpeg');
+    expect([...new Uint8Array(await restored[0].photo.arrayBuffer())]).toEqual(PHOTO);
+  });
+
+  it('leaves Mi gente empty when a file from before faces is restored', async () => {
+    await db.people.put(person('person-a', 'María'));
+    expect(parseBackup(fileText())!.people).toEqual([]);
+    await restoreText(fileText());
+    expect(await db.people.count()).toBe(0);
+  });
+
+  it('rejects a person whose photo is not an image or who misses a field', async () => {
+    await db.people.put(person('person-a', 'María'));
+    const base = JSON.parse(JSON.stringify(await exportBackup()));
+    const broken = (edit: (p: any) => void) => {
+      const file = structuredClone(base);
+      edit(file.people[0]);
+      return parseBackup(JSON.stringify(file));
+    };
+    expect(broken((p) => (p.photo = 'not-a-photo'))).toBeNull();
+    expect(broken((p) => (p.photo = 'data:text/plain;base64,aGk='))).toBeNull();
+    expect(broken((p) => delete p.name)).toBeNull();
+    expect(broken((p) => (p.sex = 'x'))).toBeNull();
+    expect(broken((p) => (p.created_at = 'ayer'))).toBeNull();
+    expect(broken((p) => (p.sex = undefined))).not.toBeNull();
+  });
 });

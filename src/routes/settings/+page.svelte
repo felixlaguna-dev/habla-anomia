@@ -20,8 +20,10 @@
   let pendingBackup = $state.raw<BackupFile | null>(null);
   let backupSummary = $derived.by(() => {
     if (!pendingBackup) return '';
-    const { exportedAt, sessions, items } = summarizeBackup(pendingBackup);
-    const counts = $t('settings.restore_counts', { sessions: String(sessions), items: String(items) });
+    const { exportedAt, sessions, items, people } = summarizeBackup(pendingBackup);
+    const counts = people > 0
+      ? $t('settings.restore_counts_people', { sessions: String(sessions), items: String(items), people: String(people) })
+      : $t('settings.restore_counts', { sessions: String(sessions), items: String(items) });
     if (!exportedAt) return counts;
     return `${$t('settings.restore_date', { date: formatDate(exportedAt, $locale, true) })} · ${counts}`;
   });
@@ -187,6 +189,7 @@
       await db.attempts.clear();
       await db.sessions.clear();
       await db.spacedRepetition.clear();
+      await db.people.clear();
       await db.settings.delete(FORMERLY_MASTERED_KEY);
       showToast($t('settings.data_deleted'));
     } catch (e) {
@@ -509,12 +512,17 @@
       <div class="card-section">
         <h2 class="card-heading">{$t('settings.data')}</h2>
 
+        <p class="backup-note">{$t('settings.export_photos_note')}</p>
+
         <div class="data-buttons">
           <Button variant="secondary" fullWidth onclick={handleExport} aria-label={$t('progress.export')}>
             {$t('progress.export')}
           </Button>
           <Button variant="secondary" fullWidth onclick={handleImport} aria-label={$t('progress.import')}>
             {$t('progress.import')}
+          </Button>
+          <Button variant="secondary" fullWidth onclick={() => goto(`${base}/people`)} aria-label={$t('settings.people_link')}>
+            {$t('settings.people_link')}
           </Button>
           <button
             class="delete-data-btn"
@@ -1019,6 +1027,12 @@
   }
 
   /* Data buttons */
+  .backup-note {
+    color: var(--text-dim);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-sm);
+  }
+
   .data-buttons {
     display: flex;
     flex-direction: column;

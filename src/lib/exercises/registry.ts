@@ -147,6 +147,13 @@ export const EXERCISE_REGISTRY: ExerciseMeta[] = [
     i18nKey: 'skeleton',
     icon: 'M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z',
     color: 'var(--exercise-skeleton)'
+  },
+  {
+    type: 'faces',
+    trialKind: 'naming',
+    i18nKey: 'faces',
+    icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9 10h.01 M15 10h.01 M8.5 15a4.5 4.5 0 0 0 7 0',
+    color: 'var(--exercise-faces)'
   }
 ];
 

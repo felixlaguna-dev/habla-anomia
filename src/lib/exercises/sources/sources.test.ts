@@ -100,7 +100,13 @@ describe('the figures source', () => {
     expect(whereabouts(spain, 'province-bi')).toBe('Comunidad: País Vasco');
     expect(whereabouts(spain, 'capital-province-bi')).toBe('Comunidad: País Vasco');
     expect(whereabouts(world, 'continent-asia')).toBeUndefined();
-    expect(whereabouts(skeleton, 'bone-tibia')).toBeUndefined();
+  });
+
+  it('helps with the description of an entity that has one, in the language of the names', async () => {
+    const meaning = (source: ItemSource) => source.content(find(source, 'bone-cranium'), 'name').cues.meaning;
+    expect(meaning(skeleton)).toBe('Protege el cerebro');
+    expect(meaning(await load(FIGURE_BANKS.skeleton, 'ca'))).toBe('Protegeix el cervell');
+    expect(skeleton.items.every((i) => typeof skeleton.content(i, 'name').cues.meaning === 'string')).toBe(true);
   });
 
   it('names items and prompts in the language asked for', async () => {
@@ -118,7 +124,7 @@ describe('the figures source', () => {
           if (stimulus.kind !== 'figure') throw new Error(`${it.id} is not in a figure`);
           expect(stimulus.regions.length, it.id).toBeGreaterThan(0);
           expect(say(stimulus.label)).toMatch(/resaltada$/);
-          if (cues.meaning) expect(say(cues.meaning as Message), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
+          if (typeof cues.meaning === 'object') expect(say(cues.meaning), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
           expect(cues.answer, it.id).toBe(it.word);
         }
       }

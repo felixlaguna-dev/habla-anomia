@@ -297,13 +297,14 @@ export async function getTodaysFailedIds(
 }
 
 /**
- * Count distinct words practiced (any attempt, correct or incorrect) in the
- * last `days` days.
+ * Count distinct words of the bank practiced (any attempt, correct or incorrect)
+ * in the last `days` days. Map entities and bones are not words.
  */
-export function countDistinctWords(attempts: readonly Attempt[], days: number): number {
+export async function countDistinctWords(attempts: readonly Attempt[], days: number): Promise<number> {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days + 1);
   startDate.setHours(0, 0, 0, 0);
 
-  return new Set(attempts.filter(a => a.timestamp >= startDate).map(a => a.word_id)).size;
+  const ids = new Set(attempts.filter(a => a.timestamp >= startDate).map(a => a.word_id));
+  return db.words.where('id').anyOf([...ids]).count();
 }

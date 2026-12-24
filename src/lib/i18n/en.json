@@ -200,14 +200,19 @@
       "prompt_capital": "What is the capital of {name}?",
       "figure_label": "Map of Spain with one region highlighted"
     },
-    "figures": {
+    "skeleton": {
+      "name": "The bones",
+      "short_name": "Bones",
+      "description": "Name the bones of the skeleton",
       "prompt_bone": "Which bone is highlighted?",
+      "figure_label": "Skeleton with one region highlighted"
+    },
+    "figures": {
       "prompt_place": "Find: {name}",
       "belongs_to": {
         "continent": "Continent: {name}",
         "community": "Community: {name}"
-      },
-      "skeleton_label": "Skeleton with one region highlighted"
+      }
     },
     "hints_used": "{used} of {total} used",
     "hints_legend": "Hints used: {used} of {total}"
@@ -371,6 +376,7 @@
     "license": "License",
     "license_value": "Open source",
     "credits": "Made with ❤️ for people with aphasia and anomia. Built with SvelteKit and open web technologies.",
+    "skeleton_credit": "Skeleton illustration: Mariana Ruiz Villarreal (LadyofHats), no-labels version by Mikael Häggström. Public domain, via Wikimedia Commons. Modified.",
     "privacy_note": "All your data stays on your device. Nothing is sent to the internet.",
     "version": "Version"
   },

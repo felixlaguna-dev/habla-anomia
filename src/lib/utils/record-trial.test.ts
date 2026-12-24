@@ -51,7 +51,7 @@ const record = (exerciseType: ExerciseType, evidence: TrialInput['evidence'], ex
   recordTrial({ itemId: 'gato', exerciseType, language: 'es', response: 'gato', evidence, ...extra });
 
 // Written out, not read from the registry: this list is the specification.
-const NAMING: ExerciseType[] = ['picture-naming', 'sentence-completion', 'world-map', 'spain-map'];
+const NAMING: ExerciseType[] = ['picture-naming', 'sentence-completion', 'world-map', 'spain-map', 'skeleton'];
 const PRIMED: ExerciseType[] = ['semantic-features', 'phonological-cueing'];
 const CHOICE: ExerciseType[] = [
   'category-sorting',
@@ -87,7 +87,7 @@ describe('trials that are not naming never touch a card', () => {
     }
   });
 
-  it.each(['world-map', 'spain-map'] as const)('a place trial in %s', async (type) => {
+  it.each(['world-map', 'spain-map', 'skeleton'] as const)('a place trial in %s', async (type) => {
     for (const evidence of [chosen, { ...chosen, firstTapCorrect: false }, named, tapped(true), tapped(false)]) {
       await seed(card(0));
       const before = await cards();

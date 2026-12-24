@@ -140,6 +140,13 @@ export const EXERCISE_REGISTRY: ExerciseMeta[] = [
     i18nKey: 'spain_map',
     icon: 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
     color: 'var(--exercise-spain-map)'
+  },
+  {
+    type: 'skeleton',
+    trialKind: 'naming',
+    i18nKey: 'skeleton',
+    icon: 'M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z',
+    color: 'var(--exercise-skeleton)'
   }
 ];
 

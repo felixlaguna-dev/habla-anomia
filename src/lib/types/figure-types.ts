@@ -3,7 +3,7 @@
 import type { Language } from '$lib/types';
 export type { Language } from '$lib/types';
 
-/** The four app locales. A missing locale falls back to `es` (baked by `n()` in geo-data.ts). */
+/** A text in the four app locales. A missing locale falls back to `es` (baked by `n()` in geo-data.ts). */
 export type LocaleNames = Record<Language, string>;
 
 export type GeoKind =
@@ -39,6 +39,11 @@ export interface FigureEntity<Kind extends string> {
    * also correct in another ("ulna" for cúbito). Absent when there are none.
    */
   acceptedNames?: string[];
+  /**
+   * What helps to retrieve the name: what it does or where it is. Without one,
+   * the help is the entity it belongs to.
+   */
+  description?: LocaleNames;
 }
 
 /**
@@ -52,7 +57,7 @@ export interface FigureEntity<Kind extends string> {
 export type GeoEntity = FigureEntity<GeoKind>;
 
 /** One askable bone. Its body region is the figure view that frames it (see `viewsShowing`). */
-export type BoneEntity = FigureEntity<'bone'>;
+export type BoneEntity = FigureEntity<'bone'> & { description: LocaleNames };
 
 /**
  * Region paths keyed by region id (e.g. 'esp', 'femur'). Regions of one layer

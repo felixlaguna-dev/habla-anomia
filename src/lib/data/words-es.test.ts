@@ -95,13 +95,27 @@ describe('WORDS_ES dataset integrity', () => {
     expect(bad, `duplicate words:\n${bad.join('\n')}`).toHaveLength(0);
   });
 
-  it('no definition contains its own word', () => {
-    // Accent- and case-insensitive; whole words only ("sol" is fine in "solar").
+  it('no definition gives its own word away, nor a derived form or an accepted name', () => {
+    // Accent- and case-insensitive. A derived form shares the first four letters
+    // of a name token ("lavar" for lavadora, "cabeza" for cabello); an accepted
+    // name counts as itself with an ending ("ventanas", "cocinar").
     const tokens = (s: string) =>
-      ` ${(s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ')} `;
-    const bad = WORDS_ES
-      .filter(w => tokens(w.definition).includes(tokens(w.word)))
-      .map(w => `${w.id} "${w.word}": ${w.definition}`);
+      s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const bad: string[] = [];
+    for (const w of WORDS_ES) {
+      const def = tokens(w.definition);
+      for (const t of tokens(w.word).filter((t) => t.length >= 3)) {
+        const stem = t.slice(0, 4);
+        const hit = def.find((x) => x.startsWith(stem));
+        if (hit) bad.push(`${w.id} "${w.word}": "${hit}" in "${w.definition}"`);
+      }
+      for (const name of w.accepted_names ?? []) {
+        for (const t of tokens(name).filter((t) => t.length >= 3)) {
+          const hit = def.find((x) => x === t || x.startsWith(t));
+          if (hit) bad.push(`${w.id} "${w.word}" accepted "${name}": "${hit}" in "${w.definition}"`);
+        }
+      }
+    }
     expect(bad, `definitions giving the answer away:\n${bad.join('\n')}`).toHaveLength(0);
   });
 

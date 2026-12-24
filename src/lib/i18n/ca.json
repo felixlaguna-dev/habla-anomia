@@ -49,7 +49,9 @@
       "tap_this_drawing": "Toca aquest dibuix",
       "option": "Opció {number}",
       "review": "Repàs",
-      "answer_area": "La teva resposta"
+      "answer_area": "La teva resposta",
+      "photo_failed": "No s'ha pogut carregar la foto. Aquest element no compta; pots seguir quan vulguis.",
+      "photos_failed": "No s'ha pogut carregar cap foto."
     },
     "picture_naming": {
       "name": "Anomenar imatges",
@@ -57,6 +59,8 @@
       "description": "Mira la imatge i digues o escriu què és",
       "what_is_this": "Què és això?",
       "what_action": "Quina acció és aquesta?",
+      "what_feeling": "Quina emoció és aquesta?",
+      "what_colour": "Quin color és aquest?",
       "hint": "Pista",
       "hints": {
         "category": "Categoria: {value}",

@@ -87,6 +87,16 @@ export function advanceQueue<T>(queue: SessionQueue<T>, grade: Grade | null): Se
   };
 }
 
+/**
+ * Drops the current presentation without a grade: the question could not be
+ * shown (a photo that failed to load), so the item is neither recorded nor
+ * brought back; it is simply left for the next session.
+ */
+export function skipCurrent<T>(queue: SessionQueue<T>): SessionQueue<T> {
+  const [, ...rest] = queue.upcoming;
+  return { ...queue, upcoming: rest };
+}
+
 export interface QueueProgress {
   /** First presentations completed; returns never move it. */
   readonly done: number;

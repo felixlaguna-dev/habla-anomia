@@ -8,19 +8,23 @@
   // exercises/naming.ts.
   import { onMount } from 'svelte';
   import Button from '$lib/components/ui/Button.svelte';
-  import { advanceQueue, createQueue, currentPresentation, queueProgress } from '$lib/engine/session-queue';
+  import {
+    advanceQueue, createQueue, currentPresentation, queueProgress, skipCurrent,
+    type SessionQueue,
+  } from '$lib/engine/session-queue';
   import { evidenceOf, stepTrial, type RevealState, type TrialEvent } from '$lib/engine/trial';
   import {
     advanceDelay, announcementOf, automaticUtterance, gradeOfTrial, hasMoreHelp, openTrial, optionLabels,
     optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus, utteranceOf, type NamingTrial,
   } from '$lib/exercises/naming';
   import { getExerciseMeta } from '$lib/exercises/registry';
-  import type { FigureStimulus, ItemSource, Message } from '$lib/exercises/sources/source';
+  import type { FigureStimulus, ItemSource, Message, PhotoStimulus } from '$lib/exercises/sources/source';
   import { locale, t } from '$lib/i18n';
   import type { ExerciseType, Item, Language } from '$lib/types';
   import { playFeedback } from '$lib/utils/feedback';
   import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
   import { longestWord } from '$lib/utils/longest-word';
+  import { resolveImageUrl } from '$lib/utils/paths';
   import { recordTrial } from '$lib/utils/record-trial';
   import { isStrayTap } from '$lib/utils/stray-tap';
   import { createCancellableTimer } from '$lib/utils/timer';
@@ -33,7 +37,7 @@
 
   type Result = { word: Item; correct: boolean };
   /** The kinds of stimulus this view draws: a new one here does not compile until it is drawn below. */
-  type Drawn = FigureStimulus;
+  type Drawn = FigureStimulus | PhotoStimulus;
   type Trial = NamingTrial<Drawn>;
   type Props = {
     exerciseType: ExerciseType;
@@ -51,7 +55,7 @@
      */
     speakButtonsEnabled?: boolean;
     /** First presentations only: returns are practice. */
-    oncomplete?: (results: { score: number; total: number; details: Result[] }) => void;
+    oncomplete?: (results: { score: number; total: number; details: Result[]; explanation?: Message }) => void;
   };
 
   let {
@@ -68,6 +72,8 @@
 
   // --- Session ---
   let queue = $state.raw(createQueue(words, source.returns));
+  /** The current item's photo could not be loaded: it cannot be asked. */
+  let photoFailed = $state(false);
   let trial = $state.raw(openCurrent());
   let progress = $derived(queueProgress(queue));
   const results: Result[] = [];
@@ -75,13 +81,14 @@
   let changedAt = performance.now();
 
   function openCurrent(): Trial | undefined {
+    photoFailed = false;
     const presentation = currentPresentation(queue);
     return presentation && openTrial(presentation, source, level, performance.now());
   }
 
   function act(event: TrialEvent) {
     const now = performance.now();
-    if (!trial || isStrayTap(changedAt, now)) return;
+    if (!trial || photoFailed || isStrayTap(changedAt, now)) return;
     const state = stepTrial(trial.state, event, now);
     if (state === trial.state) return;
     trial = { ...trial, state };
@@ -122,9 +129,21 @@
   }
 
   function next() {
-    if (!trial) return;
+    if (trial) go(advanceQueue(queue, gradeOfTrial(trial)));
+  }
+
+  /**
+   * The photo could not be loaded, so the item cannot be asked: the trial is
+   * dropped, neither recorded nor counted, and its card stays due for the next
+   * session.
+   */
+  function skip() {
+    if (trial) go(skipCurrent(queue));
+  }
+
+  function go(nextQueue: SessionQueue<Item>) {
     advanceTimer.clear();
-    queue = advanceQueue(queue, gradeOfTrial(trial));
+    queue = nextQueue;
     trial = openCurrent();
     changedAt = performance.now();
     if (trial) {
@@ -132,12 +151,24 @@
     } else {
       tts.cancel();
       const score = results.filter(({ correct }) => correct).length;
-      oncomplete?.({ score, total: results.length, details: results });
+      // Nothing asked at all (no photo could be loaded): say so instead of scoring 0 of 0.
+      const explanation = results.length === 0 ? { key: 'exercises.naming.photos_failed' } : undefined;
+      oncomplete?.({ score, total: results.length, details: results, explanation });
     }
   }
 
   function tapNext() {
     if (!isStrayTap(changedAt, performance.now())) next();
+  }
+
+  function tapSkip() {
+    if (!isStrayTap(changedAt, performance.now())) skip();
+  }
+
+  /** Nothing to name without its picture: speech stops and the failure is shown. */
+  function photoError() {
+    photoFailed = true;
+    tts.cancel();
   }
 
   // --- Speech ---
@@ -154,6 +185,7 @@
   $effect(() => tts.setVoiceUri(ttsVoiceUri));
 
   const textOf = (text: string | Message) => (typeof text === 'string' ? text : $t(text.key, text.params));
+  const photoFailedText = $derived($t('exercises.naming.photo_failed'));
   const say = (text: string | Message, after?: Promise<void>) =>
     tts.say(textOf(text), speechLangFor(typeof text === 'string' ? language : $locale), after);
 
@@ -167,11 +199,15 @@
   const accent = getExerciseMeta(exerciseType)!.color;
 
   /** For the kinds of stimulus that sources may give but `Drawn` leaves out. */
-  function cannotDraw(kind: never): never {
-    throw new Error(`NamingExercise cannot draw a ${kind} yet`);
+  function cannotDraw(stimulus: never): never {
+    throw new Error(`NamingExercise cannot draw this stimulus: ${JSON.stringify(stimulus)}`);
   }
 
   function doPrimary() {
+    if (photoFailed) {
+      tapSkip();
+      return;
+    }
     const event = trial && primaryEvent(trial);
     if (event) act(event);
     else tapNext();
@@ -223,8 +259,16 @@
       figureLabel={textOf(stimulus.label)}
       {accent}
     />
+  {:else if stimulus.kind === 'photo'}
+    <div class="photo">
+      {#if photoFailed}
+        <span class="photo-missing" aria-hidden="true">📷</span>
+      {:else}
+        <img src={resolveImageUrl(stimulus.url)} alt="" onerror={photoError} />
+      {/if}
+    </div>
   {:else}
-    {cannotDraw(stimulus.kind)}
+    {cannotDraw(stimulus)}
   {/if}
 {/snippet}
 
@@ -239,8 +283,27 @@
   >
     <!-- The one thing read out by screen readers. What is on screen is not live:
          it would be read twice, or not at all when it was already there. -->
-    <p class="sr-only" aria-live="polite" aria-atomic="true">{announcementOf(trial).map(textOf).join('. ')}</p>
+    <p class="sr-only" aria-live="polite" aria-atomic="true">
+      {photoFailed ? photoFailedText : announcementOf(trial).map(textOf).join('. ')}
+    </p>
 
+    {#if photoFailed}
+      <div class="trial">
+        <div class="stimulus">{@render drawing(stimulus)}</div>
+        <div
+          class="controls"
+          role="group"
+          aria-label={$t('exercises.naming.answer_area')}
+          tabindex="-1"
+          bind:this={controlsEl}
+        >
+          <div class="panel photo-failed">
+            <p><span class="text fitted" style:--longest-word={longestWord(photoFailedText)}>{photoFailedText}</span></p>
+          </div>
+          <Button size="xl" fullWidth onclick={tapSkip}>{$t('common.next')}</Button>
+        </div>
+      </div>
+    {:else}
     <div class="prompt" bind:this={promptEl}>
       <p class="fitted" style:--longest-word={longestWord(textOf(prompt))}>
         {#if progress.isReturn}<span class="return-label">{$t('exercises.naming.review')}</span>{/if}
@@ -310,6 +373,7 @@
         {/if}
       </div>
     </div>
+    {/if}
   </ExerciseShell>
 {:else if words.length === 0}
   <div class="exercise-error">
@@ -370,6 +434,37 @@
     width: 100%;
     --figure-min-height: 0;
     --figure-max-height: clamp(130px, 100dvh - 35rem, 46dvh);
+  }
+
+  /* The photos are square (512 x 512) and fill the same box in every phase: the
+     height comes from the stimulus room, not from what is shown beside it. */
+  .photo {
+    width: min(100%, var(--figure-max-height));
+    aspect-ratio: 1;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .photo-missing {
+    font-size: var(--font-size-2xl);
+  }
+
+  .photo-failed {
+    grid-area: auto;
+    min-height: 60px;
   }
 
   .controls {

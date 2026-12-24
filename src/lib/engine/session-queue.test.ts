@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   FIGURE_RETURNS, WORD_RETURNS,
-  advanceQueue, createQueue, currentPresentation, queueProgress,
+  advanceQueue, createQueue, currentPresentation, queueProgress, skipCurrent,
   type Presentation, type ReturnDirections, type SessionQueue,
 } from './session-queue';
 import type { Grade } from './grading';
@@ -125,6 +125,26 @@ describe('session queue rules', () => {
 
   it('is finished from the start when there are no items', () => {
     expect(currentPresentation(createQueue([], () => WORD_RETURNS))).toBeUndefined();
+  });
+
+  it('drops the current presentation when it cannot be asked, without a return', () => {
+    const queue = createQueue(items(6), () => WORD_RETURNS);
+    const after = skipCurrent(queue);
+    expect(after.upcoming.map(label)).toEqual(['2', '3', '4', '5', '6']);
+    expect(after.total).toBe(6);
+    expect(after.returningItemsLeft).toBe(queue.returningItemsLeft);
+    expect(queueProgress(after)).toEqual({ done: 1, total: 6, isReturn: false });
+  });
+
+  it('skips a return without giving the item another', () => {
+    let queue = createQueue(items(5), () => WORD_RETURNS);
+    queue = advanceQueue(queue, 'lapse'); // 1 comes back after four others
+    queue = advanceQueue(queue, 'full');
+    queue = advanceQueue(queue, 'full');
+    queue = advanceQueue(queue, 'full');
+    queue = advanceQueue(queue, 'full');
+    expect(label(queue.upcoming[0])).toBe('1name1');
+    expect(skipCurrent(queue).upcoming).toEqual([]);
   });
 
   it('rejects repeated items', () => {

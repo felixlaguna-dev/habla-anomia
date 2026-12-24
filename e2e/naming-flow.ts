@@ -47,6 +47,7 @@ export async function installSpeech(page: Page, supported: boolean) {
         return current !== null;
       },
       speak(utterance: any) {
+        if (utterance.volume === 0) return; // the blank that unlocks speech on an iPhone
         said.push(utterance.text);
         current = utterance;
         utterance.onstart?.();

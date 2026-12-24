@@ -43,8 +43,11 @@
       "not_have": "It won't come",
       "hint": "Hint",
       "choose": "Choose the word",
+      "choose_drawing": "Choose the picture",
       "starts_with": "It starts with",
       "tap_this": "Tap this word",
+      "tap_this_drawing": "Tap this picture",
+      "option": "Option {number}",
       "review": "Review",
       "answer_area": "Your answer"
     },

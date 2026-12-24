@@ -21,6 +21,9 @@ export default defineConfig({
     video: 'retain-on-failure',
     actionTimeout: 8_000,
     navigationTimeout: 15_000,
+    // Headless Chrome here stalls for seconds when the page builds its
+    // AudioContext (the first chime); with audio output off it does not.
+    launchOptions: { args: ['--disable-audio-output'] },
   },
   projects: [
     {

@@ -128,12 +128,13 @@
 </div>
 
 <style>
-  /* Callers that show figures in small tiles set --figure-min-height and
-     --figure-max-height; the fallbacks are the size of a figure on its own. */
+  /* Callers that show figures in small tiles set --figure-min-height,
+     --figure-max-height and --figure-border; the fallbacks are the look of a
+     figure on its own. */
   .figure {
     width: 100%;
     background: var(--surface-2);
-    border: 2px solid var(--border);
+    border: var(--figure-border, 2px solid var(--border));
     border-radius: var(--radius-lg);
     padding: var(--space-xs);
     box-sizing: border-box;

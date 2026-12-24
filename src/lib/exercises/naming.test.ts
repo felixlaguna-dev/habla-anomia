@@ -2,24 +2,26 @@ import { describe, it, expect } from 'vitest';
 import { seededRandom } from '../../../tests/random';
 import { advanceQueue, createQueue, queueProgress, WORD_RETURNS } from '$lib/engine/session-queue';
 import { stepTrial, type TrialEvent } from '$lib/engine/trial';
-import type { Item } from '$lib/types';
+import type { Direction, Item } from '$lib/types';
 import {
-  advanceDelay, announcementOf, gradeOfTrial, hasMoreHelp, isStrayTap, longestWord, openTrial, optionStates,
-  panelOf, panelsOf, primaryEvent, progressIndex, utteranceOf, type NamingTrial,
+  advanceDelay, announcementOf, automaticUtterance, gradeOfTrial, hasMoreHelp, isStrayTap, longestWord, openTrial, optionLabels,
+  optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus, utteranceOf, type NamingTrial,
 } from './naming';
 import type { Content, ItemSource } from './sources/source';
 
 const item = (word: string): Item => ({ id: word, word, difficulty: 1, categories: [word] });
 const ITEMS = ['Ávila', 'Burgos', 'Soria', 'Teruel', 'Lugo'].map(item);
 const MEANING = { key: 'some.cue', params: { name: 'x' } };
+const meaningOf = (word: string) => (word === ITEMS[0].word ? MEANING : { ...MEANING, params: { name: word } });
 
+/** The meaning, if any, is that of the first item: the others have their own. */
 const sourceWith = (cues: Partial<Content['cues']>): ItemSource => ({
   items: ITEMS,
-  returns: WORD_RETURNS,
+  returns: () => WORD_RETURNS,
   content: ({ word }) => ({
     prompt: { key: 'some.prompt' },
     stimulus: { kind: 'text', text: '?' },
-    cues: { ...cues, answer: word },
+    cues: { ...cues, ...(cues.meaning && { meaning: meaningOf(word) }), answer: word },
   }),
   foilPool: ({ id }) => ITEMS.filter((other) => other.id !== id),
 });
@@ -81,6 +83,58 @@ describe.each([
   it('offers help while there is some', () => expect(hasMoreHelp(now)).toBe(enter === CUE));
 });
 
+describe('a meaning that every option shares', () => {
+  const [target, ...foils] = ITEMS.slice(0, 4);
+  const hintsWith = (meanings: Content['cues']['meaning'][], direction: Direction, sound?: string) => {
+    const source: ItemSource = {
+      ...FULL,
+      content: (option) => ({
+        prompt: { key: 'some.prompt' },
+        stimulus: { kind: 'text', text: '?' },
+        cues: { meaning: meanings[ITEMS.indexOf(option)], sound, answer: option.word },
+      }),
+      foilPool: () => foils,
+    };
+    return [...openTrial({ item: target, direction, pass: 0 }, source, 3, 0).state.setup.hints];
+  };
+  const same = () => ({ key: 'some.cue', params: { name: 'x' } }); // equal, not identical
+  const other = { key: 'some.cue', params: { name: 'y' } };
+
+  it('is no help, so it is left out: sound is next for a name, the answer for a place', () => {
+    expect(hintsWith([same(), same(), same(), same()], 'name', 'Á')).toEqual(['sound']);
+    expect(hintsWith([same(), same(), same(), same()], 'place')).toEqual([]);
+    expect(hintsWith(['a', 'a', 'a', 'a'], 'name')).toEqual([]);
+  });
+
+  it('stays as soon as one option has another, or none', () => {
+    expect(hintsWith([same(), same(), same(), other], 'name', 'Á')).toEqual(['meaning', 'sound']);
+    expect(hintsWith([same(), same(), other, same()], 'place')).toEqual(['meaning']);
+    expect(hintsWith([same(), same(), same(), undefined], 'place')).toEqual(['meaning']);
+  });
+});
+
+it('without a meaning to tell them apart, a mistake with a place shows the answer', () => {
+  const alike: ItemSource = {
+    ...FULL,
+    content: ({ word }) => ({
+      prompt: { key: 'some.where' }, stimulus: { kind: 'text', text: word }, cues: { meaning: MEANING, answer: word },
+    }),
+  };
+  const place = openTrial({ item: ITEMS[0], direction: 'place', pass: 1 }, alike, 3, 0, seededRandom(2));
+  const missed = play(place, tap(place.state.setup.answerIndex === 0 ? 1 : 0));
+  expect(panelOf(missed).kind).toBe('answer');
+  expect(panelsOf(place).map(({ kind }) => kind)).toEqual(['instruction', 'answer']);
+});
+
+it('speaks by itself only with the speak buttons on; what can be listened to stays', () => {
+  const states = [play(trial, NOT), play(trial, NOT, CUE), play(trial, HAVE, tap(answer))];
+  for (const state of states) {
+    expect(utteranceOf(state)).toBeDefined();
+    expect(automaticUtterance(state, true)).toEqual(utteranceOf(state));
+    expect(automaticUtterance(state, false)).toBeUndefined();
+  }
+});
+
 it('writes the syllable as the word has it, and says it without the accent', () => {
   const show = (sound: string) => {
     const now = play(open(sourceWith({ sound })), NOT);
@@ -137,10 +191,66 @@ describe('announcementOf', () => {
   });
 });
 
-it('a place trial goes straight to the options', () => {
-  const place = openTrial({ item: ITEMS[0], direction: 'place', pass: 1 }, FULL, 3, 0);
-  expect(place.state.phase).toBe('choose');
-  expect(gradeOfTrial(play(place, tap(place.state.setup.answerIndex)))).toBeNull();
+describe('a place trial', () => {
+  const source: ItemSource = {
+    ...FULL,
+    content: ({ word }) => ({
+      prompt: { key: 'some.where' },
+      stimulus: { kind: 'text', text: word },
+      cues: { meaning: meaningOf(word), answer: word },
+      drawOption: (option) => ({ kind: 'text', text: `drawing of ${option.word}` }),
+    }),
+  };
+  const place = openTrial({ item: ITEMS[0], direction: 'place', pass: 1 }, source, 3, 0, seededRandom(2));
+  const right = place.state.setup.answerIndex;
+  const wrong = right === 0 ? 1 : 0;
+  const option = (index: number) => ({ key: 'exercises.naming.option', params: { number: String(index + 1) } });
+
+  it('goes straight to the options, drawn by the source', () => {
+    expect(place.state.phase).toBe('choose');
+    expect(place.tiles).toEqual(place.options.map(({ word }) => ({ kind: 'text', text: `drawing of ${word}` })));
+    expect(trial.tiles).toBeUndefined();
+  });
+
+  it('shows what it asks for only once it has been found', () => {
+    expect(showsStimulus(place)).toBe(false);
+    expect(showsStimulus(play(place, CUE, CUE))).toBe(false);
+    expect(showsStimulus(play(place, tap(right)))).toBe(true);
+    expect(showsStimulus(trial)).toBe(true);
+    expect(showsStimulus(play(trial, HAVE))).toBe(true);
+  });
+
+  it('names the options by their number, not to give the answer away', () => {
+    expect(optionLabels(place)).toEqual([0, 1, 2, 3].map(option));
+    expect(optionLabels(trial)).toEqual(trial.options.map(({ word }) => word));
+  });
+
+  it('opens by saying its question, and announces it as a return', () => {
+    expect(utteranceOf(place)).toEqual({ key: 'some.where' });
+    expect(automaticUtterance(place, false)).toBeUndefined();
+    expect(announcementOf(place)).toEqual([
+      { key: 'exercises.naming.review' }, { key: 'some.where' }, { key: 'exercises.naming.choose_drawing' },
+    ]);
+  });
+
+  it('helps with the meaning, then with the answer, told by its number', () => {
+    const once = play(place, tap(wrong));
+    expect(utteranceOf(once)).toEqual(MEANING);
+    expect(announcementOf(once)).toEqual([MEANING]);
+    const twice = play(once, CUE);
+    expect(panelOf(twice)).toEqual({
+      kind: 'answer', lead: { key: 'exercises.naming.tap_this_drawing' }, text: 'Ávila',
+    });
+    expect(utteranceOf(twice)).toBe('Ávila');
+    expect(announcementOf(twice)).toEqual([{ key: 'exercises.naming.tap_this_drawing' }, option(right)]);
+    expect(panelsOf(place).map(({ kind }) => kind)).toEqual(['instruction', 'meaning', 'answer']);
+  });
+
+  it('ends on the name and has no grade, so it waits to be left', () => {
+    const over = play(place, tap(right));
+    expect([panelOf(over).kind, utteranceOf(over), announcementOf(over)]).toEqual(['word', 'Ávila', ['Ávila']]);
+    expect(gradeOfTrial(over)).toBeNull();
+  });
 });
 
 describe('optionStates', () => {
@@ -160,7 +270,7 @@ describe('optionStates', () => {
 });
 
 it('progress counts first presentations: a return stays at the last new item', () => {
-  let queue = createQueue([...ITEMS, item('Jaén')], WORD_RETURNS);
+  let queue = createQueue([...ITEMS, item('Jaén')], () => WORD_RETURNS);
   const shown: string[] = [];
   while (queue.upcoming.length > 0) {
     const { isReturn } = queueProgress(queue);

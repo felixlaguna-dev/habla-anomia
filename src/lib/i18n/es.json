@@ -43,8 +43,11 @@
       "not_have": "No me sale",
       "hint": "Pista",
       "choose": "Elige la palabra",
+      "choose_drawing": "Elige el dibujo",
       "starts_with": "Empieza por",
       "tap_this": "Toca esta palabra",
+      "tap_this_drawing": "Toca este dibujo",
+      "option": "Opción {number}",
       "review": "Repaso",
       "answer_area": "Tu respuesta"
     },

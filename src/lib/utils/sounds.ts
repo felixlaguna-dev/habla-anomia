@@ -26,11 +26,27 @@ function getContext(): AudioContext | null {
   }
 }
 
+let ctxAsked = false;
+
+/**
+ * Build the audio context inside the page's first tap rather than inside the
+ * first chime. Creating it can stall for a moment (seconds, in a headless test
+ * browser on a machine without sound output), and the first chime always comes
+ * right after an answer, where such a stall lands on the patient and can eat
+ * the chime. Safe to call any number of times.
+ */
+export function unlockSoundOnFirstTap(): void {
+  if (ctxAsked || typeof window === 'undefined') return;
+  ctxAsked = true;
+  window.addEventListener('click', () => getContext(), { capture: true, once: true });
+}
+
 /**
  * Re-read `sound_enabled` from the DB and cache it. Call once when an exercise
  * mounts so the setting is current for the whole session without per-tap reads.
  */
 export async function refreshSoundSetting(): Promise<void> {
+  unlockSoundOnFirstTap();
   try {
     const settings = await getAllSettings();
     cachedSoundEnabled = settings?.sound_enabled ?? true;

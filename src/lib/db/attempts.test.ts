@@ -11,6 +11,7 @@ import {
   getLastPracticeDate,
   getPlaceAccuracyByExercise,
   getRecentFirstTries,
+  getTodaysFailedIds,
 } from './attempts';
 
 const attempt = (over: Partial<Attempt>): Attempt => ({
@@ -59,9 +60,15 @@ it('practised words are those of the bank, each once, within the days asked for'
   expect(await countDistinctWords([attempt({ word_id: 'bone-femur', exercise_type: 'skeleton' })], 30)).toBe(0);
 });
 
-it('place-finding has its own accuracy', async () => {
+it('place-finding has its own accuracy, which counts returns: places are only asked for then', async () => {
   const [row] = await getPlaceAccuracyByExercise('es');
-  expect(row).toMatchObject({ exercise_type: 'world-map', correct: 2, total: 3 });
+  expect(row).toMatchObject({ exercise_type: 'world-map', correct: 3, total: 4 });
+  await resetDb({ words: [], attempts: [
+    attempt({ correct: false, direction: 'name' }),
+    attempt({ direction: 'place', repeat: true }),
+    attempt({ correct: false, direction: 'place', repeat: true }),
+  ] });
+  expect(await getPlaceAccuracyByExercise('es')).toEqual([{ exercise_type: 'world-map', ...half }]);
 });
 
 it('recent attempts come newest first, before the count is applied', async () => {
@@ -89,4 +96,28 @@ it('the last practice ignores other languages and attempts dated after now', asy
     ],
   });
   expect(await getLastPracticeDate('es')).toEqual(past);
+});
+
+describe("today's failures are about naming", () => {
+  const at = (minutesAgo: number, over: Partial<Attempt>) =>
+    attempt({ timestamp: new Date(new Date().setHours(12, 0, 0, 0) - minutesAgo * 60_000), direction: 'name', ...over });
+  const failed = async (...attempts: Attempt[]) => {
+    await resetDb({ words: [], attempts });
+    return [...((await getTodaysFailedIds('es')).get('world-map') ?? [])];
+  };
+  const missed = at(3, { correct: false });
+
+  it('a found place does not clear one, naming the item does', async () => {
+    const found = at(2, { direction: 'place', repeat: true });
+    expect(await failed(missed, found)).toEqual(['gato']);
+    expect(await failed(missed, found, at(1, { repeat: true }))).toEqual([]);
+  });
+
+  it('a place that was not found does not make one', async () => {
+    expect(await failed(at(3, {}), at(2, { direction: 'place', correct: false }))).toEqual([]);
+  });
+
+  it('attempts without a direction are about the name', async () => {
+    expect(await failed(at(3, { correct: false, direction: undefined }))).toEqual(['gato']);
+  });
 });

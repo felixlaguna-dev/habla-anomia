@@ -37,8 +37,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 56px;
+    min-height: 56px;
     padding: 4px 8px;
     background: transparent;
     border: none;
@@ -68,6 +68,12 @@
 
   .icon {
     font-size: 1.4rem;
+  }
+
+  /* Inside something larger, which is itself the thing to tap. */
+  .inline {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .inline .icon {

@@ -168,9 +168,12 @@ export async function getAccuracyByExercise(
   return accuracyByExercise(before ? attempts.filter(a => a.timestamp < before) : attempts);
 }
 
-/** {@link getAccuracyByExercise} for place-finding trials: "where is it?". */
+/**
+ * {@link getAccuracyByExercise} for place-finding trials: "where is it?". Returns
+ * count: a place is only ever asked for when its item comes back.
+ */
 export async function getPlaceAccuracyByExercise(language: Language): Promise<ExerciseAccuracy[]> {
-  return groupByExercise((await getAttempts(language)).filter(a => a.direction === 'place' && !a.repeat));
+  return groupByExercise((await getAttempts(language)).filter(a => a.direction === 'place'));
 }
 
 /** Accuracy grouped by exercise type, best first. */
@@ -255,6 +258,7 @@ export function accuracyOverTime(
  * today for that type was incorrect. Items that were later answered correctly
  * (in a retry or a new session) are excluded — only still-failing ones
  * surface so the review card disappears once everything is cleared.
+ * Failures are about naming: finding the item's place neither makes nor clears one.
  */
 export async function getTodaysFailedIds(
   language: Language
@@ -267,7 +271,7 @@ export async function getTodaysFailedIds(
   const attempts = await db.attempts
     .where('language')
     .equals(language)
-    .filter(a => a.timestamp >= todayStart && a.timestamp <= todayEnd)
+    .filter(a => a.direction !== 'place' && a.timestamp >= todayStart && a.timestamp <= todayEnd)
     .toArray();
 
   // Track the latest attempt per (word_id, exercise_type). Dexie's filter

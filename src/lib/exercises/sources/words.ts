@@ -8,7 +8,7 @@ export function wordSource(words: readonly Word[]): ItemSource<Word, PhotoStimul
   const candidates = words.map((word) => ({ word, ...answersOf(word) }));
   return {
     items: words,
-    returns: WORD_RETURNS,
+    returns: () => WORD_RETURNS,
     content: (word) => ({
       prompt: {
         key: classOf(word) === 'verb'

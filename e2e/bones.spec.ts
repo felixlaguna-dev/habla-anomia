@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { checkNoOverflow, gotoWithHydration, waitForDBSeed } from './helpers';
-import { button, options, panel, press, prompt, said, startSession, store, tapWrong } from './naming-flow';
+import { SETTLE, button, options, panel, press, prompt, said, startSession, store, tapWrong } from './naming-flow';
 
 const NAME = 'Los huesos';
 const FEMUR = ['bone-femur'];
@@ -86,19 +86,34 @@ test.describe('bones game', () => {
     await page.goto('./exercises/skeleton', { waitUntil: 'domcontentloaded' });
     await expect(prompt(page)).toBeVisible();
     // Help all the way to the answer, which is then marked: the question alone
-    // does not tell a test which bone it is.
+    // does not tell a test which bone it is. None is named without help, so half
+    // of them come back: first to be found on the skeleton, then to be named.
     while (await prompt(page).isVisible()) {
-      await press(page, 'No me sale');
-      await press(page, 'Pista');
-      await expect(panel(page)).toContainText('Empieza por');
-      await press(page, 'Pista');
-      await expect(panel(page)).toContainText('Toca esta palabra');
-      const answer = (await page.locator('.option-card.answer .option-button').innerText()).trim();
-      await press(page, answer);
+      const question = await prompt(page).innerText();
+      const named = question.match(/Encuentra: (.+)/)?.[1];
+      if (named) {
+        await expect(options(page)).toHaveCount(await page.locator('.option-card.drawn').count());
+        await press(page, 'Pista');
+        await expect(panel(page)).not.toContainText('Elige el dibujo'); // what the bone is
+        await press(page, 'Pista');
+        await expect(panel(page)).toContainText('Toca este dibujo');
+      } else {
+        await press(page, 'No me sale');
+        await press(page, 'Pista');
+        await expect(panel(page)).toContainText('Empieza por');
+        await press(page, 'Pista');
+        await expect(panel(page)).toContainText('Toca esta palabra');
+      }
+      const right = page.locator('.option-card.answer .option-button');
+      const answer = named ?? (await right.innerText()).trim();
+      await page.waitForTimeout(SETTLE);
+      await right.click();
       await expect(panel(page)).toContainText(answer);
       await expect(options(page)).toHaveCount(0);
       await press(page, 'Siguiente');
-      await expect(page.locator('.results-card').or(button(page, 'No me sale'))).toBeVisible();
+      await expect(
+        page.locator('.results-card').or(button(page, 'No me sale')).or(button(page, 'Pista'))
+      ).toBeVisible();
       if (await page.locator('.results-card').isVisible()) break;
     }
     await expect(page.locator('.results-detail')).toContainText('10 / 10');
@@ -106,7 +121,9 @@ test.describe('bones game', () => {
     const first = attempts.filter((a) => !a.repeat).map((a) => a.word_id);
     expect(new Set(first).size).toBe(10);
     expect(first).toEqual(expect.arrayContaining(['bone-cranium', 'bone-ribs', 'bone-femur', 'bone-patella']));
-    expect(attempts.length).toBeGreaterThan(10);
+    const returns = attempts.filter((a) => a.repeat);
+    expect(returns.map((a) => a.direction)).toEqual([...Array(5).fill('place'), ...Array(5).fill('name')]);
+    expect(returns.every((a) => a.correct)).toBe(true);
     expect((await store(page, 'spacedRepetition')).map((c) => c.interval)).toEqual(Array(10).fill(1));
   });
 });

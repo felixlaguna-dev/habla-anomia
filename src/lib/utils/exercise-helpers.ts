@@ -50,6 +50,11 @@ export function getCardState(
   return 'default';
 }
 
+/** The state of each of a question's cards: see {@link getCardState}. */
+export const cardStates = (count: number, ...answer: Tail<Parameters<typeof getCardState>>): CardState[] =>
+  Array.from({ length: count }, (_, i) => getCardState(i, ...answer));
+type Tail<T> = T extends [unknown, ...infer Rest] ? Rest : never;
+
 /** What an option displays for a word, when not its name (see engine/foils.ts for names). */
 export type DistractorKind = 'definition' | 'category';
 

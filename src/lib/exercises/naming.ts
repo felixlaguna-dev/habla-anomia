@@ -18,6 +18,8 @@ export interface NamingTrial<S extends Stimulus = Stimulus> {
   readonly presentation: Presentation<Item>;
   readonly content: Content<S>;
   readonly options: readonly Item[];
+  /** The options as drawings to choose from; absent when they are words. */
+  readonly tiles?: readonly S[];
   readonly state: TrialState;
 }
 
@@ -32,7 +34,12 @@ export function openTrial<S extends Stimulus>(
   const { item, direction } = presentation;
   const content = source.content(item, direction);
   const options = shuffleArray([item, ...buildFoils(item, source, level, direction, random)], random);
-  const hints = (['meaning', 'sound'] satisfies Hint[]).filter((hint) => content.cues[hint]);
+  const meanings = options.map((option) => source.content(option, direction).cues.meaning);
+  const has: Record<Hint, boolean> = {
+    meaning: !!content.cues.meaning && !areAllAlike(meanings),
+    sound: !!content.cues.sound,
+  };
+  const hints = (['meaning', 'sound'] satisfies Hint[]).filter((hint) => has[hint]);
   const state = startTrial(
     {
       askFirst: direction === 'name',
@@ -42,8 +49,13 @@ export function openTrial<S extends Stimulus>(
     },
     now
   );
-  return { presentation, content, options, state };
+  const tiles = content.drawOption && options.map(content.drawOption);
+  return { presentation, content, options, tiles, state };
 }
+
+/** Help that fits every option rules none of them out. */
+const areAllAlike = (meanings: readonly Content['cues']['meaning'][]): boolean =>
+  new Set(meanings.map((meaning) => JSON.stringify(meaning))).size === 1;
 
 // ── Shown ──────────────────────────────────────────────────────────────
 
@@ -53,24 +65,32 @@ export type Panel =
   | { kind: 'sound' | 'answer'; lead: Message; text: string }
   | { kind: 'word'; text: string };
 
-export function panelOf({ state, content: { cues } }: NamingTrial): Panel {
+export function panelOf(trial: NamingTrial): Panel {
+  const { state, content: { cues } } = trial;
   if (state.phase === 'attempt') {
     return { kind: 'invitation', text: { key: 'exercises.naming.invitation' } };
   }
   if (state.phase === 'reveal') return { kind: 'word', text: cues.answer };
-  return helpFor(state.cue, cues);
+  return helpFor(state.cue, trial);
 }
 
-function helpFor(cue: Cue | null, cues: Content['cues']): Panel {
+function helpFor(cue: Cue | null, { tiles, content: { cues } }: NamingTrial): Panel {
   switch (cue) {
     case null:
-      return { kind: 'instruction', text: { key: 'exercises.naming.choose' } };
+      return {
+        kind: 'instruction',
+        text: { key: tiles ? 'exercises.naming.choose_drawing' : 'exercises.naming.choose' },
+      };
     case 'meaning':
       return { kind: 'meaning', text: cues.meaning! };
     case 'sound':
       return { kind: 'sound', lead: { key: 'exercises.naming.starts_with' }, text: `${cues.sound}…` };
     case 'answer':
-      return { kind: 'answer', lead: { key: 'exercises.naming.tap_this' }, text: cues.answer };
+      return {
+        kind: 'answer',
+        lead: { key: tiles ? 'exercises.naming.tap_this_drawing' : 'exercises.naming.tap_this' },
+        text: cues.answer,
+      };
   }
 }
 
@@ -81,20 +101,42 @@ function helpFor(cue: Cue | null, cues: Content['cues']): Panel {
 export function panelsOf(trial: NamingTrial): Panel[] {
   if (trial.state.phase !== 'choose') return [panelOf(trial)];
   return ([null, ...trial.state.setup.hints, 'answer'] satisfies (Cue | null)[])
-    .map((cue) => helpFor(cue, trial.content.cues));
+    .map((cue) => helpFor(cue, trial));
 }
 
 /**
+ * Whether what is asked about is on show. A place question must not show it: it
+ * is one of the options, and appears on its own once it has been found.
+ */
+export const showsStimulus = ({ tiles, state }: NamingTrial): boolean =>
+  !tiles || state.phase === 'reveal';
+
+/**
+ * What names each option: its word. A drawing only has a number, the one that
+ * chooses it on the keyboard: its name would answer the question.
+ */
+export const optionLabels = ({ tiles, options }: NamingTrial): (string | Message)[] =>
+  options.map(({ word }, i) =>
+    tiles ? { key: 'exercises.naming.option', params: { number: String(i + 1) } } : word
+  );
+
+/** Whether nothing has happened yet: a place trial starts at the options, always without a cue. */
+const isOpening = ({ state }: NamingTrial): boolean =>
+  state.phase === 'attempt' ||
+  (state.phase === 'choose' && !state.setup.askFirst && state.cue === null);
+
+/**
  * What a screen reader is told on arriving at this state, as parts to be joined.
- * A new item starts with its question.
+ * A new item starts with its question. The answer is given as the option to tap.
  */
 export function announcementOf(trial: NamingTrial): (string | Message)[] {
   const panel = panelOf(trial);
   const { state, content, presentation } = trial;
-  if (state.phase === 'attempt') {
+  if (isOpening(trial)) {
     const label: Message[] = presentation.pass > 0 ? [{ key: 'exercises.naming.review' }] : [];
     return [...label, content.prompt, panel.text];
   }
+  if (panel.kind === 'answer') return [panel.lead, optionLabels(trial)[state.setup.answerIndex]];
   return 'lead' in panel ? [panel.lead, panel.text] : [panel.text];
 }
 
@@ -140,13 +182,24 @@ export const progressIndex = ({ done, isReturn }: QueueProgress): number =>
 
 /**
  * What to say on arriving at this state, whether by a cue, a mistake or the
- * right answer. A string is in the content language, a message in the interface's.
+ * right answer. A place trial opens with its question, which is all there is to
+ * go by. A string is in the content language, a message in the interface's.
  */
-export function utteranceOf({ state, content: { cues } }: NamingTrial): string | Message | undefined {
+export function utteranceOf(trial: NamingTrial): string | Message | undefined {
+  const { state, tiles, content: { prompt, cues } } = trial;
+  if (tiles && isOpening(trial)) return prompt;
   if (state.phase === 'reveal') return cues.answer;
   if (state.cue === 'sound') return speakableSyllable(cues.sound!);
   return state.cue ? cues[state.cue] : undefined;
 }
+
+/**
+ * What the app says by itself on arriving at this state: nothing when the
+ * patient has turned the speak buttons off. The listen buttons of the question,
+ * the help and the word say it whenever they are tapped.
+ */
+export const automaticUtterance = (trial: NamingTrial, speakButtonsEnabled: boolean) =>
+  speakButtonsEnabled ? utteranceOf(trial) : undefined;
 
 /** Without its written accent: voices spell out a lone accented letter ("a acentuada" in Ávila). */
 const speakableSyllable = (syllable: string) =>

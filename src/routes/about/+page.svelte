@@ -66,6 +66,7 @@
         {/each}
       </div>
       <p class="credits-text">{$t('about.credits')}</p>
+      <p class="credits-text">{$t('about.skeleton_credit')}</p>
       <p class="credits-text privacy-text">{$t('about.privacy_note')}</p>
     </Card>
   </section>

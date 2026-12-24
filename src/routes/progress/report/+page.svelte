@@ -78,7 +78,7 @@
 
     practiceByDay = practicePerDay(attempts);
     accuracyOverTime = accuracyPerDay(attempts, 14);
-    distinctWords = countDistinctWords(attempts, REPORT_DAYS);
+    distinctWords = await countDistinctWords(attempts, REPORT_DAYS);
     exerciseBreakdown = exerciseBreakdownOf(attempts);
     // Weakest first (therapists act on problem areas)
     categoryBreakdown = (await categoryBreakdownOf(attempts)).reverse();

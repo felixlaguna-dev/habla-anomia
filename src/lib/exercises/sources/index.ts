@@ -40,6 +40,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'yes-no': words(wordHasImage),
   'world-map': figures(FIGURE_BANKS.world),
   'spain-map': figures(FIGURE_BANKS.spain),
+  'skeleton': figures(FIGURE_BANKS.skeleton),
 };
 
 export const loadContent = (type: ExerciseType, language: Language): Promise<ExerciseContent> =>

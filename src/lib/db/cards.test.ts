@@ -25,13 +25,13 @@ describe('getSRStats', () => {
     expect((await getSRStats('es')).due).toBe(2);
   });
 
-  it('puts every word in exactly one of new, learning and mastered (28 days or more)', async () => {
+  it('puts every word in exactly one of new, learning and mastered (28 days)', async () => {
     await seed(card('a', 1, at(24)), card('b', 27, at(24)), card('c', 28, at(24)));
     expect(await getSRStats('es')).toEqual({ due: 0, learning: 2, mastered: 1, new: 2 });
   });
 
   it('ignores cards that are not for a word of the bank', async () => {
-    await seed(card('country-fra', 1, at(20)), card('country-ita', 90, at(24)), card('removed-word', 40, at(20)));
+    await seed(card('country-fra', 1, at(20)), card('country-ita', 28, at(24)), card('removed-word', 28, at(20)));
     expect(await getSRStats('es')).toEqual({ due: 0, learning: 0, mastered: 0, new: 5 });
   });
 });

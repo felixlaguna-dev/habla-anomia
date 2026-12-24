@@ -92,20 +92,20 @@ describe('normalizeCard on current rows', () => {
     id: 1,
     word_id: 'gato',
     language: 'es',
-    interval: 70,
+    interval: 28,
     ease_factor: 2.4,
-    next_review: new Date(2027, 1, 1, 12),
+    next_review: new Date(2027, 0, 11, 12),
   };
 
   it('keeps a mastered card mastered, so a new backup restores what it saved', () => {
     expect(normalizeCard(JSON.parse(JSON.stringify(mastered)), TODAY)).toEqual(mastered);
   });
 
-  it('caps an interval above the ceiling at 90 days, from the same last review', () => {
-    // Last review = 2027-06-01 − 200 days = 2026-11-13; plus 90 days.
+  it('caps an interval above the ceiling at 28 days, from the same last review', () => {
+    // Last review = 2027-06-01 − 200 days = 2026-11-13; plus 28 days.
     const card = normalizeCard({ ...mastered, interval: 200, next_review: new Date(2027, 5, 1) }, TODAY);
-    expect(card.interval).toBe(90);
-    expect(day(card.next_review)).toEqual([2027, 2, 11]);
+    expect(card.interval).toBe(28);
+    expect(day(card.next_review)).toEqual([2026, 12, 11]);
   });
 
   it('is idempotent on a migrated card', () => {

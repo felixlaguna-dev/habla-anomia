@@ -7,14 +7,13 @@ import {
   LEARNED,
   MASTERED,
   MAX_EASE,
-  MAX_INTERVAL,
   MIN_EASE,
   type Card,
 } from './spaced-repetition';
 import type { Grade } from './grading';
 
 const TODAY = new Date(2026, 5, 10, 10, 0);
-const INTERVALS = Array.from({ length: MAX_INTERVAL }, (_, i) => i + 1);
+const INTERVALS = Array.from({ length: MASTERED }, (_, i) => i + 1);
 const EASES = Array.from({ length: 25 }, (_, i) => (130 + 5 * i) / 100); // 1.30, 1.35 … 2.50
 
 const dueCard = (interval: number, ease_factor = INITIAL_EASE): Card => ({
@@ -39,7 +38,7 @@ function run(grades: Grade[]): Array<[day: number, interval: number]> {
 
 describe('constants', () => {
   it('are the approved values', () => {
-    expect([LEARNED, MASTERED, MAX_INTERVAL]).toEqual([7, 28, 90]);
+    expect([LEARNED, MASTERED]).toEqual([7, 28]);
     expect([MIN_EASE, INITIAL_EASE, MAX_EASE]).toEqual([1.3, 2.5, 2.5]);
   });
 });
@@ -63,19 +62,17 @@ describe('grading table on a due card', () => {
     ['full', 3, 2.0, 6, 2.1],
     ['full', 1, 1.3, 3, 1.4], // always longer than a partial would give
     ['full', 4, 1.3, 6, 1.4],
-    ['full', 20, 2.5, 28, 2.5], // stops at 28 on the way up
+    ['full', 20, 2.5, 28, 2.5], // ceiling
     ['full', 27, 2.5, 28, 2.5],
-    ['full', 28, 2.5, 70, 2.5],
-    ['full', 70, 2.5, 90, 2.5], // ceiling
-    ['full', 90, 2.5, 90, 2.5],
+    ['full', 28, 2.5, 28, 2.5],
     ['partial', 1, 2.0, 2, 2.0],
     ['partial', 26, 2.0, 27, 2.0],
     ['partial', 27, 2.0, 27, 2.0],
-    ['partial', 90, 2.0, 27, 2.0], // no longer mastered
+    ['partial', 28, 2.0, 27, 2.0], // no longer mastered
     ['lapse', 1, 2.5, 1, 2.3],
     ['lapse', 7, 2.5, 3, 2.3],
     ['lapse', 12, 2.5, 6, 2.3],
-    ['lapse', 90, 2.5, 6, 2.3],
+    ['lapse', 28, 2.5, 6, 2.3],
     ['lapse', 5, 1.4, 2, 1.3], // ease floor
   ] as const)('%s: interval %i, ease %f → %i, %f', (grade, i, ease, interval, newEase) => {
     const next = schedule(dueCard(i, ease), grade, TODAY);
@@ -95,7 +92,7 @@ describe('grading table on a due card', () => {
 describe('paths', () => {
   it('failed first encounter, then only full successes', () => {
     const path = run(['lapse', 'full', 'full', 'full', 'full', 'full', 'full']);
-    expect(path.map(([, interval]) => interval)).toEqual([1, 3, 8, 20, 28, 70, 90]);
+    expect(path.map(([, interval]) => interval)).toEqual([1, 3, 8, 20, 28, 28, 28]);
   });
 
   it('always partial leaves the learning set at the 7th naming trial, on day 21', () => {
@@ -120,13 +117,9 @@ describe('invariants for every interval and ease', () => {
     ).toEqual([]);
   });
 
-  it('stops at exactly 28 before going past it', () => {
-    expect(violations((i, ease) => i >= MASTERED || intervalAfter(i, 'full', ease) <= MASTERED)).toEqual([]);
-  });
-
-  it('keeps ease within 1.3–2.5 and the interval within 1–90', () => {
+  it('keeps ease within 1.3–2.5 and the interval within 1–28', () => {
     const inRange = ({ interval, ease_factor }: Card) =>
-      ease_factor >= MIN_EASE && ease_factor <= MAX_EASE && interval >= 1 && interval <= MAX_INTERVAL;
+      ease_factor >= MIN_EASE && ease_factor <= MAX_EASE && interval >= 1 && interval <= MASTERED;
     expect(
       violations((i, ease) =>
         (['full', 'partial', 'lapse'] as const).every((grade) => inRange(schedule(dueCard(i, ease), grade, TODAY)))

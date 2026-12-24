@@ -82,9 +82,9 @@
       "now_name_it": "Orain saiatu izendatzen"
     },
     "phonological_cueing": {
-      "name": "Pista fonologikoak",
-      "short_name": "Fonetika",
-      "description": "Jaso soinu-pistak hitza asmatzeko",
+      "name": "Soinuak",
+      "short_name": "Soinuak",
+      "description": "Pentsatu hitzak nola egiten duen soinua, eta gero izendatu",
       "first_sound": "Lehen silaba: {value}",
       "syllable_count": "Silaba kopurua: {value}",
       "rhyming_word": "Honekin errimatzen da: {value}",
@@ -95,7 +95,11 @@
       "revealed": "Erakutsita",
       "hint_n": "Pista {n}",
       "playing": "Erreproduzitzen...",
-      "no_hints": "Pistarik gabe"
+      "no_hints": "Pistarik gabe",
+      "first_sound_prompt": "Zer soz hasten da?",
+      "syllable_count_prompt": "Zenbat silaba ditu?",
+      "rhyme_prompt": "Zein hitzek du errima honekin?",
+      "now_name_it": "Orain saiatu izendatzen"
     },
     "category_sorting": {
       "name": "Kategoriaka sailkatu",

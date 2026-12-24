@@ -10,6 +10,7 @@ import { buildFoils } from '$lib/engine/foils';
 import { openTrial } from '$lib/exercises/naming';
 import { areApart, markOf } from '$lib/utils/figure';
 import { seededRandom } from '../../../../tests/random';
+import { rhymes, syllableSounds } from '$lib/utils/syllables';
 import { FIGURE_BANKS, figureSource, regionsOf, type FigureBank } from './figures';
 import { soundCue, type FigureStimulus, type ItemSource, type Message } from './source';
 import { classOf, wordSource } from './words';
@@ -73,6 +74,51 @@ describe('the word source', () => {
     }
     expect(wordSource(WORDS_ES).questions).toBeUndefined();
     expect(wordSource(WORDS_ES, 'sentence').questions).toBeUndefined();
+  });
+
+  it('with the sound framing asks the first sound, the syllable count and a rhyme over the photo, then names it', () => {
+    const sound = wordSource(WORDS_ES, 'sound');
+    const gato = byWord('gato');
+    const { prompt, stimulus, cues } = sound.content(gato, 'name');
+    expect(say(prompt)).toBe(es.exercises.phonological_cueing.now_name_it);
+    expect(stimulus).toEqual({ kind: 'photo', url: gato.image_url });
+    expect(cues).toEqual({ meaning: gato.definition, sound: 'ga', answer: 'gato' });
+
+    const questions = sound.questions!(gato);
+    expect(questions.map((q) => say(q.prompt as Message))).toEqual([
+      es.exercises.phonological_cueing.first_sound_prompt,
+      es.exercises.phonological_cueing.syllable_count_prompt,
+      es.exercises.phonological_cueing.rhyme_prompt,
+    ]);
+    expect(questions[0].answer).toBe('ga');
+    expect(questions[1].answer).toBe('dos');
+    expect(rhymes('gato', questions[2].answer)).toBe(true);
+    expect(WORDS_ES.map((w) => w.word)).toContain(questions[2].answer);
+    expect(syllableSounds(questions[2].answer).join('')).not.toBe(syllableSounds('gato').join(''));
+    for (const wrong of questions[2].wrong) expect(rhymes('gato', wrong)).toBe(false);
+    for (const q of questions) {
+      expect(q.wrong, q.answer).toHaveLength(3);
+      expect(new Set([q.answer, ...q.wrong].map((v) => v.trim().toLowerCase())).size, q.answer).toBe(4);
+    }
+  });
+
+  it('leaves out a sound question it cannot ask honestly, and still gives every word one', { timeout: 60_000 }, () => {
+    const sound = wordSource(WORDS_ES, 'sound');
+    const prompts = (word: Word) =>
+      sound.questions!(word).map((q) => (q.prompt as Message).key.replace('exercises.phonological_cueing.', ''));
+    // perro has no rhyming partner in the bank: first sound and syllable count only.
+    expect(prompts(byWord('perro'))).toEqual(['first_sound_prompt', 'syllable_count_prompt']);
+    // sol is one syllable: its first sound is the word itself.
+    expect(prompts(byWord('sol'))).toEqual(['syllable_count_prompt', 'rhyme_prompt']);
+    // pingüino has an ambiguous spoken count: no count question.
+    expect(prompts(byWord('pingüino'))).not.toContain('syllable_count_prompt');
+    for (const word of WORDS_ES) {
+      const questions = sound.questions!(word);
+      expect(questions.length, word.word).toBeGreaterThan(0);
+      for (const q of questions) {
+        expect(new Set([q.answer, ...q.wrong].map((v) => v.trim().toLowerCase())).size, `${word.word}: ${q.answer}`).toBe(4);
+      }
+    }
   });
 
   it('asks of a verb its action, of a feeling its emotion and of a colour its colour', () => {

@@ -8,7 +8,11 @@ vi.mock('$lib/db', () => ({ getAllSettings: async () => settings }));
 /** Counts the tones; its clock never moves, as in a context the browser keeps suspended. */
 class FakeAudio {
   static tones = 0;
+  static built = 0;
   static state = 'running';
+  constructor() {
+    FakeAudio.built++;
+  }
   get state() {
     return FakeAudio.state;
   }
@@ -23,6 +27,7 @@ class FakeAudio {
   });
 }
 
+const clicks: (() => void)[] = [];
 const said: string[] = [];
 /** Gives the right answer: the chime, and the word after it, as NamingExercise does. */
 async function answer() {
@@ -36,12 +41,15 @@ async function answer() {
 beforeEach(() => {
   vi.useFakeTimers();
   said.length = 0;
-  Object.assign(FakeAudio, { tones: 0, state: 'running' });
+  clicks.length = 0;
+  Object.assign(FakeAudio, { tones: 0, state: 'running', built: 0 });
   settings.sound_enabled = true;
   vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(readonly text: string) {} });
   vi.stubGlobal('window', {
     AudioContext: FakeAudio,
-    addEventListener() {},
+    addEventListener: (type: string, listener: () => void) => {
+      if (type === 'click') clicks.push(listener);
+    },
     speechSynthesis: {
       getVoices: () => [{ lang: 'es-ES', name: 'Monica' }],
       cancel() {},
@@ -70,5 +78,18 @@ describe('the word after a right answer', () => {
     await answer();
     expect(FakeAudio.tones).toBe(0);
     expect(said).toEqual(['Francia']);
+  });
+
+  it('builds the audio context on the first tap, not inside the first chime', async () => {
+    vi.resetModules();
+    const fresh = await import('./sounds');
+    expect(FakeAudio.built).toBe(0);
+    fresh.unlockSoundOnFirstTap();
+    expect(clicks.length).toBeGreaterThan(0);
+    clicks.forEach((tap) => tap());
+    expect(FakeAudio.built).toBe(1);
+    void fresh.playCorrectSound();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(FakeAudio.built).toBe(1);
   });
 });

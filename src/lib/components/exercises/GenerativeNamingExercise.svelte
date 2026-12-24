@@ -191,7 +191,11 @@
           <span class="card-text" style:--longest-word={longestWord(text)}>{text}</span>
         </button>
         {#if speakButtonsEnabled && verdict !== 'wrong'}
+          <!-- Inline, like an option card's: the card is itself the thing to tap,
+               and 56 px beside the word would wrap onto a line of its own and
+               push the board past a 360 px phone's screen. -->
           <SpeakButton
+            size="inline"
             label={`${$t('common.listen')}: ${item.word}`}
             onclick={() => say(item.word)}
           />

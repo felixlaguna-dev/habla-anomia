@@ -10,7 +10,8 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType } from '$lib/types';
-  import { getWordCategories, CATEGORIES } from '$lib/types';
+  import { getWordCategories } from '$lib/types';
+  import { categoriesWithout } from '$lib/engine/category-relations';
   import { resolveImageUrl, shuffleArray } from '$lib/utils/exercise-helpers';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
@@ -91,19 +92,18 @@
 
   /**
    * Find a plausible false value for a statement.
-   * - category: pick any category different from the word's own
+   * - category: pick any category the word could not be said to belong to
    * - location/function: pick the feature from a different word in a different category
    */
   function falseValue(word: Word, type: StatementType, pool: Word[]): string | null {
-    const wordCats = new Set(getWordCategories(word));
-
     if (type === 'category') {
-      const otherCats = CATEGORIES.filter((c) => !wordCats.has(c));
+      const otherCats = categoriesWithout(word);
       if (otherCats.length === 0) return null;
       return $t(`categories.${shuffleArray(otherCats)[0]}`);
     }
 
     // location / function: source from a word with no category overlap
+    const wordCats = new Set(getWordCategories(word));
     const correctVal = featureValue(word, type).trim().toLowerCase();
     const candidates = pool.filter((w) => {
       if (w.id === word.id) return false;

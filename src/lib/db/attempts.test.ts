@@ -10,6 +10,7 @@ import {
   getLastPracticeDate,
   getPlaceAccuracyByExercise,
   getRecentFirstTries,
+  getTodaysFailures,
 } from './attempts';
 
 const attempt = (over: Partial<Attempt>): Attempt => ({
@@ -44,6 +45,40 @@ describe('accuracy counts first presentations and leaves place-finding out', () 
   it('in the recent attempts that seed difficulty', async () => {
     expect((await getRecentFirstTries(50, 'es')).map((a) => a.correct).sort()).toEqual([false, true]);
   });
+});
+
+it('a judgement counts for the category that was asked, whatever the word belongs to', async () => {
+  await resetDb({
+    words: [{ id: 'mesa', language: 'es', categories: ['household'] }],
+    attempts: [
+      attempt({ word_id: 'mesa', response: 'mesa', correct: false, asked_category: 'animals' }),
+      attempt({ word_id: 'mesa', response: 'mesa', asked_category: 'household' }),
+      attempt({ word_id: 'mesa' }),
+    ],
+  });
+  expect(await getAccuracyByCategory('es')).toEqual([
+    { category: 'household', accuracy: 100, correct: 2, total: 2 },
+    { category: 'animals', accuracy: 0, correct: 0, total: 1 },
+  ]);
+});
+
+it('fails a word in the category it was missed in, and not for a wrong tap', async () => {
+  const judged = (word_id: string, over: Partial<Attempt>, minute: number) =>
+    attempt({ word_id, exercise_type: 'generative-naming', correct: false, timestamp: new Date(new Date().setHours(0, minute, 0, 0)), ...over });
+  await resetDb({
+    attempts: [
+      judged('playa', { asked_category: 'nature' }, 1),
+      judged('playa', { asked_category: 'places', correct: true, response: 'playa' }, 2),
+      judged('mesa', { asked_category: 'nature', response: 'mesa' }, 3),
+      judged('río', { asked_category: 'nature' }, 4),
+      judged('río', { asked_category: 'nature', correct: true, response: 'río' }, 5),
+      judged('sol', { response: 'luna', exercise_type: 'yes-no' }, 6),
+    ],
+  });
+  expect(await getTodaysFailures('es')).toEqual([
+    { itemId: 'playa', exerciseType: 'generative-naming', category: 'nature' },
+    { itemId: 'sol', exerciseType: 'yes-no', category: undefined },
+  ]);
 });
 
 it('place-finding has its own accuracy', async () => {

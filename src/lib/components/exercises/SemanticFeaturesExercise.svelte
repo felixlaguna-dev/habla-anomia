@@ -3,6 +3,7 @@
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType, SemanticFeatures } from '$lib/types';
   import { resolveImageUrl, shuffleArray, buildFeatureDistractors } from '$lib/utils/exercise-helpers';
+  import { categoriesWithout } from '$lib/engine/category-relations';
   import { buildFoils } from '$lib/engine/foils';
   import type { ItemSource } from '$lib/exercises/sources/source';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
@@ -12,7 +13,6 @@
   import { ExerciseShell, OptionGrid, FeedbackBanner, FEEDBACK_TIMINGS } from './shared';
   import './shared/exercise-common.css';
   import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
-  import { CATEGORIES } from '$lib/types';
 
   type Props = {
     words: Word[];
@@ -117,7 +117,7 @@
     let wrongOptions: string[];
 
     if (key === 'category') {
-      wrongOptions = shuffleArray(CATEGORIES.filter((c) => c !== correctAnswer)).slice(0, 3);
+      wrongOptions = shuffleArray(categoriesWithout(currentWord)).slice(0, 3);
     } else {
       wrongOptions = buildFeatureDistractors(
         key as keyof SemanticFeatures,

@@ -5,6 +5,7 @@
   import { getWordCategories } from '$lib/types';
   import { resolveImageUrl, shuffleArray, getCardState } from '$lib/utils/exercise-helpers';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
+  import { closeness, couldBelongTo } from '$lib/engine/category-relations';
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
   import { playFeedback } from '$lib/utils/feedback';
@@ -40,75 +41,10 @@
 
   const EXERCISE_TYPE = 'odd-one-out' as ExerciseType;
 
-  // ── Semantic distance table ──────────────────────────────────────────
-  // Distant pairs are conceptually far apart → easy discrimination.
-  // Near pairs are conceptually close → harder discrimination.
-  // Two tiers per spec: distant for word difficulty ≤ 2, near otherwise.
-  const DISTANT_PAIRS: Array<[Category, Category]> = [
-    ['food', 'vehicles'],
-    ['animals', 'tools'],
-    ['clothing', 'vehicles'],
-    ['body-parts', 'food'],
-    ['emotions', 'household'],
-    ['weather', 'tools'],
-    ['professions', 'nature'],
-    ['toys', 'body-parts'],
-    ['music', 'vehicles'],
-    ['technology', 'animals'],
-    ['sports', 'emotions'],
-    ['places', 'food'],
-    ['actions', 'technology'],
-    ['colors', 'vehicles'],
-    ['family', 'tools'],
-    ['school', 'vehicles'],
-  ];
-
-  const NEAR_PAIRS: Array<[Category, Category]> = [
-    ['food', 'nature'],
-    ['animals', 'nature'],
-    ['clothing', 'household'],
-    ['body-parts', 'emotions'],
-    ['tools', 'household'],
-    ['vehicles', 'places'],
-    ['weather', 'nature'],
-    ['colors', 'nature'],
-    ['sports', 'toys'],
-    ['school', 'technology'],
-    ['music', 'emotions'],
-    ['family', 'emotions'],
-    ['actions', 'sports'],
-    ['professions', 'school'],
-    ['food', 'animals'],
-  ];
-
   interface Round {
     cards: Word[];
     intruderIndex: number;
     intruder: Word;
-  }
-
-  /**
-   * Pick a base category for the intruder using the distance table.
-   * Falls back to any available category not overlapping the intruder.
-   */
-  function findBaseCategory(
-    intruderCats: Category[],
-    availableCats: Set<Category>,
-    useNear: boolean,
-  ): Category | null {
-    const pairs = useNear ? NEAR_PAIRS : DISTANT_PAIRS;
-    const candidates = new Set<Category>();
-    for (const [a, b] of pairs) {
-      if (intruderCats.includes(a) && availableCats.has(b)) candidates.add(b);
-      if (intruderCats.includes(b) && availableCats.has(a)) candidates.add(a);
-    }
-    if (candidates.size > 0) {
-      return shuffleArray([...candidates])[0];
-    }
-    // Fallback: any available category (all are already non-overlapping
-    // with the intruder — generateRound skips intruder categories).
-    const fallback = shuffleArray([...availableCats]);
-    return fallback[0] ?? null;
   }
 
   /**
@@ -127,7 +63,7 @@
     const catsWithThree = new Set<Category>();
     const safeByCat = new Map<Category, Word[]>();
     for (const [cat, words] of byCategory) {
-      if (intruderCats.includes(cat)) continue;
+      if (couldBelongTo(intruder, cat)) continue;
       const safe = words.filter((w) =>
         w.id !== intruder.id &&
         !getWordCategories(w).some((c) => intruderCats.includes(c)),
@@ -139,9 +75,11 @@
     }
     if (catsWithThree.size === 0) return null;
 
-    const useNear = intruder.difficulty > 2;
-    const baseCategory = findBaseCategory(intruderCats, catsWithThree, useNear);
-    if (!baseCategory) return null;
+    // Easy words stand out from a distant category, harder ones from a related one.
+    const wanted = intruder.difficulty > 2 ? 1 : -1;
+    const [baseCategory] = shuffleArray([...catsWithThree]).sort(
+      (a, b) => wanted * (closeness(intruder, b) - closeness(intruder, a)),
+    );
 
     const three = shuffleArray(safeByCat.get(baseCategory)!).slice(0, 3);
     const shuffled = shuffleArray([...three, intruder]);

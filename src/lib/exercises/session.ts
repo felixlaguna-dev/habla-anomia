@@ -1,6 +1,6 @@
 // Prepares what an exercise component is given: its source, level and items.
 
-import { getTodaysFailedIds } from '$lib/db/attempts';
+import { getTodaysFailures } from '$lib/db/attempts';
 import { getCards } from '$lib/db/cards';
 import { getDifficultyLevel } from '$lib/engine/adaptive-difficulty';
 import { pickCategories, planSession } from '$lib/engine/selection';
@@ -55,7 +55,7 @@ export interface FailureReview extends ExerciseSession {
 }
 
 export interface FailureReviews {
-  /** One review per exercise, in the registry's order. */
+  /** In the registry's order: one per exercise, or per category for an exercise about one. */
   reviews: FailureReview[];
   /** Failures left out because their content could not be loaded (a map, offline). */
   notLoaded: number;
@@ -63,21 +63,28 @@ export interface FailureReviews {
 
 /** Today's items still failed. One exercise that cannot be loaded does not hold back the others. */
 export async function prepareFailureReviews(language: Language): Promise<FailureReviews> {
-  const failed = await getTodaysFailedIds(language);
+  const failures = await getTodaysFailures(language);
   const reviews: FailureReview[] = [];
   let notLoaded = 0;
   for (const meta of EXERCISE_REGISTRY) {
-    const ids = failed.get(meta.type);
-    if (!ids) continue;
+    const failed = failures.filter(({ exerciseType }) => exerciseType === meta.type);
+    if (failed.length === 0) continue;
     const level = await getDifficultyLevel(meta.type, language);
     try {
-      const { source } = await loadContent(meta.type, language);
-      // An item removed from its bank since then has nothing left to show.
-      const items = source.items.filter(({ id }) => ids.has(id));
-      if (items.length > 0) reviews.push({ meta, source, level, items });
+      const { source, usable } = await loadContent(meta.type, language);
+      const byCategory = new Map<string | undefined, Item[]>();
+      for (const { itemId, category: asked } of failed) {
+        const item = usable.find(({ id }) => id === itemId);
+        // An item that the exercise can no longer ask for has nothing left to show.
+        if (!item) continue;
+        // Attempts from before the asked category was recorded were on the word's own.
+        const category = asked ?? (meta.categoriesPerSession === 1 ? item.categories[0] : undefined);
+        byCategory.set(category, [...(byCategory.get(category) ?? []), item]);
+      }
+      for (const [category, items] of byCategory) reviews.push({ meta, source, level, items, category });
     } catch (e) {
       console.warn(`Failed to load ${meta.type}:`, e);
-      notLoaded += ids.size;
+      notLoaded += failed.length;
     }
   }
   return { reviews, notLoaded };

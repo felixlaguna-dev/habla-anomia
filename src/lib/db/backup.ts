@@ -123,6 +123,7 @@ const BACKUP: Record<keyof BackupFile, Check> = {
       report_time_ms: optional(isNumber),
       cue_level_reached: optional(isNumber),
       wrong_taps: optional(isNumber),
+      asked_category: optional(isString),
     } satisfies Record<Exclude<keyof StoredAttempt, 'id'>, Check>)
   ),
   sessions: listOf(

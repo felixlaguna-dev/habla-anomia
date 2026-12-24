@@ -51,6 +51,16 @@ describe('WORDS_ES dataset integrity', () => {
     expect(bad, `invalid categories:\n${bad.join('\n')}`).toHaveLength(0);
   });
 
+  it('no word is borderline in a category it is tagged with, or in one that does not exist', () => {
+    const bad = WORDS_ES.filter(w => w.borderline?.some(c => !VALID_CATEGORIES.has(c) || w.categories.includes(c)));
+    expect(bad.map(w => w.id)).toEqual([]);
+  });
+
+  it('every word belongs to the category its features name', () => {
+    const bad = WORDS_ES.filter(w => !(w.categories as string[]).includes(w.features.category));
+    expect(bad.map(w => `${w.id}: ${w.features.category}`)).toEqual([]);
+  });
+
   it('every word has language "es"', () => {
     const bad = WORDS_ES.filter(w => w.language !== 'es').map(w => `${w.id}: lang="${w.language}"`);
     expect(bad, `wrong language:\n${bad.join('\n')}`).toHaveLength(0);

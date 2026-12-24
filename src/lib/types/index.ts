@@ -117,6 +117,12 @@ export interface Item {
   difficulty: number;
   /** What it belongs to. Items sharing one are related: kept apart in a session, close as options. */
   categories: readonly string[];
+  /**
+   * Categories it could be argued to belong to, by another meaning of the name
+   * (muñeca, the toy) or by opinion (cerdo as food). Never a wrong example of
+   * them, and not asked for as a right one.
+   */
+  borderline?: readonly string[];
   /** Ids of items that must not be learned at the same time as this one. */
   confusableWith?: readonly string[];
 }
@@ -140,6 +146,8 @@ export interface Word {
   id: string;
   word: string;
   categories: Category[];
+  /** See {@link Item.borderline}. */
+  borderline?: Category[];
   /** @deprecated Legacy field from v1-v2. Use getCategories() instead. */
   category?: Category;
   language: Language;
@@ -193,6 +201,11 @@ export interface Attempt {
   /** Highest cue shown by the end of the trial (see cueLevel in engine/trial.ts). */
   cue_level_reached?: number;
   wrong_taps?: number;
+  /**
+   * The category the word was judged against, when the question was whether it
+   * belongs to one. The word may be of another: then a tap on it is the mistake.
+   */
+  asked_category?: Category;
 }
 
 export interface Session {

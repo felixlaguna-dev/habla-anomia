@@ -6,10 +6,10 @@ import { shuffleArray } from '$lib/utils/shuffle';
 import { rhymeOf, syllableSounds, withoutArticle } from '$lib/utils/syllables';
 import { areRelated, type Random } from './selection';
 
-/** From this level on, one foil is close in meaning. */
-const SEMANTIC_FROM = 2;
-/** Above this level, another one is close in sound. */
-const PHONOLOGICAL_ABOVE = 3.5;
+/** From this level on, some foils are close: in a trial, one in meaning. */
+export const CLOSER_FROM = 2;
+/** Above this level, foils are as close as they get: in a trial, another one in sound. */
+export const CLOSEST_ABOVE = 3.5;
 
 type Test = (item: Item) => boolean;
 
@@ -29,8 +29,8 @@ function kindsAt(level: number, target: Item): Test[] {
   const isPhonological = soundsLike(target);
   const isSemantic: Test = (item) => areRelated(item, target);
   const isUnrelated: Test = (item) => !isSemantic(item) && !isPhonological(item);
-  if (level < SEMANTIC_FROM) return [isUnrelated, isUnrelated];
-  if (level <= PHONOLOGICAL_ABOVE) return [isSemantic, isUnrelated, isUnrelated];
+  if (level < CLOSER_FROM) return [isUnrelated, isUnrelated];
+  if (level <= CLOSEST_ABOVE) return [isSemantic, isUnrelated, isUnrelated];
   return [isPhonological, isSemantic, isUnrelated];
 }
 

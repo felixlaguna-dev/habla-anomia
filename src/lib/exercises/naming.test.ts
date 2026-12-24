@@ -4,7 +4,7 @@ import { advanceQueue, createQueue, queueProgress, WORD_RETURNS } from '$lib/eng
 import { stepTrial, type TrialEvent } from '$lib/engine/trial';
 import type { Item } from '$lib/types';
 import {
-  advanceDelay, announcementOf, gradeOfTrial, hasMoreHelp, isStrayTap, longestWord, openTrial, optionStates,
+  advanceDelay, announcementOf, gradeOfTrial, hasMoreHelp, openTrial, optionStates,
   panelOf, panelsOf, primaryEvent, progressIndex, utteranceOf, type NamingTrial,
 } from './naming';
 import type { Content, ItemSource } from './sources/source';
@@ -91,11 +91,6 @@ it('writes the syllable as the word has it, and says it without the accent', () 
   expect(show('Àn')).toEqual(['Àn…', 'An']);
   expect(show('ñu')).toEqual(['ñu…', 'ñu']);
   expect(show('güe')).toEqual(['güe…', 'güe']);
-});
-
-it('finds the longest stretch that cannot be broken', () => {
-  expect(longestWord('Francia')).toBe(7);
-  expect(longestWord('Donostia-San Sebastián')).toBe(9);
 });
 
 describe('panels', () => {
@@ -191,9 +186,4 @@ describe('advanceDelay', () => {
     }
     expect(advanceDelay('full', 'interrupted')).toBeNull();
   });
-});
-
-it('a tap right after the screen changed is not meant for the new screen', () => {
-  expect(isStrayTap(1000, 1399)).toBe(true);
-  expect(isStrayTap(1000, 1400)).toBe(false);
 });

@@ -98,10 +98,6 @@ export function announcementOf(trial: NamingTrial): (string | Message)[] {
   return 'lead' in panel ? [panel.lead, panel.text] : [panel.text];
 }
 
-/** Letters of the longest word, which decides how large a text can be without breaking it. */
-export const longestWord = (text: string): number =>
-  Math.max(...text.split(/[\s-]/).map((word) => word.length));
-
 export type OptionState = 'default' | 'crossed' | 'answer';
 
 export function optionStates({ state }: NamingTrial): OptionState[] {
@@ -173,12 +169,3 @@ export function advanceDelay(grade: Grade | null, speech: SpeechOutcome): number
   if (grade !== 'full' || speech === 'interrupted') return null;
   return speech === 'finished' ? AFTER_AUDIO_MS : WITHOUT_AUDIO_MS;
 }
-
-const SETTLE_MS = 400;
-
-/**
- * Whether a tap comes so soon after the screen changed that it was meant for
- * what was there before: the second tap of an unsteady hand must not choose an
- * option that has just appeared under the finger.
- */
-export const isStrayTap = (changedAt: number, now: number): boolean => now - changedAt < SETTLE_MS;

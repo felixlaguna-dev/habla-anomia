@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { resetDb } from '../../../tests/test-db';
 import type { ExerciseType, SpacedRepetitionEntry } from '$lib/types';
-import type { ChoiceEvidence, NamingEvidence } from '$lib/engine/trial';
+import type { ChoiceEvidence, JudgementEvidence, NamingEvidence } from '$lib/engine/trial';
 
 import { db } from '$lib/db/database';
 import { recordTrial, type TrialInput } from './record-trial';
@@ -44,6 +44,7 @@ const chosen: ChoiceEvidence = {
   wrongTaps: 0,
   responseMs: 900,
 };
+const judged: JudgementEvidence = { kind: 'judgement', category: 'animals', correct: true, responseMs: 900 };
 const tapped = (correct: boolean, hintsUsed = 0) =>
   ({ kind: 'legacy', correct, hintsUsed, responseMs: 900 }) as const;
 
@@ -74,7 +75,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('trials that are not naming never touch a card', () => {
   it.each(CHOICE)('%s', async (type) => {
-    for (const evidence of [tapped(true), tapped(false), chosen]) {
+    for (const evidence of [tapped(true), tapped(false), chosen, judged]) {
       await seed(card(0));
       const before = await cards();
       await record(type, evidence);

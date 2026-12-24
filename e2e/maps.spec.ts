@@ -398,7 +398,7 @@ test.describe('map games: finding the place of what was not named', () => {
     await expect(panel(page)).toContainText('Toca este dibujo');
     await expect(button(page, 'Pista')).toHaveCount(0);
     await expect(tiles(page).nth(right)).toHaveClass(/answer/);
-    await expect(page.locator('[aria-live]')).toHaveText(`Toca este dibujo. Opción ${right + 1}`);
+    await expect(page.locator('.exercise-shell [aria-live]')).toHaveText(`Toca este dibujo. Opción ${right + 1}`);
     expect(await places()).toEqual(before);
 
     await tapTile(page, right);
@@ -435,6 +435,7 @@ test('Enter goes on after an answer even if a listen button had the focus', asyn
   await page.goto('./exercises/word-matching', { waitUntil: 'domcontentloaded' });
   const progress = page.locator('.exercise-shell');
   await expect(progress).toContainText('1 de 10');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the page's own doing, just after it loads
   await page.locator('.speak-btn').first().focus();
   await page.keyboard.press('1');
   await expect(progress).toBeFocused();

@@ -13,7 +13,7 @@ test.describe('Exercises List Page', () => {
       'Nombrar imágenes',
       'Características semánticas',
       'Clasificar por categorías',
-      'Pistas fonológicas',
+      'Trabajo con sonidos',
       'Nombrar por categoría',
       'Relacionar palabras',
       'Completar frases',

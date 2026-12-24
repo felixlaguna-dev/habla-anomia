@@ -5,10 +5,8 @@ import type { Grade } from './grading';
 
 /** Days. From this interval on, an item has left the learning set. */
 export const LEARNED = 7;
-/** Days. From this interval on, an item counts as mastered. */
+/** Days. The longest wait between reviews: an item that reaches it counts as mastered. */
 export const MASTERED = 28;
-/** Days. Longest wait between reviews. */
-export const MAX_INTERVAL = 90;
 
 export const MIN_EASE = 1.3;
 export const MAX_EASE = 2.5;
@@ -50,12 +48,9 @@ const EASE_CHANGE: Record<Grade, number> = { full: 0.1, partial: 0, lapse: -0.2 
 
 function nextInterval({ interval, ease_factor }: Card, grade: Grade): number {
   switch (grade) {
-    case 'full': {
-      // Mastery is confirmed at exactly MASTERED days before the wait grows further.
-      const limit = interval < MASTERED ? MASTERED : MAX_INTERVAL;
+    case 'full':
       // At least a day longer than a partial success would give, even at low ease.
-      return Math.min(Math.max(interval + 2, Math.round(interval * ease_factor)), limit);
-    }
+      return Math.min(Math.max(interval + 2, Math.round(interval * ease_factor)), MASTERED);
     case 'partial':
       return Math.min(interval + 1, MASTERED - 1);
     case 'lapse':

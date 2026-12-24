@@ -12,6 +12,7 @@ const exerciseTypes = [
   { slug: 'opposites-synonyms', title: 'Opuestos' },
   { slug: 'world-map', title: 'El mapa del mundo' },
   { slug: 'spain-map', title: 'El mapa de España' },
+  { slug: 'skeleton', title: 'Los huesos' },
 ];
 
 for (const { slug, title } of exerciseTypes) {

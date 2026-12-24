@@ -120,7 +120,13 @@ describe('the figures source', () => {
     expect(whereabouts(spain, 'province-bi')).toBe('Comunidad: País Vasco');
     expect(whereabouts(spain, 'capital-province-bi')).toBe('Comunidad: País Vasco');
     expect(whereabouts(world, 'continent-asia')).toBeUndefined();
-    expect(whereabouts(skeleton, 'bone-tibia')).toBeUndefined();
+  });
+
+  it('helps with the description of an entity that has one, in the language of the names', async () => {
+    const meaning = (source: ItemSource) => source.content(find(source, 'bone-cranium'), 'name').cues.meaning;
+    expect(meaning(skeleton)).toBe('Protege el cerebro');
+    expect(meaning(await load(FIGURE_BANKS.skeleton, 'ca'))).toBe('Protegeix el cervell');
+    expect(skeleton.items.every((i) => typeof skeleton.content(i, 'name').cues.meaning === 'string')).toBe(true);
   });
 
   it('names items and prompts in the language asked for', async () => {
@@ -138,7 +144,7 @@ describe('the figures source', () => {
           if (stimulus.kind !== 'figure') throw new Error(`${it.id} is not in a figure`);
           expect(stimulus.regions.length, it.id).toBeGreaterThan(0);
           expect(say(stimulus.label)).toMatch(/resaltada$/);
-          if (cues.meaning) expect(say(cues.meaning as Message), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
+          if (typeof cues.meaning === 'object') expect(say(cues.meaning), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
           expect(cues.answer, it.id).toBe(it.word);
         }
       }
@@ -287,6 +293,19 @@ describe('the meaning as help', () => {
     expect(isOffered(world, france, countries('esp', 'nor', 'grc'), direction)).toBe(false);
     expect(isOffered(world, france, countries('ken', 'jpn', 'bra'), direction)).toBe(true);
     expect(isOffered(world, france, countries('esp', 'nor', 'bra'), direction)).toBe(true);
+  });
+
+  it('of a bone is its description, always its own, for its name and for its place', () => {
+    for (const bone of skeleton.items) {
+      for (const direction of ['name', 'place'] as const) {
+        for (const level of [1, 3, 5]) {
+          const foils = buildFoils(bone, skeleton, level, direction, seededRandom(level));
+          expect(isOffered(skeleton, bone, foils, direction), bone.word).toBe(true);
+        }
+      }
+    }
+    expect(skeleton.content(find(skeleton, 'bone-cranium'), 'place').cues)
+      .toEqual({ meaning: 'Protege el cerebro', answer: 'cráneo' });
   });
 
   it('of a word is its definition, always its own', () => {

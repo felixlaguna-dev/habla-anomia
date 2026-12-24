@@ -23,7 +23,7 @@
   const SUBJECTS: Record<string, Subject> = {
     skeleton: {
       title: 'Skeleton',
-      accent: 'var(--primary)',
+      accent: getExerciseMeta('skeleton')!.color,
       bank: FIGURE_BANKS.skeleton,
       entries: entriesOf(FIGURE_BANKS.skeleton, (e) => `tier ${e.difficulty}`),
     },

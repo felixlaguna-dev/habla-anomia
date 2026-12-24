@@ -24,7 +24,7 @@ const deviceData = {
   ],
   spacedRepetition: [
     { word_id: 'sol', language: 'es', interval: 3, ease_factor: 2.5, next_review: new Date(2026, 11, 25, 12) },
-    { word_id: 'gato', language: 'es', interval: 70, ease_factor: 2.4, next_review: new Date(2027, 1, 1, 12) },
+    { word_id: 'gato', language: 'es', interval: 28, ease_factor: 2.4, next_review: new Date(2027, 0, 11, 12) },
   ],
   settings: [
     { key: 'theme', value: 'dark' },

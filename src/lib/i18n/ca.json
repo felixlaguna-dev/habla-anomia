@@ -203,14 +203,19 @@
       "prompt_capital": "Quina és la capital de {name}?",
       "figure_label": "Mapa d'Espanya amb una zona ressaltada"
     },
-    "figures": {
+    "skeleton": {
+      "name": "Els ossos",
+      "short_name": "Ossos",
+      "description": "Anomena els ossos de l'esquelet",
       "prompt_bone": "Quin os està ressaltat?",
+      "figure_label": "Esquelet amb una zona ressaltada"
+    },
+    "figures": {
       "prompt_place": "Troba: {name}",
       "belongs_to": {
         "continent": "Continent: {name}",
         "community": "Comunitat: {name}"
-      },
-      "skeleton_label": "Esquelet amb una zona ressaltada"
+      }
     },
     "hints_used": "{used} de {total} usades",
     "hints_legend": "Pistes usades: {used} de {total}"
@@ -374,6 +379,7 @@
     "license": "Llicència",
     "license_value": "Codi obert",
     "credits": "Fet amb ❤️ per a persones amb afàsia i anomia. Desenvolupat amb SvelteKit i tecnologies web obertes.",
+    "skeleton_credit": "Il·lustració de l'esquelet: Mariana Ruiz Villarreal (LadyofHats), versió sense rètols de Mikael Häggström. Domini públic, via Wikimedia Commons. Modificada.",
     "privacy_note": "Totes les teves dades es guarden només al teu dispositiu. No s'envia res a internet.",
     "version": "Versió"
   },

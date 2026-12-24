@@ -4,6 +4,7 @@ import type { Attempt } from '$lib/types';
 
 import {
   accuracyOverTime,
+  countDistinctWords,
   getAttempts,
   getAccuracyByCategory,
   getAccuracyByExercise,
@@ -45,6 +46,18 @@ describe('accuracy counts first presentations and leaves place-finding out', () 
   it('in the recent attempts that seed difficulty', async () => {
     expect((await getRecentFirstTries(50, 'es')).map((a) => a.correct).sort()).toEqual([false, true]);
   });
+});
+
+it('practised words are those of the bank, each once, within the days asked for', async () => {
+  const longAgo = new Date();
+  longAgo.setDate(longAgo.getDate() - 30);
+  await resetDb({ words: ['gato', 'pan', 'sol'].map((id) => ({ id, language: 'es', categories: [] })) });
+  expect(await countDistinctWords([
+    attempt({}), attempt({}), attempt({ word_id: 'pan', correct: false }),
+    attempt({ word_id: 'bone-femur', exercise_type: 'skeleton' }), attempt({ word_id: 'country-fra' }),
+    attempt({ word_id: 'sol', timestamp: longAgo }),
+  ], 30)).toBe(2);
+  expect(await countDistinctWords([attempt({ word_id: 'bone-femur', exercise_type: 'skeleton' })], 30)).toBe(0);
 });
 
 it('place-finding has its own accuracy, which counts returns: places are only asked for then', async () => {

@@ -51,6 +51,7 @@
   --exercise-yes-no: #a855f7;
   --exercise-world-map: #0ea5e9;
   --exercise-spain-map: #f43f5e;
+  --exercise-skeleton: #a8763e;
 
   /* Decorative gradient for the streak (🔥) badge — identity colour, theme-invariant */
   --streak-gradient: linear-gradient(135deg, #ff6b35, #f59e0b);

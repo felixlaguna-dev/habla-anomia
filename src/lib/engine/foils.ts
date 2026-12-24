@@ -15,14 +15,41 @@ const PHONOLOGICAL_ABOVE = 3.5;
 
 type Test = (item: Item) => boolean;
 
+/** What comparing names by ear needs. */
+interface Sound {
+  syllables: string[];
+  /** First syllable, articles aside, as in the sound cue. */
+  start: string;
+  rhyme: string;
+}
+
+/**
+ * Each item's sound, worked out once: a trial compares its target with the whole
+ * bank, and dividing hundreds of names into syllables takes far longer than the rest.
+ */
+const SOUNDS = new WeakMap<Item, Sound>();
+
+function soundOf(item: Item): Sound {
+  let sound = SOUNDS.get(item);
+  if (!sound) {
+    const { word } = item;
+    sound = {
+      syllables: syllableSounds(word),
+      start: syllableSounds(withoutArticle(word))[0],
+      rhyme: rhymeOf(word),
+    };
+    SOUNDS.set(item, sound);
+  }
+  return sound;
+}
+
 /** Similar in sound: the same length and the same start or end, or a rhyme. */
 export function soundsLike(target: Item): Test {
-  const sounds = syllableSounds(target.word);
-  const rhyme = rhymeOf(target.word);
-  return ({ word }) => {
-    const other = syllableSounds(word);
-    const matches = (i: number) => other.at(i) === sounds.at(i);
-    return (other.length === sounds.length && (matches(0) || matches(-1))) || rhymeOf(word) === rhyme;
+  const { syllables, rhyme } = soundOf(target);
+  return (item) => {
+    const other = soundOf(item);
+    const matches = (i: number) => other.syllables.at(i) === syllables.at(i);
+    return (other.syllables.length === syllables.length && (matches(0) || matches(-1))) || other.rhyme === rhyme;
   };
 }
 
@@ -50,9 +77,8 @@ export function buildFoils<T extends Item>(
   random: Random = Math.random
 ): T[] {
   let pool = shuffleArray(source.foilPool(target, direction), random);
-  const startOf = ({ word }: Item) => syllableSounds(withoutArticle(word))[0];
-  const start = startOf(target);
-  const isAllowed: Test = (item) => direction === 'place' || startOf(item) !== start;
+  const { start } = soundOf(target);
+  const isAllowed: Test = (item) => direction === 'place' || soundOf(item).start !== start;
   const anyFoil: Test = () => true;
   const kinds = kindsAt(level, target);
 

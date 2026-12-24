@@ -31,7 +31,7 @@ export const FIGURE_BANKS = {
     loadFigure: () => import('$lib/data/geo/geo-paths-spain').then((m) => m.GEO_MAP_SPAIN),
   },
   skeleton: {
-    label: 'exercises.figures.skeleton_label',
+    label: 'exercises.skeleton.figure_label',
     entities: BONES,
     confusable: CONFUSABLE_BONES,
     loadFigure: () => import('$lib/data/anatomy/skeleton-paths').then((m) => m.SKELETON_FIGURE),
@@ -46,7 +46,7 @@ const NAME_PROMPTS: Record<Entity['kind'], string> = {
   community: 'exercises.spain_map.prompt_community',
   province: 'exercises.spain_map.prompt_province',
   'province-capital': 'exercises.spain_map.prompt_capital',
-  bone: 'exercises.figures.prompt_bone',
+  bone: 'exercises.skeleton.prompt_bone',
 };
 
 /** A map or the skeleton: name the highlighted part, or find the part that is named. */
@@ -106,13 +106,12 @@ export function figureSource(bank: FigureBank, figure: FigureData, language: Lan
         label: { key: bank.label },
         regions: regions(entity),
       };
+      const meaning = entity.description?.[language] ?? (whereabouts && {
+        key: `exercises.figures.belongs_to.${whereabouts.kind}`,
+        params: { name: nameOf(whereabouts) },
+      });
       const cues = {
-        ...(whereabouts && {
-          meaning: {
-            key: `exercises.figures.belongs_to.${whereabouts.kind}`,
-            params: { name: nameOf(whereabouts) },
-          },
-        }),
+        ...(meaning && { meaning }),
         answer: name,
       };
       if (direction === 'name') {

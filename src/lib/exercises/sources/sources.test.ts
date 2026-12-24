@@ -4,10 +4,14 @@ import { targetDifficultyFromAccuracy } from '$lib/engine/adaptive-difficulty';
 import { pickByLevel } from '$lib/engine/selection';
 import ca from '$lib/i18n/ca.json';
 import es from '$lib/i18n/es.json';
-import type { Item, Language, Word } from '$lib/types';
+import type { Direction, Item, Language, Word } from '$lib/types';
 import type { FigureData } from '$lib/types/figure-types';
+import { buildFoils } from '$lib/engine/foils';
+import { openTrial } from '$lib/exercises/naming';
+import { areApart, markOf } from '$lib/utils/figure';
+import { seededRandom } from '../../../../tests/random';
 import { FIGURE_BANKS, figureSource, regionsOf, type FigureBank } from './figures';
-import { soundCue, type ItemSource, type Message } from './source';
+import { soundCue, type FigureStimulus, type ItemSource, type Message } from './source';
 import { classOf, wordSource } from './words';
 
 const load = async (bank: FigureBank, language: Language = 'es') =>
@@ -34,7 +38,7 @@ describe('the word source', () => {
     expect(stimulus).toEqual({ kind: 'photo', url: gato.image_url });
     expect(cues).toEqual({ meaning: gato.definition, sound: 'ga', answer: 'gato' });
     expect(say(words.content(byWord('correr'), 'name').prompt)).toBe(es.exercises.picture_naming.what_action);
-    expect(words.returns).toEqual(['name', 'name']);
+    expect(words.returns(gato)).toEqual(['name', 'name']);
   });
 
   it.each([
@@ -45,8 +49,8 @@ describe('the word source', () => {
     ['esposo', 'esposa'],
     ['negro', 'gato'], // the photo of a black cat
   ])('never opposes %s and %s', (a, b) => {
-    expect(words.foilPool(byWord(a))).not.toContain(byWord(b));
-    expect(words.foilPool(byWord(b))).not.toContain(byWord(a));
+    expect(words.foilPool(byWord(a), 'name')).not.toContain(byWord(b));
+    expect(words.foilPool(byWord(b), 'name')).not.toContain(byWord(a));
   });
 
   it('has accepted names only within a class: the others are never opposed anyway', () => {
@@ -57,7 +61,7 @@ describe('the word source', () => {
 
   it('never opposes two words that are written the same', () => {
     const [fruit, colour] = WORDS_ES.filter((w) => w.word === 'naranja');
-    expect(words.foilPool(fruit)).not.toContain(colour);
+    expect(words.foilPool(fruit, 'name')).not.toContain(colour);
   });
 });
 
@@ -73,7 +77,6 @@ describe('the figures source', () => {
       view: 'europe',
     });
     expect(paris.cues).toMatchObject({ sound: 'Pa', answer: 'París' });
-    expect(world.returns).toEqual(['name', 'name']);
   });
 
   it('shows the first of the close-ups made for it, or the whole figure', () => {
@@ -86,8 +89,25 @@ describe('the figures source', () => {
     expect(view(world, 'country-rus')).toBeUndefined();
   });
 
-  it('asks for the place of a named part', () => {
+  it('asks for the place of a named part, without the start of its name as help', () => {
+    const { prompt, cues, stimulus } = world.content(find(world, 'country-fra'), 'place');
+    expect(say(prompt)).toBe('Encuentra: Francia');
+    expect(cues).toEqual({
+      meaning: { key: 'exercises.figures.belongs_to.continent', params: { name: 'Europa' } },
+      answer: 'Francia',
+    });
+    expect(stimulus).toMatchObject({ regions: ['fra'], view: 'europe' });
     expect(say(skeleton.content(find(skeleton, 'bone-ribs'), 'place').prompt)).toBe('Encuentra: costillas');
+  });
+
+  it('brings what was not named back as a place, except a capital, which has none', () => {
+    for (const source of [world, spain, skeleton]) {
+      for (const it of source.items) {
+        const first = it.id.startsWith('capital-') ? 'name' : 'place';
+        expect(source.returns(it), it.id).toEqual([first, 'name']);
+        if (first === 'name') expect(() => source.content(it, 'place')).toThrow(/no place/);
+      }
+    }
   });
 
   it('says where it is, without repeating the prompt, when it belongs somewhere', () => {
@@ -100,7 +120,13 @@ describe('the figures source', () => {
     expect(whereabouts(spain, 'province-bi')).toBe('Comunidad: País Vasco');
     expect(whereabouts(spain, 'capital-province-bi')).toBe('Comunidad: País Vasco');
     expect(whereabouts(world, 'continent-asia')).toBeUndefined();
-    expect(whereabouts(skeleton, 'bone-tibia')).toBeUndefined();
+  });
+
+  it('helps with the description of an entity that has one, in the language of the names', async () => {
+    const meaning = (source: ItemSource) => source.content(find(source, 'bone-cranium'), 'name').cues.meaning;
+    expect(meaning(skeleton)).toBe('Protege el cerebro');
+    expect(meaning(await load(FIGURE_BANKS.skeleton, 'ca'))).toBe('Protegeix el cervell');
+    expect(skeleton.items.every((i) => typeof skeleton.content(i, 'name').cues.meaning === 'string')).toBe(true);
   });
 
   it('names items and prompts in the language asked for', async () => {
@@ -112,13 +138,13 @@ describe('the figures source', () => {
   it('has a prompt, a highlight and a name for every item, both ways', () => {
     for (const source of [world, spain, skeleton]) {
       for (const it of source.items) {
-        for (const direction of ['name', 'place'] as const) {
+        for (const direction of new Set(['name', ...source.returns(it)] as const)) {
           const { prompt, stimulus, cues } = source.content(it, direction);
           expect(say(prompt), it.id).not.toMatch(/undefined|\{/);
           if (stimulus.kind !== 'figure') throw new Error(`${it.id} is not in a figure`);
           expect(stimulus.regions.length, it.id).toBeGreaterThan(0);
           expect(say(stimulus.label)).toMatch(/resaltada$/);
-          if (cues.meaning) expect(say(cues.meaning as Message), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
+          if (typeof cues.meaning === 'object') expect(say(cues.meaning), it.id).toMatch(/^(Continente|Comunidad): \p{L}/u);
           expect(cues.answer, it.id).toBe(it.word);
         }
       }
@@ -143,12 +169,12 @@ describe('the figures source', () => {
   it('opposes only entities of the same kind, and no other right answer', async () => {
     for (const source of [world, spain, skeleton]) {
       for (const it of source.items) {
-        const foils = source.foilPool(it);
+        const foils = source.foilPool(it, 'name');
         expect(foils).not.toContain(it);
         expect(foils.length, it.id).toBeGreaterThan(5);
       }
     }
-    const capitals = world.foilPool(find(world, 'capital-fra'));
+    const capitals = world.foilPool(find(world, 'capital-fra'), 'name');
     expect(capitals.every((i) => i.id.startsWith('capital-'))).toBe(true);
 
     // A second capital of one country, and one that shares an accepted name.
@@ -162,8 +188,8 @@ describe('the figures source', () => {
       capital('d', 'París', 'fra'),
     ];
     const source = figureSource({ ...FIGURE_BANKS.world, entities }, worldFigure, 'es');
-    expect(source.foilPool(source.items[0]).map((i) => i.word)).toEqual(['París']);
-    expect(source.foilPool(source.items[2]).map((i) => i.word)).toEqual(['Ciudad del Cabo', 'París']);
+    expect(source.foilPool(source.items[0], 'name').map((i) => i.word)).toEqual(['París']);
+    expect(source.foilPool(source.items[2], 'name').map((i) => i.word)).toEqual(['Ciudad del Cabo', 'París']);
   });
 });
 
@@ -198,6 +224,95 @@ describe('the sound cue', () => {
     expect(none(spain)).toEqual([]);
     expect(none(skeleton)).toEqual([]);
     expect(none(words)).toHaveLength(14); // pan, sol, pez…
+  });
+});
+
+describe('the options of a place question', () => {
+  /** What the options show, for foils chosen at this level. */
+  const ask = (source: ItemSource<Item, FigureStimulus>, id: string, level = 5) => {
+    const target = find(source, id);
+    const { stimulus, drawOption } = source.content(target, 'place');
+    const options = [target, ...buildFoils(target, source, level, 'place', seededRandom(1))];
+    return { view: stimulus.view, options, tiles: options.map((option) => drawOption!(option)) };
+  };
+
+  it('are all drawn on the same close-up', () => {
+    const { view, options, tiles } = ask(world, 'country-fra');
+    expect(view).toBe('europe');
+    expect(new Set(tiles.map(({ figure }) => figure.viewBox))).toEqual(new Set([worldFigure.views!.europe.viewBox]));
+    expect(tiles.map(({ regions }) => regions)).toEqual(options.map((o) => [o.id.replace('country-', '')]));
+    // The close-up is the whole drawing: no locator beside it.
+    expect(tiles.every((tile) => tile.view === undefined)).toBe(true);
+  });
+
+  it.each([
+    [world, 'continent-africa'], // of which there is a close-up, but no two in one
+    [world, 'country-rus'],
+    [spain, 'community-galicia'],
+    [spain, 'province-bi'],
+    [skeleton, 'bone-cranium'], // only the jaw shares its close-up
+    [skeleton, 'bone-tibia'], // too like the fibula
+  ])('are drawn on the whole figure when no close-up has enough of them (%#)', (source, id) => {
+    const { view, tiles } = ask(source, id);
+    expect(view).toBeUndefined();
+    const { figure } = source.content(find(source, id), 'name').stimulus;
+    expect(tiles.map((tile) => tile.figure.viewBox)).toEqual(tiles.map(() => figure.viewBox));
+  });
+
+  it('never include two places that look the same, and are never too few', { timeout: 60_000 }, () => {
+    for (const source of [world, spain, skeleton]) {
+      for (const { id } of source.items.filter((it) => source.returns(it)[0] === 'place')) {
+        const { tiles, options } = ask(source, id);
+        const names = options.map((o) => o.word).join();
+        expect(tiles, names).toHaveLength(4);
+        const marks = tiles.map((tile) => markOf(tile.figure, tile.regions));
+        marks.forEach((mark, i) =>
+          marks.slice(i + 1).forEach((other) => expect(areApart(mark, other), names).toBe(true)));
+      }
+    }
+  });
+
+  it('leave out what looks like the ones already chosen', () => {
+    const [spainItem, slovenia, croatia] = ['esp', 'svn', 'hrv'].map((id) => find(world, `country-${id}`));
+    expect(world.foilPool(spainItem, 'place')).toEqual(expect.arrayContaining([slovenia, croatia]));
+    expect(world.foilPool(spainItem, 'place', [slovenia])).not.toContain(croatia);
+    expect(world.foilPool(spainItem, 'name', [slovenia])).toContain(croatia);
+  });
+});
+
+describe('the meaning as help', () => {
+  /** Whether it is offered for this item among these other options. */
+  const isOffered = <T extends Item>(source: ItemSource<T>, target: T, foils: T[], direction: Direction = 'name') =>
+    openTrial(
+      { item: target, direction, pass: 0 }, { ...source, foilPool: () => foils } as ItemSource, 3, 0
+    ).state.setup.hints.has('meaning');
+  const countries = (...ids: string[]) => ids.map((id) => find(world, `country-${id}`));
+  const [france] = countries('fra');
+
+  it.each(['name', 'place'] as const)('of a country is its continent, if another is on offer (%s)', (direction) => {
+    expect(isOffered(world, france, countries('esp', 'nor', 'grc'), direction)).toBe(false);
+    expect(isOffered(world, france, countries('ken', 'jpn', 'bra'), direction)).toBe(true);
+    expect(isOffered(world, france, countries('esp', 'nor', 'bra'), direction)).toBe(true);
+  });
+
+  it('of a bone is its description, always its own, for its name and for its place', () => {
+    for (const bone of skeleton.items) {
+      for (const direction of ['name', 'place'] as const) {
+        for (const level of [1, 3, 5]) {
+          const foils = buildFoils(bone, skeleton, level, direction, seededRandom(level));
+          expect(isOffered(skeleton, bone, foils, direction), bone.word).toBe(true);
+        }
+      }
+    }
+    expect(skeleton.content(find(skeleton, 'bone-cranium'), 'place').cues)
+      .toEqual({ meaning: 'Protege el cerebro', answer: 'cráneo' });
+  });
+
+  it('of a word is its definition, always its own', () => {
+    for (const word of WORDS_ES.filter((_, i) => i % 10 === 0)) {
+      const foils = buildFoils(word, words, 5, 'name', seededRandom(1));
+      expect(isOffered(words, word, foils), word.word).toBe(true);
+    }
   });
 });
 

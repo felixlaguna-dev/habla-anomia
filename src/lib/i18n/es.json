@@ -43,8 +43,11 @@
       "not_have": "No me sale",
       "hint": "Pista",
       "choose": "Elige la palabra",
+      "choose_drawing": "Elige el dibujo",
       "starts_with": "Empieza por",
       "tap_this": "Toca esta palabra",
+      "tap_this_drawing": "Toca este dibujo",
+      "option": "Opción {number}",
       "review": "Repaso",
       "answer_area": "Tu respuesta"
     },
@@ -199,14 +202,19 @@
       "prompt_capital": "¿Cuál es la capital de {name}?",
       "figure_label": "Mapa de España con una zona resaltada"
     },
-    "figures": {
+    "skeleton": {
+      "name": "Los huesos",
+      "short_name": "Huesos",
+      "description": "Nombra los huesos del esqueleto",
       "prompt_bone": "¿Qué hueso está resaltado?",
+      "figure_label": "Esqueleto con una zona resaltada"
+    },
+    "figures": {
       "prompt_place": "Encuentra: {name}",
       "belongs_to": {
         "continent": "Continente: {name}",
         "community": "Comunidad: {name}"
-      },
-      "skeleton_label": "Esqueleto con una zona resaltada"
+      }
     },
     "hints_used": "{used} de {total} usadas",
     "hints_legend": "Pistas usadas: {used} de {total}"
@@ -370,6 +378,7 @@
     "license": "Licencia",
     "license_value": "Código abierto",
     "credits": "Hecho con ❤️ para personas con afasia y anomia. Desarrollado con SvelteKit y tecnologías web abiertas.",
+    "skeleton_credit": "Ilustración del esqueleto: Mariana Ruiz Villarreal (LadyofHats), versión sin rótulos de Mikael Häggström. Dominio público, vía Wikimedia Commons. Modificada.",
     "privacy_note": "Todos tus datos se guardan solo en tu dispositivo. Nada se envía a internet.",
     "version": "Versión"
   },

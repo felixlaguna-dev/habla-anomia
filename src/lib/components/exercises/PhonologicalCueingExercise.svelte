@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType } from '$lib/types';
-  import { resolveImageUrl, shuffleArray } from '$lib/utils/exercise-helpers';
+  import { resolveImageUrl, shuffleArray, cardStates } from '$lib/utils/exercise-helpers';
   import { buildFoils } from '$lib/engine/foils';
   import type { ItemSource } from '$lib/exercises/sources/source';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
@@ -287,9 +287,7 @@
       <div class="exercise-answer-area">
         <OptionGrid
           {options}
-          {feedbackState}
-          {selectedIndex}
-          correctIndex={correctOptionIndex}
+          states={cardStates(options.length, feedbackState, selectedIndex, correctOptionIndex)}
           disabled={feedbackState !== 'none'}
           speakEnabled={speakButtonsEnabled}
           isSpeaking={tts.isSpeaking}

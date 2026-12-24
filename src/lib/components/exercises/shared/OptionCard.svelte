@@ -2,12 +2,15 @@
   // One multiple-choice option. The answer is a single button; the speak
   // affordance is a SIBLING button inside the wrapper div — no nested buttons,
   // which keeps the HTML valid (fixes the svelte-check a11y warning).
+  import type { Snippet } from 'svelte';
   import type { CardState } from '$lib/utils/exercise-helpers';
   import { t } from '$lib/i18n';
   import SpeakButton from './SpeakButton.svelte';
 
   type Props = {
     text: string;
+    /** Shown instead of the text, which then only names the option. */
+    drawing?: Snippet;
     state?: CardState;
     disabled?: boolean;
     speakEnabled?: boolean;
@@ -18,6 +21,7 @@
 
   let {
     text,
+    drawing,
     state = 'default',
     disabled = false,
     speakEnabled = false,
@@ -35,7 +39,8 @@
   class:incorrect={state === 'incorrect'}
   class:crossed={state === 'crossed'}
   class:answer={state === 'answer'}
-  class:silent={!speakEnabled}
+  class:drawn={!!drawing}
+  class:silent={!speakEnabled && !drawing}
 >
   <button
     type="button"
@@ -44,9 +49,13 @@
     aria-label={text}
     onclick={() => onselect?.()}
   >
-    <span class="option-text">{text}</span>
+    {#if drawing}
+      {@render drawing()}
+    {:else}
+      <span class="option-text">{text}</span>
+    {/if}
   </button>
-  {#if speakEnabled}
+  {#if speakEnabled && !drawing}
     <SpeakButton
       size="inline"
       {disabled}
@@ -171,6 +180,28 @@
     stroke: var(--text-dim);
     stroke-width: 3;
     stroke-linecap: round;
+  }
+
+  /* A drawing fills its card, and the cross goes right over it. */
+  .option-card.drawn {
+    overflow: hidden;
+  }
+
+  .option-card.drawn .option-button {
+    padding: 0;
+  }
+
+  .option-card.drawn.crossed .option-button {
+    opacity: 0.4;
+  }
+
+  .option-card.drawn .cross {
+    inset: 0;
+    margin: auto;
+    width: 4.5rem;
+    height: 4.5rem;
+    stroke: var(--text);
+    stroke-width: 2.5;
   }
 
   /* The one to tap: a double-width outline. */

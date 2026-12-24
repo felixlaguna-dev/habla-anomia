@@ -16,21 +16,23 @@ const SOURCES: Record<string, ItemSource> = {
   spain: await figure(FIGURE_BANKS.spain),
   skeleton: await figure(FIGURE_BANKS.skeleton),
 };
-const startOf = (item: Item) => syllableSounds(withoutArticle(item.word))[0];
 
 describe.each(Object.entries(SOURCES))('foils for every item of %s', (name, source) => {
   const directions: Direction[] = name === 'words' ? ['name'] : ['name', 'place'];
+  const starts = new Map(source.items.map((item) => [item, syllableSounds(withoutArticle(item.word))[0]]));
   const cases = directions.flatMap((d) => [1, 3, 5].map((level) => [d, level] as const));
 
   it.each(cases)('%s direction, level %d', { timeout: 30_000 }, (direction, level) => {
     const random = seededRandom(level);
     for (const target of source.items) {
+      if (direction === 'place' && source.returns(target)[0] !== 'place') continue;
       const foils = buildFoils(target, source, level, direction, random);
       const message = `${target.word}: ${foils.map((f) => f.word).join()}`;
-      const start = startOf(target);
-      const pool = source.foilPool(target).filter(
-        (item) => direction === 'place' || startOf(item) !== start
+      const start = starts.get(target);
+      const poolBeside = (chosen: Item[]) => source.foilPool(target, direction, chosen).filter(
+        (item) => direction === 'place' || starts.get(item) !== start
       );
+      const pool = poolBeside([]);
       const isSemantic = (item: Item) => areRelated(item, target);
       const isPhonological = soundsLike(target);
       const isUnrelated = (item: Item) => !isSemantic(item) && !isPhonological(item);
@@ -44,7 +46,11 @@ describe.each(Object.entries(SOURCES))('foils for every item of %s', (name, sour
       const wanted = { 1: 2, 3: 2, 5: 1 }[level]!;
       const available = new Set(pool.filter(isUnrelated).map((i) => i.word)).size;
       expect(foils.filter(isUnrelated).length, message).toBeGreaterThanOrEqual(Math.min(wanted, available));
-      if (level >= 2) expect(foils.some(isSemantic), message).toBe(pool.some(isSemantic));
+      // A place close in meaning gives way when it looks like the one close in sound, chosen first.
+      if (level >= 2 && !foils.some(isSemantic)) {
+        const left = level > 3.5 ? poolBeside(foils.slice(0, 1)) : pool;
+        expect(left.some(isSemantic), message).toBe(false);
+      }
       if (level > 3.5) expect(foils.some(isPhonological), message).toBe(pool.some(isPhonological));
     }
   });

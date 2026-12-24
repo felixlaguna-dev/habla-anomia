@@ -171,9 +171,12 @@ export async function getAccuracyByExercise(
   return accuracyByExercise(before ? attempts.filter(a => a.timestamp < before) : attempts);
 }
 
-/** {@link getAccuracyByExercise} for place-finding trials: "where is it?". */
+/**
+ * {@link getAccuracyByExercise} for place-finding trials: "where is it?". Returns
+ * count: a place is only ever asked for when its item comes back.
+ */
 export async function getPlaceAccuracyByExercise(language: Language): Promise<ExerciseAccuracy[]> {
-  return groupByExercise((await getAttempts(language)).filter(a => a.direction === 'place' && !a.repeat));
+  return groupByExercise((await getAttempts(language)).filter(a => a.direction === 'place'));
 }
 
 /** Accuracy grouped by exercise type, best first. */
@@ -262,7 +265,8 @@ export interface Failure {
  * Today's failures. An item is one for an exercise (and the category asked) if
  * its most recent attempt there today was incorrect: items answered correctly
  * later, in a retry or a new session, are left out, so the review card
- * disappears once everything is cleared.
+ * disappears once everything is cleared. Failures are about naming: finding the
+ * item's place neither makes nor clears one.
  */
 export async function getTodaysFailures(language: Language): Promise<Failure[]> {
   const todayStart = new Date();
@@ -273,7 +277,7 @@ export async function getTodaysFailures(language: Language): Promise<Failure[]> 
   const attempts = await db.attempts
     .where('language')
     .equals(language)
-    .filter(a => a.timestamp >= todayStart && a.timestamp <= todayEnd)
+    .filter(a => a.direction !== 'place' && a.timestamp >= todayStart && a.timestamp <= todayEnd)
     .toArray();
 
   // Dexie's filter result isn't guaranteed sorted by timestamp, so compare explicitly.
@@ -293,13 +297,14 @@ export async function getTodaysFailures(language: Language): Promise<Failure[]> 
 const isWrongTap = (a: Attempt) => !!a.asked_category && !a.correct && a.response !== '';
 
 /**
- * Count distinct words practiced (any attempt, correct or incorrect) in the
- * last `days` days.
+ * Count distinct words of the bank practiced (any attempt, correct or incorrect)
+ * in the last `days` days. Map entities and bones are not words.
  */
-export function countDistinctWords(attempts: readonly Attempt[], days: number): number {
+export async function countDistinctWords(attempts: readonly Attempt[], days: number): Promise<number> {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days + 1);
   startDate.setHours(0, 0, 0, 0);
 
-  return new Set(attempts.filter(a => a.timestamp >= startDate).map(a => a.word_id)).size;
+  const ids = new Set(attempts.filter(a => a.timestamp >= startDate).map(a => a.word_id));
+  return db.words.where('id').anyOf([...ids]).count();
 }

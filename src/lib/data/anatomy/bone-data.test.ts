@@ -19,7 +19,7 @@ describe('bone bank', () => {
       'cráneo', 'mandíbula', 'costillas', 'columna vertebral', 'clavícula', 'pelvis', 'fémur', 'rótula',
     ]);
     expect(tier(2)).toEqual(['esternón', 'omóplato', 'húmero', 'tibia']);
-    expect(tier(3)).toEqual([
+    expect(tier(4)).toEqual([
       'sacro', 'coxis', 'radio', 'cúbito', 'falanges', 'metacarpo', 'peroné', 'metatarso', 'tarso',
     ]);
     expect(BONES).toHaveLength(21);
@@ -79,6 +79,70 @@ describe('bone bank', () => {
       ['radio', 'cúbito'],
       ['metacarpo', 'metatarso'],
     ]);
+  });
+});
+
+describe('the descriptions, which help before the first syllable does', () => {
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const wordsOf = (text: string) => plain(text).match(/\p{L}+/gu) ?? [];
+  /** "Bone", alone or as the ending of Basque names, says nothing about which. */
+  const isGeneric = (word: string) => /^(huesos?|os|ossos|hezur\p{L}*|bones?)$/u.test(word);
+  /**
+   * What the words derived from a name keep of it: at most four letters
+   * (costilla, costal), and nothing from its last vowel on, which may change
+   * (fémur, femoral). The Basque article does not count (femurra).
+   */
+  const stemOf = (word: string) => {
+    const bare = word.replace(/rra$/, 'r');
+    const lastVowel = Math.max(...[...'aeiou'].map((vowel) => bare.lastIndexOf(vowel)));
+    return bare.slice(0, Math.max(3, Math.min(4, lastVowel)));
+  };
+  const uses = (text: string, names: string[]) => {
+    const stems = names.flatMap(wordsOf).filter((word) => !isGeneric(word)).map(stemOf);
+    return wordsOf(text).filter((word) => stems.some((stem) => word.startsWith(stem)));
+  };
+
+  it('finds a name in any of its forms', () => {
+    expect(uses('Junto al costado', ['costillas'])).toEqual(['costado']);
+    expect(uses('Under one rib', ['ribs'])).toEqual(['rib']);
+    expect(uses('El hueso sácro', ['hueso sacro'])).toEqual(['sacro']);
+    expect(uses('Belaunaren aurrean', ['belaunezurra'])).toEqual(['belaunaren']);
+    expect(uses('Es el hueso del muslo', ['hueso sacro'])).toEqual([]);
+  });
+
+  it.each([
+    ['es', `craneal mandibular costal vertebral clavicular pélvico femoral rotuliano esternal escapular humeral
+      tibial sacral coxal radial cubital falángico metacarpiano peroneo metatarsiano tarsiano`],
+    ['ca', `cranial mandibular costal vertebral clavicular pelvià femoral rotular esternal escapular humeral
+      tibial sacral coccigi radial cubital falàngic metacarpià peroneal metatarsià tarsià`],
+    ['eu', `garezurreko barailako saihetseko bizkarreko klabikular pelbiko femoral belauneko bularreko eskapular
+      besahezurreko tibial sakroko uzkornoko erradial kubital falangeko metakarpoko peroneko metatartsoko tartsoko`],
+    ['en', `cranial mandibular rib spinal clavicular pelvic femoral patellar sternal scapular humeral
+      tibial sacral coccygeal radial ulnar phalangeal metacarpal fibular metatarsal tarsal`],
+  ] as const)('catches the word derived from each name (%s)', (locale, derived) => {
+    const words = derived.split(/\s+/);
+    expect(words).toHaveLength(BONES.length);
+    BONES.forEach((b, i) => {
+      expect(uses(`Es el ${words[i]}`, [b.names[locale], ...(b.acceptedNames ?? [])]), words[i]).toHaveLength(1);
+    });
+  });
+
+  it.each(LOCALES)('are short, all different, and name no bone (%s)', (locale) => {
+    const texts = BONES.map((b) => b.description[locale]);
+    expect(new Set(texts).size).toBe(BONES.length);
+    for (const b of BONES) {
+      const text = b.description[locale];
+      expect(text.length, text).toBeGreaterThan(10);
+      expect(text.length, text).toBeLessThanOrEqual(45);
+      expect(uses(text, [b.names[locale], ...(b.acceptedNames ?? [])]), text).toEqual([]);
+      for (const other of BONES.filter((o) => o !== b)) {
+        // Another bone's displayed name may be an option next to this description.
+        expect(uses(text, [other.names[locale]]), `${text} / ${other.names[locale]}`).toEqual([]);
+        for (const name of other.acceptedNames ?? []) {
+          expect(` ${wordsOf(text).join(' ')} `, text).not.toContain(` ${wordsOf(name).join(' ')} `);
+        }
+      }
+    }
   });
 });
 

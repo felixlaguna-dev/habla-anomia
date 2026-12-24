@@ -11,8 +11,8 @@
   import { advanceQueue, createQueue, currentPresentation, queueProgress } from '$lib/engine/session-queue';
   import { evidenceOf, stepTrial, type RevealState, type TrialEvent } from '$lib/engine/trial';
   import {
-    advanceDelay, announcementOf, gradeOfTrial, hasMoreHelp, openTrial,
-    optionStates, panelOf, panelsOf, primaryEvent, progressIndex, utteranceOf, type NamingTrial,
+    advanceDelay, announcementOf, automaticUtterance, gradeOfTrial, hasMoreHelp, openTrial, optionLabels,
+    optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus, utteranceOf, type NamingTrial,
   } from '$lib/exercises/naming';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { FigureStimulus, ItemSource, Message } from '$lib/exercises/sources/source';
@@ -24,10 +24,10 @@
   import { recordTrial } from '$lib/utils/record-trial';
   import { isStrayTap } from '$lib/utils/stray-tap';
   import { createCancellableTimer } from '$lib/utils/timer';
-  import { speechLangFor, useTts } from '$lib/utils/tts.svelte';
+  import { speechLangFor, useTts, type SpeechOutcome } from '$lib/utils/tts.svelte';
   import ExerciseShell from './ExerciseShell.svelte';
   import Figure from './Figure.svelte';
-  import OptionCard from './OptionCard.svelte';
+  import OptionGrid from './OptionGrid.svelte';
   import SpeakButton from './SpeakButton.svelte';
   import './exercise-common.css';
 
@@ -45,7 +45,10 @@
     language?: Language;
     speechRate?: number;
     ttsVoiceUri?: string | null;
-    /** The small listen buttons on options only: help and answers are always spoken. */
+    /**
+     * Whether options have a small listen button, and whether questions, help and
+     * answers are said without asking. They can be heard on request either way.
+     */
     speakButtonsEnabled?: boolean;
     /** First presentations only: returns are practice. */
     oncomplete?: (results: { score: number; total: number; details: Result[] }) => void;
@@ -88,14 +91,20 @@
       finish(trial, state);
       return;
     }
-    const utterance = utteranceOf(trial);
-    if (utterance) say(utterance);
-    else tts.cancel();
+    speak(trial);
+  }
+
+  /** Says what the state calls for, if anything, instead of what was being said. */
+  async function speak(arrived: Trial, after?: Promise<void>): Promise<SpeechOutcome> {
+    const utterance = automaticUtterance(arrived, speakButtonsEnabled);
+    if (utterance) return say(utterance, after);
+    tts.cancel();
+    return 'unavailable';
   }
 
   async function finish(finished: Trial, state: RevealState) {
     // The word follows the chime, which would mask its first syllable.
-    const spoken = say(utteranceOf(finished)!, playFeedback(true));
+    const spoken = speak(finished, playFeedback(true));
     const { options, presentation: { item, direction, pass } } = finished;
     const evidence = evidenceOf(state);
     if (pass === 0) results.push({ word: item, correct: evidence.firstTapCorrect });
@@ -115,11 +124,13 @@
   function next() {
     if (!trial) return;
     advanceTimer.clear();
-    tts.cancel();
     queue = advanceQueue(queue, gradeOfTrial(trial));
     trial = openCurrent();
     changedAt = performance.now();
-    if (!trial) {
+    if (trial) {
+      speak(trial);
+    } else {
+      tts.cancel();
       const score = results.filter(({ correct }) => correct).length;
       oncomplete?.({ score, total: results.length, details: results });
     }
@@ -182,7 +193,10 @@
   $effect(() => {
     if (!trial || !controlsEl) return;
     const focused = document.activeElement;
-    if (!focused || focused === document.body || focused.matches(':disabled')) {
+    if (
+      !focused || focused === document.body || focused.matches(':disabled') ||
+      getComputedStyle(focused).visibility === 'hidden'
+    ) {
       controlsEl.focus({ preventScroll: true });
     }
     promptEl?.scrollIntoView({ block: 'nearest' });
@@ -200,8 +214,22 @@
   </button>
 {/snippet}
 
+{#snippet drawing(stimulus: Drawn)}
+  {#if stimulus.kind === 'figure'}
+    <Figure
+      figure={stimulus.figure}
+      highlight={stimulus.regions}
+      view={stimulus.view}
+      figureLabel={textOf(stimulus.label)}
+      {accent}
+    />
+  {:else}
+    {cannotDraw(stimulus.kind)}
+  {/if}
+{/snippet}
+
 {#if trial}
-  {@const { state: { phase }, options, content: { prompt, stimulus } } = trial}
+  {@const { state: { phase }, tiles, content: { prompt, stimulus } } = trial}
   {@const utterance = utteranceOf(trial)}
   <ExerciseShell
     current={progressIndex(progress)}
@@ -222,19 +250,9 @@
     </div>
 
     <div class="trial">
-      <div class="stimulus">
-        {#if stimulus.kind === 'figure'}
-          <Figure
-            figure={stimulus.figure}
-            highlight={stimulus.regions}
-            view={stimulus.view}
-            figureLabel={textOf(stimulus.label)}
-            {accent}
-          />
-        {:else}
-          {cannotDraw(stimulus.kind)}
-        {/if}
-      </div>
+      {#if showsStimulus(trial)}
+        <div class="stimulus">{@render drawing(stimulus)}</div>
+      {/if}
 
       <div
         class="controls"
@@ -276,18 +294,16 @@
             {@render attemptButton(false, notHave, 'M8 11.5h.01M12 11.5h.01M16 11.5h.01')}
           </div>
         {:else if phase === 'choose'}
-          {@const states = optionStates(trial)}
+          {#snippet tile(index: number)}{@render drawing(tiles![index])}{/snippet}
           <div class="options">
-            {#each options as option, i (option.id)}
-              <OptionCard
-                text={option.word}
-                state={states[i]}
-                disabled={states[i] === 'crossed'}
-                speakEnabled={speakButtonsEnabled}
-                onselect={() => act({ type: 'tap', index: i })}
-                onspeak={listen}
-              />
-            {/each}
+            <OptionGrid
+              options={optionLabels(trial).map(textOf)}
+              states={optionStates(trial)}
+              draw={tiles && tile}
+              speakEnabled={speakButtonsEnabled}
+              onselect={(index) => act({ type: 'tap', index })}
+              onspeak={listen}
+            />
           </div>
         {:else}
           <Button size="xl" fullWidth onclick={tapNext}>{$t('common.next')}</Button>
@@ -307,7 +323,7 @@
      something next to the text takes in its container. */
   .fitted {
     font-size: var(--size);
-    font-size: min(var(--size), (100cqi - var(--beside, 3.5rem)) / (0.7 * var(--longest-word)));
+    font-size: min(var(--size), (100cqi - var(--beside, calc(56px + var(--space-sm)))) / (0.7 * var(--longest-word)));
   }
 
   .prompt {
@@ -455,10 +471,9 @@
     border-radius: var(--radius-lg);
   }
 
+  /* Drawn options take what the header, the question and the help leave. */
   .options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
+    --drawings-height: clamp(260px, 100dvh - 22rem, 460px);
   }
 
   .attempt {
@@ -524,6 +539,10 @@
       --figure-max-height: clamp(200px, 100dvh - 40rem, 62dvh);
     }
 
+    .options {
+      --drawings-height: clamp(260px, 100dvh - 24rem, 620px);
+    }
+
     .text {
       --size: var(--font-size-xl);
     }
@@ -551,6 +570,11 @@
 
     .stimulus {
       --figure-max-height: 62dvh;
+    }
+
+    /* Nothing beside them while the options are the figures. */
+    .controls:only-child {
+      grid-column: 1 / -1;
     }
   }
 </style>

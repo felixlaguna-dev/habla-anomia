@@ -4,6 +4,7 @@ import { seededRandom } from '../../../tests/random';
 import { PATIENTS, simulate, type Day } from '../../../tests/simulate';
 import { WORDS_ES } from '$lib/data/words-es';
 import { LEARNING_SET_CAP } from './selection';
+import { MASTERED } from './spaced-repetition';
 
 const run = (patient: keyof typeof PATIENTS): Day[] => {
   const random = seededRandom(1);
@@ -53,9 +54,11 @@ it('catches up with a busy day within the week when practice is daily', () => {
 it('keeps the learning set small', () => {
   expect(most(YEARS.retrieves, (d) => d.learningAfter)).toBe(0);
   expect(most(YEARS.recognises, (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP);
-  // Relapses of known words come on top of the cap.
+  // Relapses of known words come on top of the cap: at most five for the mixed
+  // patient, six for one who misses days (the flat 28-day ceiling brings a lapsed
+  // word back sooner, so gaps now cost one relapse more on the worst day).
   expect(most(YEARS.mixed, (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 5);
-  expect(most(YEARS['misses days'], (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 5);
+  expect(most(YEARS['misses days'], (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 6);
 });
 
 it('lets a patient who chooses another category every day learn more at a time', () => {
@@ -75,6 +78,11 @@ it('keeps bringing new words to the patient who only recognises them', () => {
   expect(mean).toBeLessThan(16);
 });
 
-it('takes the patient who always retrieves through the whole bank', () => {
-  expect(YEARS.retrieves.at(-1)!.covered).toBe(WORDS_ES.length);
+it('takes the patient who always retrieves to 280 words, and from then on only reviews them', () => {
+  // Each mastered word returns every 28 days, so ten reviews a day keep 280 words
+  // and leave no room for new ones. More words need more than one session a day.
+  expect(YEARS.retrieves.at(-1)!.covered).toBe(10 * MASTERED);
+  for (const { due, introduced, longestWait } of YEARS.retrieves.slice(-90)) {
+    expect({ due, introduced, longestWait }).toEqual({ due: 10, introduced: 0, longestWait: 0 });
+  }
 });

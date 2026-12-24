@@ -61,7 +61,7 @@ describe.each(PLAYABLE)('the boards of %s', (category) => {
   });
 
   it('have foils as distant or as close as the level asks and the bank allows', () => {
-    const pools = members.map((member) => new Set(source.foilPool(member)));
+    const pools = members.map((member) => new Set(source.foilPool(member, 'name')));
     const possible = WORDS_ES.filter((w) => !couldBelongTo(w, category) && pools.every((pool) => pool.has(w)));
     const hasDistant = possible.some((w) => closeness(w, category) === -1);
     const related = count(possible, (w) => closeness(w, category) === 1);

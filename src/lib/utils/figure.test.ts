@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  RING_BELOW, boxToViewBox, contains, fit, highlightBoxes, intersection, layOut, regionIdsOf,
+  RING_BELOW, areApart, boxToViewBox, contains, cutTo, fit, highlightBoxes, intersection, layOut, markOf, regionIdsOf,
   ringBox, ringsFor, shapeBoxes, viewBoxToBox, viewsShowing, type Box, type Ring, type Room,
 } from './figure';
 import { BONES } from '$lib/data/anatomy/bone-data';
@@ -374,5 +374,45 @@ describe('every entity in every view, on a phone and in a tile', () => {
     expect(count(SKELETON_FIGURE, 'coccyx', 'phone', 'pelvis')).toBe(1);
     expect(count(SKELETON_FIGURE, 'fibula', 'phone', 'leg')).toBe(0);
     expect(count(SKELETON_FIGURE, 'spine', 'phone', 'trunk')).toBe(0);
+  });
+});
+
+describe('options drawn side by side', () => {
+  it('cuts a figure to a close-up, which has none of its own', () => {
+    const leg = cutTo(SKELETON_FIGURE, 'leg');
+    expect(leg.viewBox).toBe(SKELETON_FIGURE.views!.leg.viewBox);
+    expect(leg.layers).toBe(SKELETON_FIGURE.layers);
+    expect(leg.views).toBeUndefined();
+    expect(cutTo(SKELETON_FIGURE)).toBe(SKELETON_FIGURE);
+  });
+
+  it('marks a large highlight by itself and a tiny one by its ring', () => {
+    const [brazil] = [highlightBoxes(GEO_MAP_WORLD, ['bra'])].map((boxes) => boxes.reduce((a, b) => ({
+      left: Math.min(a.left, b.left), top: Math.min(a.top, b.top),
+      right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom),
+    })));
+    expect(markOf(cutTo(GEO_MAP_WORLD, 'south-america'), ['bra'])).toEqual(brazil);
+    const luxembourg = markOf(cutTo(GEO_MAP_WORLD, 'europe'), ['lux']);
+    expect(luxembourg.right - luxembourg.left).toBeGreaterThan(10); // degrees; the country is under one
+  });
+
+  it('ignores parts out of view', () => {
+    const french = markOf(cutTo(GEO_MAP_WORLD, 'europe'), ['fra']);
+    expect(french.left).toBeGreaterThan(-25); // French Guiana is at -54
+  });
+
+  it('tells places apart by the share of the area they have in common', () => {
+    const a = box(0, 0, 10, 10);
+    expect(areApart(a, box(20, 0, 30, 10))).toBe(true);
+    expect(areApart(a, box(5.4, 0, 15.4, 10))).toBe(true); // 4.6 of 15.4
+    expect(areApart(a, box(5.3, 0, 15.3, 10))).toBe(false); // 4.7 of 15.3
+    expect(areApart(a, box(4, 4, 6, 6))).toBe(true); // Portugal beside Spain
+  });
+
+  it('measures at the smallest tile the grid draws: two columns, largest text (124 x 96 px)', () => {
+    // In the close-up of South America the rings of Colombia and Venezuela share
+    // two thirds of their box at that size, so the two are never offered together.
+    const south = cutTo(GEO_MAP_WORLD, 'south-america');
+    expect(areApart(markOf(south, ['col']), markOf(south, ['ven']))).toBe(false);
   });
 });

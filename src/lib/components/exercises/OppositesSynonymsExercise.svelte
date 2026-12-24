@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType } from '$lib/types';
-  import { shuffleArray, getCardState } from '$lib/utils/exercise-helpers';
+  import { shuffleArray, getCardState, cardStates } from '$lib/utils/exercise-helpers';
   import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
   import { recordTrial } from '$lib/utils/record-trial';
   import { createCancellableTimer } from '$lib/utils/timer';
@@ -267,9 +267,7 @@
     <div class="options-slot">
       <OptionGrid
         {options}
-        {feedbackState}
-        {selectedIndex}
-        {correctIndex}
+        states={cardStates(options.length, feedbackState, selectedIndex, correctIndex)}
         disabled={feedbackState !== 'none'}
         speakEnabled={speakButtonsEnabled}
         isSpeaking={tts.isSpeaking}

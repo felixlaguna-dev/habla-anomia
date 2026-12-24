@@ -4,7 +4,7 @@
 // is not copy-pasted into every exercise. `isSpeaking` is reactive so templates
 // can disable speak buttons while an utterance is in flight.
 
-import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
+import { SpeechSynthesisService, unlockSpeechOnFirstTap } from '$lib/speech/speech-synthesis';
 import type { Language } from '$lib/types';
 
 /** Map an app language code to a BCP-47 tag the Web Speech API understands. */
@@ -46,6 +46,7 @@ export function useTts() {
     if (SpeechSynthesisService.isSupported()) {
       synthesis = new SpeechSynthesisService();
       synthesis.setRate(currentRate);
+      unlockSpeechOnFirstTap();
     }
   }
 

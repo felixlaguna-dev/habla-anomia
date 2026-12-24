@@ -3,8 +3,8 @@
 //
 // Repetition only helps when it is spaced, so every return needs at least
 // MIN_GAP other presentations since the item was last shown. A return without
-// that room is dropped: the item is due again the next day anyway. In a figure
-// game the first return is a place trial, so when its naming return is dropped
+// that room is dropped: the item is due again the next day anyway. A place on a
+// figure returns first as a place trial, so when its naming return is dropped
 // the item's last trial of the session is the place trial.
 
 import type { Grade } from './grading';
@@ -12,7 +12,7 @@ import type { Grade } from './grading';
 /** 'name': see the item, find its name. 'place': see the name, find its place. */
 export type Direction = 'name' | 'place';
 
-/** Directions of an item's first and second return. */
+/** Directions of an item's first and second return: of a word, or of a place on a figure. */
 export type ReturnDirections = readonly [Direction, 'name'];
 export const WORD_RETURNS: ReturnDirections = ['name', 'name'];
 export const FIGURE_RETURNS: ReturnDirections = ['place', 'name'];
@@ -30,7 +30,7 @@ export interface Presentation<T> {
 }
 
 export interface SessionQueue<T> {
-  readonly returns: ReturnDirections;
+  readonly returns: (item: T) => ReturnDirections;
   /** Current presentation first. Holds at most one presentation per item. */
   readonly upcoming: readonly Presentation<T>[];
   /** Number of first presentations in the session. */
@@ -41,7 +41,7 @@ export interface SessionQueue<T> {
 
 export function createQueue<T extends { id: string }>(
   items: readonly T[],
-  returns: ReturnDirections
+  returns: (item: T) => ReturnDirections
 ): SessionQueue<T> {
   if (new Set(items.map((item) => item.id)).size !== items.length) {
     throw new Error('A session cannot contain repeated items');
@@ -75,7 +75,7 @@ export function advanceQueue<T>(queue: SessionQueue<T>, grade: Grade | null): Se
 
   const comeBack = (pass: 1 | 2, position: number) => [
     ...rest.slice(0, position),
-    { item: done.item, direction: queue.returns[pass - 1], pass },
+    { item: done.item, direction: queue.returns(done.item)[pass - 1], pass },
     ...rest.slice(position),
   ];
   if (done.pass === 1) return { ...queue, upcoming: comeBack(2, rest.length) };

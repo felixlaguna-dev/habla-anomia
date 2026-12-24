@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType, SemanticFeatures } from '$lib/types';
-  import { resolveImageUrl, shuffleArray, buildFeatureDistractors } from '$lib/utils/exercise-helpers';
+  import { resolveImageUrl, shuffleArray, buildFeatureDistractors, cardStates } from '$lib/utils/exercise-helpers';
   import { categoriesWithout } from '$lib/engine/category-relations';
   import { buildFoils } from '$lib/engine/foils';
   import type { ItemSource } from '$lib/exercises/sources/source';
@@ -327,9 +327,7 @@
     {#if !allFeaturesAnswered && currentPrompt}
       <OptionGrid
         options={featureOptions}
-        {feedbackState}
-        selectedIndex={selectedFeatureIndex}
-        correctIndex={featureCorrectIndex}
+        states={cardStates(featureOptions.length, feedbackState, selectedFeatureIndex, featureCorrectIndex)}
         disabled={feedbackState !== 'none'}
         speakEnabled={speakButtonsEnabled}
         isSpeaking={tts.isSpeaking}
@@ -370,9 +368,7 @@
       <div class="naming-grid">
         <OptionGrid
           options={namingOptions}
-          feedbackState={namingCorrect === true ? 'correct' : namingCorrect === false ? 'incorrect' : 'none'}
-          selectedIndex={namingSelectedIndex}
-          correctIndex={namingCorrectIndex}
+          states={cardStates(namingOptions.length, namingCorrect === true ? 'correct' : namingCorrect === false ? 'incorrect' : 'none', namingSelectedIndex, namingCorrectIndex)}
           disabled={namingCorrect !== null}
           speakEnabled={speakButtonsEnabled}
           isSpeaking={tts.isSpeaking}

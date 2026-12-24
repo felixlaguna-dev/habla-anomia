@@ -86,7 +86,7 @@ function relatedShare(level: number): number {
 function foilsFor(members: readonly Item[], category: string, source: ItemSource): Item[] {
   const outside = source.items.filter((item) => !couldBelongTo(item, category));
   const valid = members.reduce<readonly Item[]>((left, member) => {
-    const pool = new Set(source.foilPool(member));
+    const pool = new Set(source.foilPool(member, 'name'));
     return left.filter((item) => pool.has(item));
   }, outside);
   return [...new Map(valid.map((item) => [nameOf(item), item])).values()];

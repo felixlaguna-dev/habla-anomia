@@ -21,6 +21,9 @@ All exercises are tap-to-select multiple choice — the app never requires typin
 | 🔍 **Odd One Out** | Find the word that doesn't belong in the group |
 | 👂 **Listen & Choose** | Listen to a word (TTS) and pick the matching image |
 | ✓ **Yes / No** | Decide whether a statement about an image is true or false |
+| 🌍 **World Map** | Name the highlighted continent, country or capital |
+| 📍 **Map of Spain** | Name the highlighted community, province or capital |
+| 🦴 **Bones** | Name the highlighted bone of the skeleton |
 
 ## Features
 

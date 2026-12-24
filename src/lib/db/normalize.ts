@@ -3,7 +3,7 @@
 // file (JSON, so its dates are strings, and what JSON cannot write is null).
 // Everything past them can rely on the types.
 
-import { INITIAL_EASE, MASTERED, MAX_INTERVAL, addDays, clampEase } from '$lib/engine/spaced-repetition';
+import { INITIAL_EASE, MASTERED, addDays, clampEase } from '$lib/engine/spaced-repetition';
 import { GEO_ENTITIES } from '$lib/data/geo/geo-data';
 import type { Attempt, Session, SpacedRepetitionEntry } from '$lib/types';
 
@@ -31,7 +31,7 @@ export interface StoredCard extends Omit<SpacedRepetitionEntry, 'interval' | 'ea
 
 /** Damaged values are replaced: interval 1, initial ease, due today. */
 export function normalizeCard({ repetitions, ...row }: StoredCard, today: Date): SpacedRepetitionEntry {
-  const longest = repetitions === undefined ? MAX_INTERVAL : MAX_CARRIED_INTERVAL;
+  const longest = repetitions === undefined ? MASTERED : MAX_CARRIED_INTERVAL;
   const stored = isFiniteNumber(row.interval) && row.interval > 0 ? row.interval : 1;
   const interval = Math.min(stored, longest);
   // Same last review day, new interval.

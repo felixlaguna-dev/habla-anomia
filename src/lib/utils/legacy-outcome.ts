@@ -6,8 +6,8 @@
 // Components still reporting a legacy outcome:
 //   naming:        PictureNaming, SentenceCompletion
 //   primed naming: SemanticFeatures, PhonologicalCueing
-//   choice (recorded, never graded): CategorySorting, GenerativeNaming,
-//     WordMatching, OppositesSynonyms, OddOneOut, ListenChoose, YesNo
+//   choice (recorded, never graded): CategorySorting, WordMatching,
+//     OppositesSynonyms, OddOneOut, ListenChoose, YesNo
 
 import type { Grade } from '$lib/engine/grading';
 

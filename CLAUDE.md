@@ -28,13 +28,14 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 - Geo data (map exercises): `src/lib/data/geo/` — static entity banks (`geo-data.ts`, no DB) and generated SVG path modules (`geo-paths-world.ts` / `geo-paths-spain.ts`, ~135 KB, dynamically imported only from the map exercises). Regenerate paths with `npm run generate:geo-maps` (Natural Earth, public domain, cached in `scripts/.geo-cache/`).
 - Figures (maps, and the skeleton in `src/lib/data/anatomy/`; the bone bank holds each bone's `description`, the help shown before its first syllable): types in `src/lib/types/figure-types.ts` (`FigureEntity`, `FigureData` — a stack of layers, back to front), drawn by `src/lib/components/exercises/shared/Figure.svelte`; close-up views, rings around tiny highlights and other pure geometry in `src/lib/utils/figure.ts`. Review every highlight at `/admin/figures`.
 - Database: `src/lib/db/` (Dexie v4, schema v4 — multi-category, no `category` index. Tables: words, attempts, sessions, settings, spacedRepetition. Streaks stored as settings key-values. Old rows are brought to the current shape in `normalize.ts`, used by the v4 upgrade and by `backup.ts`, whose restore replaces the progress on the device and applies the file's settings over the current ones.)
-- Engine: `src/lib/engine/` (`selection.ts` `planSession`: the only place that chooses a session's items; `foils.ts` `buildFoils`: the wrong options; spaced-repetition, adaptive-difficulty, statistics)
+- Engine: `src/lib/engine/` (`selection.ts` `planSession`: the only place that chooses a session's items; `foils.ts` `buildFoils`: the wrong options; `category-relations.ts`: the only definition of which categories are related or distant; spaced-repetition, adaptive-difficulty, statistics)
 - UI components: `src/lib/components/ui/` (shared accessibility-first components; see `index.ts` for the full list)
 - Speech: `src/lib/speech/speech-synthesis.ts` (TTS only — text-to-speak, no speech recognition)
 - Utils: `src/lib/utils/sounds.ts` (Web Audio API sound effects)
 - Keyboard nav: `src/lib/utils/keyboard-nav.ts` (useKeyboardNav Svelte action, all exercises)
 - Exercise helpers: `src/lib/utils/exercise-helpers.ts` (shared restart/completion/feedback logic)
 - Recording: `src/lib/utils/record-trial.ts` — the only way to record a trial and the only place a scheduler card moves; the exercise's `trialKind` in the registry decides whether it can
+- Generative naming: `src/lib/exercises/category-board.ts` builds, scores and records its boards (at most four targets each and as many foils; every tap is an attempt with the category asked, `asked_category`; the score takes a found word away for each wrong tap). It is given the words to judge and a category: words of another category are foils, which is how "retry mistakes" brings back both kinds. Verbs and feelings are left out: they have no foils of their own class.
 - Path helpers: `src/lib/utils/paths.ts` (centralized route paths)
 
 ## Conventions
@@ -63,7 +64,7 @@ Free, open-source PWA for anomia (aphasia) rehabilitation.
 7. Run `npm run check` and `npm run build` before committing — both must pass
 
 ## Adding words
-Edit `src/lib/data/words-es.ts`. Each word needs: id, word, **categories** (array of Category enum), language, image_url, definition, features, phonetic, difficulty, tags, sentence, opposite, synonyms; add accepted_names when another word of the bank also fits its picture. Words can belong to multiple categories (e.g., `categories: ['food', 'nature']`).
+Edit `src/lib/data/words-es.ts`. Each word needs: id, word, **categories** (array of Category enum), language, image_url, definition, features, phonetic, difficulty, tags, sentence, opposite, synonyms; add accepted_names when another word of the bank also fits its picture. Words can belong to multiple categories (e.g., `categories: ['food', 'nature']`). Tag every category most people would name it in; mark the arguable ones, and those of another meaning of the name (muñeca, the toy), as `borderline`, so that it is not shown as a wrong example of them. `couldBelongTo` in `src/lib/engine/category-relations.ts` is that rule: generative naming, semantic features, yes/no and odd-one-out use it; category sorting does not yet.
 
 **Image quality standard** — stimulus images for picture-naming must be: ONE clear subject centered, plain/neutral background, NO text anywhere in the image, photo-realistic (not illustrations/diagrams/abstract art), unambiguous for elderly viewers. For verbs: one person mid-action with minimal props. For objects: single item, product-photography style. Run `npm run optimize:images` after adding new images; use `scripts/validate-images.py` to batch-check quality via vision API.
 

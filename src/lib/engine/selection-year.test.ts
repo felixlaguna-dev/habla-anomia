@@ -54,9 +54,11 @@ it('catches up with a busy day within the week when practice is daily', () => {
 it('keeps the learning set small', () => {
   expect(most(YEARS.retrieves, (d) => d.learningAfter)).toBe(0);
   expect(most(YEARS.recognises, (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP);
-  // Relapses of known words come on top of the cap.
+  // Relapses of known words come on top of the cap: at most five for the mixed
+  // patient, six for one who misses days (the flat 28-day ceiling brings a lapsed
+  // word back sooner, so gaps now cost one relapse more on the worst day).
   expect(most(YEARS.mixed, (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 5);
-  expect(most(YEARS['misses days'], (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 5);
+  expect(most(YEARS['misses days'], (d) => d.learningAfter)).toBeLessThanOrEqual(LEARNING_SET_CAP + 6);
 });
 
 it('lets a patient who chooses another category every day learn more at a time', () => {

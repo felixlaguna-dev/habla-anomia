@@ -5,7 +5,7 @@ import type { ExerciseType, Item, Language, Word } from '$lib/types';
 import { wordHasImage } from '$lib/types';
 import { FIGURE_BANKS, figureSource, type FigureBank } from './figures';
 import type { ItemSource } from './source';
-import { wordSource } from './words';
+import { classOf, wordSource } from './words';
 
 export interface ExerciseContent {
   source: ItemSource;
@@ -31,7 +31,9 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'semantic-features': words(wordHasImage),
   'phonological-cueing': words(wordHasImage),
   'category-sorting': words(wordHasImage),
-  'generative-naming': words(anyWord),
+  // All verbs are actions and all feelings are emotions: those two categories have
+  // no wrong word of the same class to put on the board.
+  'generative-naming': words((word) => classOf(word) === 'other'),
   'word-matching': words(anyWord),
   'sentence-completion': words((word) => !!word.sentence),
   'opposites-synonyms': words((word) => !!word.opposite),

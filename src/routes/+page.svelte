@@ -6,7 +6,7 @@
   import { getAllSettings, getStreakInfo } from '$lib/db';
   import { getCategoriesWithEnoughWords, awaitSeedReady, DRILLABLE_CATEGORY_MIN } from '$lib/db/words';
   import { getSRStats } from '$lib/db/cards';
-  import { getLastPracticeDate, getTodaysFailedIds, getWeakestCategory } from '$lib/db/attempts';
+  import { getLastPracticeDate, getTodaysFailures, getWeakestCategory } from '$lib/db/attempts';
   import { isReturning } from '$lib/engine/practice-time';
   import { getDailyPlan, type DailyPlanEntry } from '$lib/engine/daily-plan';
   import { EXERCISE_REGISTRY, EXERCISE_TYPES, getExerciseMeta, TTS_REQUIRED_EXERCISES, type ExerciseMeta } from '$lib/exercises/registry';
@@ -104,12 +104,12 @@
 
       await awaitSeedReady();
 
-      const [streakInfo, sessions, srStats, cats, failedIds, planEntries, weakest, lastPractice] = await Promise.all([
+      const [streakInfo, sessions, srStats, cats, failures, planEntries, weakest, lastPractice] = await Promise.all([
         getStreakInfo(),
         getSessions(language, 100),
         getSRStats(language),
         getCategoriesWithEnoughWords(language, DRILLABLE_CATEGORY_MIN, true),
-        getTodaysFailedIds(language),
+        getTodaysFailures(language),
         getDailyPlan(language, availableTypes),
         getWeakestCategory(language),
         getLastPracticeDate(language)
@@ -119,7 +119,7 @@
       streakCurrent = streakInfo.current;
       dueCount = srStats.due;
       practiceCategories = cats;
-      todayFailuresCount = [...failedIds.values()].reduce((sum, ids) => sum + ids.size, 0);
+      todayFailuresCount = failures.length;
 
       completedTodayTypes = completedTypesToday(sessions);
 

@@ -135,6 +135,23 @@ describe('prepareFailureReviews', () => {
     ]);
   });
 
+  it('reviews an exercise about one category once for each that was asked', async () => {
+    const id = (word: string) => WORDS_ES.find((w) => w.word === word)!.id;
+    const missed = (word: string, asked_category?: string) =>
+      ({ ...attempt(id(word), 'generative-naming', false, 9), ...(asked_category && { asked_category }) });
+    await db.attempts.bulkAdd([
+      missed('playa', 'places'), missed('hotel', 'places'), missed('playa', 'nature'),
+      missed('tren'), // from before the category asked was recorded
+      { ...missed('mesa', 'places'), response: 'mesa' }, // a wrong tap
+    ] as never[]);
+    const { reviews } = await prepareFailureReviews('es');
+    expect(reviews.map(({ category, items }) => [category, items.map((i) => i.word)])).toEqual([
+      ['places', ['playa', 'hotel']],
+      ['nature', ['playa']],
+      ['vehicles', ['tren']],
+    ]);
+  });
+
   it('reviews what it can load and counts what it cannot', async () => {
     const [failed] = WORDS_ES;
     vi.spyOn(FIGURE_BANKS.world, 'loadFigure').mockRejectedValue(new Error('offline'));

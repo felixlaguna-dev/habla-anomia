@@ -11,9 +11,8 @@
   import { advanceQueue, createQueue, currentPresentation, queueProgress } from '$lib/engine/session-queue';
   import { evidenceOf, stepTrial, type RevealState, type TrialEvent } from '$lib/engine/trial';
   import {
-    advanceDelay, announcementOf, automaticUtterance, gradeOfTrial, hasMoreHelp, isStrayTap, longestWord,
-    openTrial, optionLabels, optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus,
-    utteranceOf, type NamingTrial,
+    advanceDelay, announcementOf, automaticUtterance, gradeOfTrial, hasMoreHelp, openTrial, optionLabels,
+    optionStates, panelOf, panelsOf, primaryEvent, progressIndex, showsStimulus, utteranceOf, type NamingTrial,
   } from '$lib/exercises/naming';
   import { getExerciseMeta } from '$lib/exercises/registry';
   import type { FigureStimulus, ItemSource, Message } from '$lib/exercises/sources/source';
@@ -21,7 +20,9 @@
   import type { ExerciseType, Item, Language } from '$lib/types';
   import { playFeedback } from '$lib/utils/feedback';
   import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
+  import { longestWord } from '$lib/utils/longest-word';
   import { recordTrial } from '$lib/utils/record-trial';
+  import { isStrayTap } from '$lib/utils/stray-tap';
   import { createCancellableTimer } from '$lib/utils/timer';
   import { speechLangFor, useTts, type SpeechOutcome } from '$lib/utils/tts.svelte';
   import ExerciseShell from './ExerciseShell.svelte';

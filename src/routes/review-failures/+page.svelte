@@ -5,6 +5,7 @@
   import { base } from '$app/paths';
   import { getAllSettings } from '$lib/db/settings';
   import { awaitSeedReady } from '$lib/db/words';
+  import { belongsTo } from '$lib/engine/category-relations';
   import { interleave } from '$lib/engine/selection';
   import { hasCategorySpread, type Item } from '$lib/types';
   import type { ExerciseMeta } from '$lib/exercises/registry';
@@ -16,7 +17,7 @@
 
   // --- Types ---
   interface FailureGroup extends FailureReview {
-    /** Still failed after this round. */
+    /** Failed in this round: items of the group, or others its exercise added. */
     remaining: Item[];
   }
 
@@ -49,7 +50,13 @@
   /** Failures whose exercise could not be loaded: still failed, never shown here. */
   let notLoadedCount = $state(0);
 
-  let totalStarted = $derived(groups.reduce((sum, g) => sum + g.items.length, 0));
+  /** Items of this round's groups that are no longer failed. */
+  let clearedThisRound = $derived(
+    groups.reduce(
+      (sum, g) => sum + g.items.filter(({ id }) => !g.remaining.some((item) => item.id === id)).length,
+      0
+    )
+  );
   let totalRemaining = $derived(groups.reduce((sum, g) => sum + g.remaining.length, 0));
   /** All still-wrong words: retryable (in groups), dropped as unretriable, or not loaded. */
   let totalPending = $derived(totalRemaining + unretriableCount + notLoadedCount);
@@ -63,7 +70,7 @@
       0
     )
   );
-  let totalCleared = $derived(cumulativeCleared + (totalStarted - totalRemaining));
+  let totalCleared = $derived(cumulativeCleared + clearedThisRound);
   let overallProgress = $derived(
     groups.length > 0
       ? Math.round(((currentGroupIndex + 1) / groups.length) * 100)
@@ -113,29 +120,13 @@
   }
 
   /**
-   * Turn the reviews into groups that can run, handling exercise-specific
-   * requirements:
-   * - exercises about one category: split by category (they show one category prompt)
-   * - requiresCategorySpread exercises: only if the failed words still span >= 2 categories
-   * Groups follow EXERCISE_REGISTRY order for a predictable sequence.
+   * Turn the reviews into groups that can run: requiresCategorySpread exercises
+   * only if the failed words still span >= 2 categories.
    */
   function buildGroups(reviews: FailureReview[]): FailureGroup[] {
     return reviews
-      .flatMap((review) =>
-        review.meta.categoriesPerSession === 1 ? splitByCategory(review) : [review]
-      )
       .filter(({ meta, items }) => isRunnable(meta, items))
       .map((review) => ({ ...review, items: interleave(review.items), remaining: [] }));
-  }
-
-  /** One review per main category, so each mini-session has a coherent prompt. */
-  function splitByCategory(review: FailureReview): FailureReview[] {
-    const categories = [...new Set(review.items.map((item) => item.categories[0]))];
-    return categories.map((category) => ({
-      ...review,
-      category,
-      items: review.items.filter((item) => item.categories[0] === category),
-    }));
   }
 
   // --- Completion handling ---
@@ -144,8 +135,12 @@
     total: number;
     details?: Array<{ word: Item; correct: boolean }>;
   }) {
-    const incorrect = e.details?.filter(d => !d.correct).map(d => d.word) ?? [];
-    groups = groups.map((g, i) => (i === currentGroupIndex ? { ...g, remaining: incorrect } : g));
+    const { category } = currentGroup;
+    // In an exercise about one category, a tap on a word of another is not a failed word.
+    const remaining = (e.details ?? [])
+      .filter(({ word, correct }) => !correct && (!category || belongsTo(word, category)))
+      .map(({ word }) => word);
+    groups = groups.map((g, i) => (i === currentGroupIndex ? { ...g, remaining } : g));
 
     const nextIndex = currentGroupIndex + 1;
     if (nextIndex >= groups.length) {
@@ -158,7 +153,7 @@
 
   function handleRetryRemaining() {
     // Accumulate words cleared this round before rebuilding groups
-    cumulativeCleared += totalStarted - totalRemaining;
+    cumulativeCleared += clearedThisRound;
     const kept: FailureGroup[] = [];
     for (const g of groups) {
       if (g.remaining.length === 0) continue;

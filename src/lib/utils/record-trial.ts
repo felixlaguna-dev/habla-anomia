@@ -62,6 +62,7 @@ function nameGrade(evidence: TrialInput['evidence']): Grade | null {
     case 'naming':
       return gradeOf(evidence);
     case 'choice':
+    case 'judgement':
       return null;
     case 'legacy':
       return legacyGrade(evidence);
@@ -77,9 +78,17 @@ type EvidenceColumns = Pick<
   | 'wrong_taps'
   | 'self_report'
   | 'report_time_ms'
+  | 'asked_category'
 >;
 
 function evidenceColumns(evidence: TrialInput['evidence']): EvidenceColumns {
+  if (evidence.kind === 'judgement') {
+    return {
+      correct: evidence.correct,
+      response_time_ms: duration(evidence.responseMs),
+      asked_category: evidence.category,
+    };
+  }
   if (evidence.kind === 'legacy') {
     return {
       correct: evidence.correct,

@@ -14,6 +14,7 @@
   import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
   import { ExerciseIcon, Spinner, Modal, Button } from '$lib/components/ui';
   import { getExerciseMeta } from '$lib/exercises/registry';
+  import type { Message } from '$lib/exercises/sources/source';
   import type { ExerciseType, Item, Language, AppSettings, Category } from '$lib/types';
   import { CATEGORIES, hasCategorySpread } from '$lib/types';
 
@@ -35,7 +36,11 @@
   let loadFailed = $state(false);
   let sessionId = $state<number | null>(null);
   let showResults = $state(false);
-  let results = $state({ correct: 0, total: 0, accuracy: 0 });
+  let results = $state<{ correct: number; total: number; accuracy: number; explanation?: Message }>({
+    correct: 0,
+    total: 0,
+    accuracy: 0,
+  });
   let correctWords = $state<Item[]>([]);
   let incorrectWords = $state.raw<Item[]>([]);
   let showConfetti = $state(false);
@@ -143,12 +148,12 @@
     }, 100);
   });
 
-  async function handleComplete(e: { score: number; total: number; details?: Array<{ word: Item; correct: boolean }> }) {
+  async function handleComplete(e: { score: number; total: number; explanation?: Message; details?: Array<{ word: Item; correct: boolean }> }) {
     const { score: correct, total } = e;
     const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
     showExitConfirm = false;
-    results = { correct, total, accuracy };
+    results = { correct, total, accuracy, explanation: e.explanation };
     showResults = true;
 
     // Play completion sound
@@ -379,7 +384,13 @@
 
       <!-- Detail -->
       <div class="results-detail">
-        <span>{$t('feedback.correct')}: {results.correct} / {results.total}</span>
+        <span>
+          {#if results.explanation}
+            {$t(results.explanation.key, results.explanation.params)}
+          {:else}
+            {$t('feedback.correct')}: {results.correct} / {results.total}
+          {/if}
+        </span>
       </div>
 
       <!-- Word breakdown -->

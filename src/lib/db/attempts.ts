@@ -100,7 +100,10 @@ export async function getAccuracyByCategory(language: Language): Promise<Categor
   return accuracyByCategory(await getAttempts(language));
 }
 
-/** Accuracy grouped by category, best first. Reads the categories of the words from the bank. */
+/**
+ * Accuracy grouped by category, best first. A judgement counts for the category
+ * that was asked, any other attempt for those of its word, read from the bank.
+ */
 export async function accuracyByCategory(history: readonly Attempt[]): Promise<CategoryAccuracy[]> {
   const attempts = history.filter(countsForAccuracy);
 
@@ -110,11 +113,11 @@ export async function accuracyByCategory(history: readonly Attempt[]): Promise<C
     if (word) wordCategories.set(word.id, getWordCategories(word));
   }
 
-  // Group by category — each word credits ALL its categories
+  // Group by category — a word credits ALL its categories
   const grouped = new Map<Category, { correct: number; total: number }>();
 
   for (const attempt of attempts) {
-    const cats = wordCategories.get(attempt.word_id);
+    const cats = attempt.asked_category ? [attempt.asked_category] : wordCategories.get(attempt.word_id);
     // Skip orphaned attempts whose word was removed from the seed. seedWords()
     // keeps attempts as history but drops the word row, so these have no
     // categories to credit. Verified: the join tolerates missing words.
@@ -251,18 +254,21 @@ export function accuracyOverTime(
   return results;
 }
 
+/** An item still failed today, in the exercise and, if one was asked, the category it was failed in. */
+export interface Failure {
+  itemId: string;
+  exerciseType: ExerciseType;
+  category?: Category;
+}
+
 /**
- * Ids of today's failed items, grouped by exercise type.
- *
- * An item is included for a given exercise type if its most recent attempt
- * today for that type was incorrect. Items that were later answered correctly
- * (in a retry or a new session) are excluded — only still-failing ones
- * surface so the review card disappears once everything is cleared.
- * Failures are about naming: finding the item's place neither makes nor clears one.
+ * Today's failures. An item is one for an exercise (and the category asked) if
+ * its most recent attempt there today was incorrect: items answered correctly
+ * later, in a retry or a new session, are left out, so the review card
+ * disappears once everything is cleared. Failures are about naming: finding the
+ * item's place neither makes nor clears one.
  */
-export async function getTodaysFailedIds(
-  language: Language
-): Promise<Map<ExerciseType, Set<string>>> {
+export async function getTodaysFailures(language: Language): Promise<Failure[]> {
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const todayEnd = new Date();
@@ -274,31 +280,21 @@ export async function getTodaysFailedIds(
     .filter(a => a.direction !== 'place' && a.timestamp >= todayStart && a.timestamp <= todayEnd)
     .toArray();
 
-  // Track the latest attempt per (word_id, exercise_type). Dexie's filter
-  // result isn't guaranteed sorted by timestamp, so we compare explicitly.
-  // Single map — the key is only for dedup; wordId/exerciseType are read
-  // from the value so we never parse the key string back apart.
-  interface LatestAttempt { ms: number; correct: boolean; wordId: string; exerciseType: ExerciseType; }
-  const latest = new Map<string, LatestAttempt>();
+  // Dexie's filter result isn't guaranteed sorted by timestamp, so compare explicitly.
+  const latest = new Map<string, Attempt>();
   for (const a of attempts) {
-    const ms = a.timestamp.getTime();
-    const key = `${a.word_id}::${a.exercise_type}`;
+    const key = `${a.word_id}::${a.exercise_type}::${a.asked_category ?? ''}`;
     const prev = latest.get(key);
-    if (!prev || ms > prev.ms) {
-      latest.set(key, { ms, correct: a.correct, wordId: a.word_id, exerciseType: a.exercise_type });
-    }
+    if (!prev || a.timestamp > prev.timestamp) latest.set(key, a);
   }
 
-  // Group still-failing word_ids by exercise type
-  const failingByType = new Map<ExerciseType, Set<string>>();
-  for (const { correct, wordId, exerciseType } of latest.values()) {
-    if (correct) continue;
-    if (!failingByType.has(exerciseType)) failingByType.set(exerciseType, new Set());
-    failingByType.get(exerciseType)!.add(wordId);
-  }
-
-  return failingByType;
+  return [...latest.values()]
+    .filter(a => !a.correct && !isWrongTap(a))
+    .map(a => ({ itemId: a.word_id, exerciseType: a.exercise_type, category: a.asked_category }));
 }
+
+/** A tap on a word of another category: the patient did not fail to find that word. */
+const isWrongTap = (a: Attempt) => !!a.asked_category && !a.correct && a.response !== '';
 
 /**
  * Count distinct words of the bank practiced (any attempt, correct or incorrect)

@@ -6,6 +6,8 @@
 // Date.now(), which jumps when the device corrects its time). A trial never ends on an error:
 // the only way out of 'choose' is tapping the correct option.
 
+import type { Category } from '$lib/types';
+
 /** Help the patient can be shown, in its fixed escalation order. */
 export type Cue = 'meaning' | 'sound' | 'answer';
 /** Cues an item may or may not have. The answer is always available, after all of them. */
@@ -160,10 +162,18 @@ export interface NamingEvidence extends TapEvidence {
 export interface ChoiceEvidence extends TapEvidence {
   readonly kind: 'choice';
 }
-export type TrialEvidence = NamingEvidence | ChoiceEvidence;
+/** Whether one item belongs to a category: a yes or a no, without options or cues. */
+export interface JudgementEvidence {
+  readonly kind: 'judgement';
+  readonly category: Category;
+  readonly correct: boolean;
+  /** Since the previous judgement, or since the item appeared. */
+  readonly responseMs: number;
+}
+export type TrialEvidence = NamingEvidence | ChoiceEvidence | JudgementEvidence;
 
 /** What a finished trial showed about the patient's retrieval. */
-export function evidenceOf(state: RevealState): TrialEvidence {
+export function evidenceOf(state: RevealState): NamingEvidence | ChoiceEvidence {
   const { setup, startedAt, report, firstTap, cue, disabled } = state;
   const taps: TapEvidence = {
     firstTapIndex: firstTap.index,

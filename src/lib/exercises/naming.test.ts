@@ -36,7 +36,7 @@ const HAVE: TrialEvent = { type: 'report', have: true };
 const NOT: TrialEvent = { type: 'report', have: false };
 const CUE: TrialEvent = { type: 'cue' };
 const trial = open();
-const answer = trial.state.setup.answerIndex;
+const answer = trial.state.setup.answers[0];
 const [wrong1, wrong2, wrong3] = [0, 1, 2, 3].filter((i) => i !== answer);
 const tap = (index: number): TrialEvent => ({ type: 'tap', index });
 
@@ -51,7 +51,7 @@ describe('openTrial', () => {
   it('does not always put the answer in the same place', () => {
     const places = Array.from({ length: 30 }, (_, seed) =>
       openTrial({ item: ITEMS[0], direction: 'name', pass: 0 }, FULL, 3, 0, seededRandom(seed))
-        .state.setup.answerIndex
+        .state.setup.answers[0]
     );
     expect(new Set(places).size).toBe(4);
   });
@@ -121,7 +121,7 @@ it('without a meaning to tell them apart, a mistake with a place shows the answe
     }),
   };
   const place = openTrial({ item: ITEMS[0], direction: 'place', pass: 1 }, alike, 3, 0, seededRandom(2));
-  const missed = play(place, tap(place.state.setup.answerIndex === 0 ? 1 : 0));
+  const missed = play(place, tap(place.state.setup.answers[0] === 0 ? 1 : 0));
   expect(panelOf(missed).kind).toBe('answer');
   expect(panelsOf(place).map(({ kind }) => kind)).toEqual(['instruction', 'answer']);
 });
@@ -197,7 +197,7 @@ describe('a place trial', () => {
     }),
   };
   const place = openTrial({ item: ITEMS[0], direction: 'place', pass: 1 }, source, 3, 0, seededRandom(2));
-  const right = place.state.setup.answerIndex;
+  const right = place.state.setup.answers[0];
   const wrong = right === 0 ? 1 : 0;
   const option = (index: number) => ({ key: 'exercises.naming.option', params: { number: String(index + 1) } });
 

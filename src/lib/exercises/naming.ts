@@ -45,7 +45,7 @@ export function openTrial<S extends Stimulus>(
       askFirst: direction === 'name',
       hints: new Set(hints),
       optionCount: options.length,
-      answerIndex: options.indexOf(item),
+      answers: [options.indexOf(item)],
     },
     now
   );
@@ -136,7 +136,7 @@ export function announcementOf(trial: NamingTrial): (string | Message)[] {
     const label: Message[] = presentation.pass > 0 ? [{ key: 'exercises.naming.review' }] : [];
     return [...label, content.prompt, panel.text];
   }
-  if (panel.kind === 'answer') return [panel.lead, optionLabels(trial)[state.setup.answerIndex]];
+  if (panel.kind === 'answer') return [panel.lead, optionLabels(trial)[state.setup.answers[0]]];
   return 'lead' in panel ? [panel.lead, panel.text] : [panel.text];
 }
 
@@ -145,7 +145,7 @@ export type OptionState = 'default' | 'crossed' | 'answer';
 export function optionStates({ state }: NamingTrial): OptionState[] {
   return Array.from({ length: state.setup.optionCount }, (_, i) => {
     if (state.disabled.includes(i)) return 'crossed';
-    return isAnswerRevealed(state) && i === state.setup.answerIndex ? 'answer' : 'default';
+    return isAnswerRevealed(state) && state.setup.answers.includes(i) ? 'answer' : 'default';
   });
 }
 
@@ -161,7 +161,7 @@ export function primaryEvent(trial: NamingTrial): TrialEvent | null {
     case 'choose':
       return hasMoreHelp(trial)
         ? { type: 'cue' }
-        : { type: 'tap', index: trial.state.setup.answerIndex };
+        : { type: 'tap', index: trial.state.setup.answers[0] };
     case 'reveal':
       return null;
   }
@@ -219,6 +219,11 @@ const WITHOUT_AUDIO_MS = 2500;
  * "Siguiente": always, except after a clean success that nobody interrupted.
  */
 export function advanceDelay(grade: Grade | null, speech: SpeechOutcome): number | null {
-  if (grade !== 'full' || speech === 'interrupted') return null;
+  return cleanSuccessDelay(grade === 'full', speech);
+}
+
+/** The same for a trial that has no grade: whether the first try was clean (choice trials). */
+export function cleanSuccessDelay(clean: boolean, speech: SpeechOutcome): number | null {
+  if (!clean || speech === 'interrupted') return null;
   return speech === 'finished' ? AFTER_AUDIO_MS : WITHOUT_AUDIO_MS;
 }

@@ -67,9 +67,12 @@ describe('prepareSession', () => {
     expect(ids).toHaveLength(10);
   });
 
-  it('gives opposites only to words that have one', async () => {
+  it('gives opposites and synonyms words with an opposite or a synonym', async () => {
     const { items } = await prepare('opposites-synonyms');
-    expect((items as Word[]).every((w) => w.opposite)).toBe(true);
+    expect(items.length).toBeGreaterThan(0);
+    expect(
+      (items as Word[]).every((w) => !!w.opposite?.trim() || (w.synonyms?.length ?? 0) > 0)
+    ).toBe(true);
   });
 
   it('uses the level stored for the exercise', async () => {

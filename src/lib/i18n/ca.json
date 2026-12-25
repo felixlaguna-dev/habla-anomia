@@ -105,10 +105,8 @@
       "name": "Classificar per categories",
       "short_name": "Classifica",
       "description": "Classifica les paraules en la seva categoria correcta",
-      "sort_into": "Classifica en: {category}",
-      "correct": "Correcte!",
-      "wrong": "Prova amb una altra categoria",
-      "need_more_categories": "Es necessiten paraules d'almenys 2 categories diferents per a aquest exercici."
+      "need_more_categories": "Es necessiten paraules d'almenys 2 categories diferents per a aquest exercici.",
+      "prompt": "A quina categoria pertany?"
     },
     "generative_naming": {
       "name": "Anomenar per categoria",
@@ -130,8 +128,7 @@
       "short_name": "Relaciona",
       "description": "Relaciona cada paraula amb el seu significat",
       "match_definition": "Relaciona la paraula amb la seva definició",
-      "match_word": "Relaciona la definició amb la seva paraula",
-      "select_answer": "Selecciona la resposta correcta"
+      "tap_definition": "Toca la definició correcta"
     },
     "sentence_completion": {
       "name": "Completar frases",
@@ -153,26 +150,21 @@
       "short_name": "Oposats",
       "description": "Troba paraules oposades o amb significat semblant",
       "opposite_of": "Quin és l'oposat de '{word}'?",
-      "synonym_of": "Quina paraula significa el mateix que '{word}'?",
-      "what_means_same": "Quina paraula significa el mateix?",
-      "opposites": "Oposats",
-      "synonyms": "Sinònims"
+      "synonym_of": "Quina paraula significa el mateix que '{word}'?"
     },
     "odd_one_out": {
       "name": "L'intrús",
       "short_name": "Intrús",
       "description": "Troba la paraula que no pertany al grup",
       "prompt": "Quin no pertany al grup?",
-      "correct": "Correcte! {word} és l'intrús",
-      "incorrect_reveal": "L'intrús era {word}",
-      "need_more_words": "Calen paraules d'almenys 2 categories diferents per a aquest exercici."
+      "need_more_words": "Calen paraules d'almenys 2 categories diferents per a aquest exercici.",
+      "explained": "L'intrús és {word}. Els altres tres són de la categoria: {category}."
     },
     "listen_choose": {
       "name": "Escolta i tria",
       "short_name": "Escolta",
       "description": "Escolta la paraula i tria la imatge correcta",
       "listen_again": "Escoltar una altra vegada",
-      "correct_word_was": "Era: {word}",
       "needs_tts": "Necessita veu del dispositiu",
       "option_label": "Opció {n}"
     },
@@ -183,7 +175,6 @@
       "prompt": "És vertader o fals?",
       "yes": "Sí",
       "no": "No",
-      "correct": "Correcte!",
       "statement_category": "És de la categoria: {value}",
       "statement_location": "Es troba en: {value}",
       "statement_function": "La seva funció és: {value}",
@@ -239,6 +230,9 @@
       "description": "Reconeix persones famoses i digues-ne el nom",
       "who_is": "Qui és?",
       "what_name": "Com es diu?"
+    },
+    "choice": {
+      "tap_answer": "Toca la resposta correcta"
     }
   },
   "feedback": {

@@ -105,10 +105,8 @@
       "name": "Clasificar por categorías",
       "short_name": "Clasifica",
       "description": "Agrupa las palabras por su categoría",
-      "sort_into": "Clasifica en: {category}",
-      "correct": "¡Correcto!",
-      "wrong": "Intenta con otra categoría",
-      "need_more_categories": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio."
+      "need_more_categories": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio.",
+      "prompt": "¿A qué categoría pertenece?"
     },
     "generative_naming": {
       "name": "Nombrar por categoría",
@@ -130,8 +128,7 @@
       "short_name": "Relaciona",
       "description": "Conecta cada palabra con su significado",
       "match_definition": "Relaciona la palabra con su definición",
-      "match_word": "Relaciona la definición con su palabra",
-      "select_answer": "Selecciona la respuesta correcta"
+      "tap_definition": "Toca la definición correcta"
     },
     "sentence_completion": {
       "name": "Completar frases",
@@ -153,26 +150,21 @@
       "short_name": "Opuestos",
       "description": "Encuentra palabras relacionadas",
       "opposite_of": "¿Cuál es el opuesto de '{word}'?",
-      "synonym_of": "¿Qué palabra significa lo mismo que '{word}'?",
-      "what_means_same": "¿Qué palabra significa lo mismo?",
-      "opposites": "Opuestos",
-      "synonyms": "Sinónimos"
+      "synonym_of": "¿Qué palabra significa lo mismo que '{word}'?"
     },
     "odd_one_out": {
       "name": "El intruso",
       "short_name": "Intruso",
       "description": "Encuentra la palabra que no pertenece al grupo",
       "prompt": "¿Cuál no pertenece al grupo?",
-      "correct": "¡Correcto! {word} es el intruso",
-      "incorrect_reveal": "El intruso era {word}",
-      "need_more_words": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio."
+      "need_more_words": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio.",
+      "explained": "El intruso es {word}. Los otros tres son de la categoría: {category}."
     },
     "listen_choose": {
       "name": "Escucha y elige",
       "short_name": "Escucha",
       "description": "Escucha la palabra y elige la imagen correcta",
       "listen_again": "Escuchar otra vez",
-      "correct_word_was": "Era: {word}",
       "needs_tts": "Necesita voz del dispositivo",
       "option_label": "Opción {n}"
     },
@@ -183,7 +175,6 @@
       "prompt": "¿Es verdadero o falso?",
       "yes": "Sí",
       "no": "No",
-      "correct": "¡Correcto!",
       "statement_category": "Es de la categoría: {value}",
       "statement_location": "Se encuentra en: {value}",
       "statement_function": "Su función es: {value}",
@@ -239,6 +230,9 @@
       "description": "Reconoce a personas famosas y di su nombre",
       "who_is": "¿Quién es?",
       "what_name": "¿Cómo se llama?"
+    },
+    "choice": {
+      "tap_answer": "Toca la respuesta correcta"
     }
   },
   "feedback": {

@@ -1,30 +1,23 @@
 <script lang="ts">
-  // "Escucha y elige" — auditory comprehension exercise.
-  //
-  // The app SPEAKS a word (no text shown). The patient taps the matching image
-  // among 4 image options. TTS is the core mechanic: if unavailable the
-  // exercise tile on the home page is disabled, and this component shows a
-  // fallback message as a safety net.
-  import { onMount, untrack } from 'svelte';
+  // "Escucha y elige": the spoken word is the stimulus — never written before it
+  // is revealed — and the patient picks its picture among four. Runs on the
+  // shared choice trial (exercises/choice.ts, choice-run.svelte.ts).
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType } from '$lib/types';
-  import { resolveImageUrl, shuffleArray } from '$lib/utils/exercise-helpers';
-  import type { CardState } from '$lib/utils/exercise-helpers';
   import { buildFoils } from '$lib/engine/foils';
   import type { ItemSource } from '$lib/exercises/sources/source';
-  import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
-  import { recordTrial } from '$lib/utils/record-trial';
-  import { createCancellableTimer } from '$lib/utils/timer';
-  import { playFeedback } from '$lib/utils/feedback';
+  import { createChoiceSession, type ChoiceRound } from '$lib/exercises/choice-run.svelte';
+  import { resolveImageUrl, shuffleArray } from '$lib/utils/exercise-helpers';
+  import { longestWord } from '$lib/utils/longest-word';
   import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
-  import { ExerciseShell, FeedbackBanner, FEEDBACK_TIMINGS } from './shared';
+  import Button from '$lib/components/ui/Button.svelte';
+  import { ExerciseShell, SpeakButton } from './shared';
   import './shared/exercise-common.css';
-  import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
 
   type Props = {
     words: Word[];
     source: ItemSource<Word>;
-    /** Difficulty level (1–5): how close the wrong options are. */
+    /** Difficulty level (1–5): how close the wrong pictures are. */
     level: number;
     language?: Language;
     speechRate?: number;
@@ -35,7 +28,6 @@
       total: number;
       details: Array<{ word: Word; correct: boolean }>;
     }) => void;
-    onrestart?: () => void;
   };
 
   let {
@@ -47,176 +39,47 @@
     ttsVoiceUri = null,
     speakButtonsEnabled = true,
     oncomplete,
-    onrestart,
   }: Props = $props();
 
   const EXERCISE_TYPE = 'listen-choose' as ExerciseType;
   const ttsSupported = SpeechSynthesisService.isSupported();
 
-  // --- State ---
-  let currentIndex = $state(0);
-  let feedbackState = $state<'none' | 'correct' | 'incorrect'>('none');
-  // 0 = no attempts, 1 = first wrong tap (retry flash), 2 = second wrong tap (reveal).
-  let attemptsUsed = $state(0);
-  let results = $state<Array<{ word: Word; correct: boolean }>>([]);
-  let score = $derived(results.filter((r) => r.correct).length);
-  let startTime = $state(Date.now());
-  let trialRecorded = $state(false);
-
-  // --- TTS ---
-  const tts = useTts();
-  let speechLang = $derived(speechLangFor(language));
-  // Svelte 5 runs $effect before onMount. Guard the auto-speak effect with
-  // ttsReady so the first word isn't silently dropped (synthesis is null
-  // until init() runs in onMount). See ~/wiki/concepts/svelte-5-pitfalls.md.
-  let ttsReady = $state(false);
-  onMount(() => {
-    tts.init();
-    ttsReady = true;
-    return () => {
-      tts.destroy();
-      wordTimer.clear();
+  function roundOf(word: Word): ChoiceRound<Word, Word> | null {
+    const options = shuffleArray([word, ...buildFoils(word, source, level, 'name')]);
+    if (options.length < 2) return null;
+    return {
+      item: word,
+      options,
+      answers: [options.indexOf(word)],
+      response: (index) => options[index].word,
+      opening: word.word,
+      said: word.word,
     };
+  }
+
+  const rounds = words
+    .map(roundOf)
+    .filter((round): round is ChoiceRound<Word, Word> => round !== null);
+  const run = createChoiceSession({
+    exerciseType: EXERCISE_TYPE,
+    rounds,
+    language,
+    speechRate,
+    ttsVoiceUri,
+    speakButtonsEnabled,
+    oncomplete,
   });
-  $effect(() => tts.setRate(speechRate));
-  $effect(() => tts.setVoiceUri(ttsVoiceUri));
 
-  // --- Options ---
-  let optionWords = $state<Word[]>([]);
-  let selectedIndex = $state<number | null>(null);
-
-  let currentWord = $derived(words[currentIndex]);
-  let correctOptionIndex = $derived(optionWords.findIndex((w) => w.id === currentWord?.id));
-  let isFinished = $derived(currentIndex >= words.length);
-
-  const wordTimer = createCancellableTimer();
-
-  // Rebuild options + reset per-word state when the current word changes.
-  // Auto-speak the word once TTS is ready — this is the core mechanic.
+  let word = $derived(run.round?.item as Word | undefined);
+  let nextEl = $state<HTMLElement>();
   $effect(() => {
-    wordTimer.clear();
-    if (!ttsReady || !currentWord) return;
-    optionWords = shuffleArray([currentWord, ...buildFoils(currentWord, source, level, 'name')]);
-    selectedIndex = null;
-    feedbackState = 'none';
-    trialRecorded = false;
-    attemptsUsed = 0;
-    startTime = Date.now();
-    // Auto-play the spoken word on round start.
-    // untrack: speak() reads isSpeaking (a reactive $state) for its guard,
-    // which would add it as an effect dependency and re-trigger this effect
-    // every time speech ends — causing an infinite re-speak loop.
-    untrack(() => speak());
+    if (run.revealed) nextEl?.scrollIntoView({ block: 'nearest' });
   });
-
-  function speak() {
-    tts.speak(currentWord?.word, speechLang);
-  }
-
-  // Record the first tap for the current word exactly once; retries are no-ops.
-  function recordCurrentTrial(correct: boolean, response: string) {
-    if (!currentWord || trialRecorded) return;
-    trialRecorded = true;
-    results.push({ word: currentWord, correct });
-    recordTrial({
-      itemId: currentWord.id,
-      exerciseType: EXERCISE_TYPE,
-      language,
-      response,
-      evidence: { kind: 'legacy', correct, responseMs: Date.now() - startTime },
-    });
-  }
-
-  // Selection with retry: first wrong tap records + allows one retry after
-  // auto-replay (correct answer NOT revealed); second wrong tap reveals and
-  // advances.
-  function handleSelectChoice(index: number) {
-    if (feedbackState !== 'none' || !currentWord) return;
-    selectedIndex = index;
-    const selectedWord = optionWords[index];
-    const correct = !!selectedWord && selectedWord.id === currentWord.id;
-
-    feedbackState = correct ? 'correct' : 'incorrect';
-    playFeedback(correct);
-
-    if (correct) {
-      recordCurrentTrial(true, selectedWord?.word ?? '');
-      wordTimer.schedule(nextWord, FEEDBACK_TIMINGS.correctAdvance);
-    } else {
-      if (attemptsUsed === 0) {
-        // First wrong tap: record, flash (no reveal), then auto-replay + retry.
-        recordCurrentTrial(false, selectedWord?.word ?? '');
-        attemptsUsed = 1;
-        wordTimer.schedule(() => {
-          feedbackState = 'none';
-          selectedIndex = null;
-          // Auto-replay the word for the retry attempt.
-          speak();
-        }, FEEDBACK_TIMINGS.incorrectRetryReset);
-      } else {
-        // Second wrong tap: reveal and advance.
-        attemptsUsed = 2;
-        wordTimer.schedule(nextWord, FEEDBACK_TIMINGS.incorrectRevealAdvance);
-      }
-    }
-  }
-
-  function skipWord() {
-    if (!currentWord) return;
-    recordCurrentTrial(false, '');
-    nextWord();
-  }
-
-  function nextWord() {
-    wordTimer.clear();
-    tts.cancel();
-    currentIndex++;
-    if (currentIndex >= words.length) {
-      oncomplete?.({ score, total: words.length, details: results });
-    }
-  }
-
-  // Card visual states computed locally (not via shared getCardState) so the
-  // first-wrong flash hides the correct answer during the retry window.
-  // Only the second-wrong reveal highlights the correct card.
-  let cardStates = $derived<CardState[]>(computeCardStates());
-
-  function computeCardStates(): CardState[] {
-    return optionWords.map((_, i): CardState => {
-      if (feedbackState === 'none') {
-        return selectedIndex === i ? 'selected' : 'default';
-      }
-      if (feedbackState === 'correct') {
-        return i === selectedIndex ? 'correct' : 'default';
-      }
-      // feedbackState === 'incorrect'
-      if (attemptsUsed <= 1) {
-        // First-wrong flash: show selected as wrong, DON'T reveal correct.
-        return i === selectedIndex ? 'incorrect' : 'default';
-      }
-      // Second-wrong reveal: show both selected-wrong and correct.
-      if (i === correctOptionIndex) return 'correct';
-      if (i === selectedIndex) return 'incorrect';
-      return 'default';
-    });
-  }
-
-  // Whether the correct card's word label should be visible.
-  let showCorrectLabel = $derived(
-    feedbackState === 'correct' ||
-    (feedbackState === 'incorrect' && attemptsUsed >= 2),
-  );
-
-  let keyboardNavParams = $derived<KeyboardNavParams>({
-    getFeedbackState: () => feedbackState,
-    optionCount: Math.min(optionWords.length, 4),
-    onSelectOption: (index) => handleSelectChoice(index),
-    onConfirm: () => {
-      if (feedbackState === 'correct') nextWord();
-      else if (feedbackState === 'incorrect' && attemptsUsed >= 2) nextWord();
-    },
-    onSkip: skipWord,
-    isActive: !isFinished && !!currentWord,
+  let announcement = $derived.by(() => {
+    if (!run.round || !word) return '';
+    if (run.revealed) return word.word;
+    if (run.answerShown) return `${$t('exercises.choice.tap_answer')}. ${word.word}`;
+    return $t('exercises.listen_choose.listen_again');
   });
 </script>
 
@@ -229,68 +92,53 @@
     <span class="error-icon" aria-hidden="true">🔊</span>
     <p class="error-text">{$t('exercises.listen_choose.needs_tts')}</p>
   </div>
-{:else if !isFinished && currentWord}
+{:else if run.trial && run.round && word}
   <ExerciseShell
-    current={currentIndex}
-    total={words.length}
+    current={run.index}
+    total={run.total}
     ariaLabel={$t('exercises.listen_choose.name')}
-    {keyboardNavParams}
-    active={!isFinished}
+    keyboardNavParams={run.keyboard}
   >
-    <!-- Replay button (central mechanic, not an accessory) -->
-    <button
-      type="button"
-      class="replay-button"
-      class:playing={tts.isSpeaking}
-      onclick={speak}
-      disabled={tts.isSpeaking}
-      aria-label={$t('exercises.listen_choose.listen_again')}
-    >
-      <span class="replay-icon" aria-hidden="true">{tts.isSpeaking ? '🔊' : '🔈'}</span>
-      <span class="replay-text">{$t('exercises.listen_choose.listen_again')}</span>
-    </button>
+    <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
 
-    <!-- Feedback -->
-    <div class="feedback-slot">
-      {#if feedbackState === 'correct'}
-        <FeedbackBanner
-          state="correct"
-          text={currentWord.word}
-          speakEnabled={speakButtonsEnabled}
-          isSpeaking={tts.isSpeaking}
-          onSpeak={speak}
-        />
-      {:else if feedbackState === 'incorrect' && attemptsUsed >= 2}
-        <FeedbackBanner
-          state="incorrect"
-          text={$t('exercises.listen_choose.correct_word_was', { word: currentWord.word })}
-        />
-      {:else if feedbackState === 'incorrect'}
-        <FeedbackBanner state="incorrect" icon="🔄" text={$t('feedback.try_again')} />
-      {/if}
+    <!-- The stimulus: the spoken word (replay), then the whole written word once it is out -->
+    <div class="stimulus-row">
+      <div class="slot-item" class:waiting={run.answerShown}>
+        <button
+          type="button"
+          class="replay-button"
+          class:playing={run.isSpeaking}
+          onclick={() => run.listen(word.word)}
+          aria-label={$t('exercises.listen_choose.listen_again')}
+        >
+          <span class="replay-icon" aria-hidden="true">{run.isSpeaking ? '🔊' : '🔈'}</span>
+          <span class="replay-text">{$t('exercises.listen_choose.listen_again')}</span>
+        </button>
+      </div>
+      <div class="slot-item word-panel" class:revealed={run.revealed} class:waiting={!run.answerShown}>
+        <p class="word-text">
+          <span class="lead" class:waiting={run.revealed}>{$t('exercises.choice.tap_answer')}</span>
+          <span class="word fitted" style:--longest-word={longestWord(word.word)}>{word.word}</span>
+        </p>
+        <SpeakButton isSpeaking={run.isSpeaking} onclick={() => run.listen(word.word)} />
+      </div>
     </div>
 
-    <!-- 2×2 grid of image cards (no text labels during trial).
-         Image fallback: the letter div sits behind the img via z-index;
-         if the img fails it just hides itself, revealing the fallback. -->
+    <!-- 2×2 grid of picture cards (no words before the answer is out) -->
     <div class="card-grid">
-      {#each optionWords as optionWord, i}
-        <div
-          class="image-card"
-          class:selected={cardStates[i] === 'selected'}
-          class:correct={cardStates[i] === 'correct'}
-          class:incorrect={cardStates[i] === 'incorrect'}
-        >
+      {#each run.round.options as option, i (option.id)}
+        {@const state = run.cards[i]}
+        <div class="image-card" class:crossed={state === 'crossed'} class:answer={state === 'answer'} class:correct={state === 'correct'}>
           <button
             type="button"
             class="card-button"
-            onclick={() => handleSelectChoice(i)}
-            disabled={feedbackState !== 'none'}
+            onclick={() => run.tap(i)}
+            disabled={state === 'crossed' || run.revealed}
             aria-label={$t('exercises.listen_choose.option_label', { n: String(i + 1) })}
           >
             <div class="card-image-wrapper">
               <img
-                src={resolveImageUrl(optionWord.image_url)}
+                src={resolveImageUrl(option.image_url)}
                 alt=""
                 class="card-image"
                 onerror={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -298,27 +146,49 @@
               <div class="card-letter-fallback">
                 <span>?</span>
               </div>
+              {#if state === 'crossed'}
+                <svg class="card-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              {/if}
             </div>
-            <!-- Show the word only after the round is resolved -->
-            {#if showCorrectLabel && cardStates[i] === 'correct'}
-              <span class="card-label">{optionWord.word}</span>
-            {/if}
           </button>
         </div>
       {/each}
     </div>
 
-    <!-- Skip -->
-    {#if feedbackState === 'none'}
-      <button type="button" class="exercise-skip-button" onclick={skipWord} aria-label={$t('common.skip')}>
-        ⏭️ {$t('common.skip')}
-      </button>
+    {#if run.revealed}
+      <div class="next-slot" bind:this={nextEl}>
+        <Button size="xl" fullWidth onclick={run.tapNext}>{$t('common.next')}</Button>
+      </div>
     {/if}
   </ExerciseShell>
 {/if}
 
 <style>
-  /* Replay button — exercise-specific, not in shared CSS */
+  .fitted {
+    font-size: var(--size);
+    font-size: min(var(--size), (100cqi - var(--beside, calc(56px + var(--space-sm)))) / (0.7 * var(--longest-word)));
+  }
+
+  /* The replay button and the word panel share one cell: the tallest sets the
+     height from the start, so nothing moves when the word comes out. */
+  .stimulus-row {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+  }
+
+  .slot-item {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .waiting {
+    visibility: hidden;
+  }
+
   .replay-button {
     display: flex;
     flex-direction: column;
@@ -343,17 +213,12 @@
     box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
   }
 
-  .replay-button:hover:not(:disabled) {
+  .replay-button:hover {
     background: var(--primary-hover, #2563eb);
   }
 
-  .replay-button:active:not(:disabled) {
+  .replay-button:active {
     transform: scale(0.96);
-  }
-
-  .replay-button:disabled {
-    opacity: 0.7;
-    cursor: default;
   }
 
   .replay-button:focus-visible {
@@ -378,5 +243,44 @@
   @keyframes replay-pulse {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.05); }
+  }
+
+  .word-panel {
+    container-type: inline-size;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-sm);
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+
+  .word-panel.revealed {
+    border: 3px solid var(--success);
+  }
+
+  .word-text {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .lead {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  .word {
+    --size: var(--font-size-3xl);
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .next-slot {
+    width: 100%;
   }
 </style>

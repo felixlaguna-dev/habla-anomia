@@ -9,6 +9,7 @@ import ListenChooseExercise from './ListenChooseExercise.svelte';
 import YesNoExercise from './YesNoExercise.svelte';
 import NamingExercise from './shared/NamingExercise.svelte';
 import AssociationsExercise from './AssociationsExercise.svelte';
+import ActionsExercise from './ActionsExercise.svelte';
 
 export {
   CategorySortingExercise,
@@ -19,7 +20,8 @@ export {
   ListenChooseExercise,
   YesNoExercise,
   NamingExercise,
-  AssociationsExercise
+  AssociationsExercise,
+  ActionsExercise
 };
 
 /**
@@ -44,5 +46,6 @@ export const EXERCISE_COMPONENTS: Record<ExerciseType, any> = {
   'skeleton': NamingExercise,
   'faces': NamingExercise,
   'famous-faces': NamingExercise,
-  'associations': AssociationsExercise
+  'associations': AssociationsExercise,
+  'actions': ActionsExercise
 };

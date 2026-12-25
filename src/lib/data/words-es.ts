@@ -7,7 +7,7 @@ import type { Word } from '$lib/types';
  * changes, so existing installs pick up changes to this file. See
  * src/lib/db/words.ts seedWords().
  */
-export const WORDS_ES_VERSION = 7;
+export const WORDS_ES_VERSION = 8;
 
 export const WORDS_ES: Word[] = [
   // ==========================================
@@ -5858,6 +5858,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica', 'común'],
     sentence: 'Vamos a _____ en el restaurante nuevo.',
+    action: { who: 'El niño', what: 'una manzana', avoid: ['es-action-028', 'es-action-018'] },
     opposite: '',
     synonyms: ['ingerir', 'alimentarse']
   },
@@ -5879,6 +5880,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica', 'común'],
     sentence: 'Tengo sed, quiero _____ un vaso de agua.',
+    action: { who: 'La mujer', what: 'un vaso de agua' },
     opposite: '',
     synonyms: ['tomar', 'ingerir']
   },
@@ -5900,6 +5902,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica', 'común'],
     sentence: 'Necesito _____ ocho horas para descansar bien.',
+    action: { who: 'El hombre', what: 'ocho horas' },
     opposite: 'despertar',
     synonyms: ['descansar', 'dormitar']
   },
@@ -5921,6 +5924,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'deporte'],
     sentence: 'Me gusta _____ por el parque por las mañanas.',
+    action: { who: 'El atleta', what: 'una maratón' },
     opposite: '',
     synonyms: ['trotar', 'sprintar']
   },
@@ -5942,6 +5946,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica'],
     sentence: 'Me gusta _____ por la playa al atardecer.',
+    action: { who: 'La pareja', what: 'por el parque', avoid: ['es-action-004'] },
     opposite: '',
     synonyms: ['pasear', 'andar']
   },
@@ -5963,6 +5968,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'comunicación', 'común'],
     sentence: 'Necesito _____ contigo sobre un asunto importante.',
+    action: { who: 'Dos amigos', what: 'por teléfono' },
     opposite: 'callar',
     synonyms: ['decir', 'conversar'],
     accepted_names: ['cantar']
@@ -5985,6 +5991,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'intelectual', 'común'],
     sentence: 'Me gusta _____ antes de ir a dormir.',
+    action: { who: 'La estudiante', what: 'un libro' },
     opposite: '',
     synonyms: ['ojear', 'devorar']
   },
@@ -6006,6 +6013,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ['acción', 'intelectual', 'común'],
     sentence: 'Tengo que _____ una carta para mi abuela.',
+    action: { who: 'El hombre', what: 'una carta', avoid: ['es-action-007'] },
     opposite: '',
     synonyms: ['redactar', 'anotar']
   },
@@ -6027,6 +6035,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ['acción', 'doméstica'],
     sentence: 'Voy a _____ una sopa de verduras para la cena.',
+    action: { who: 'La cocinera', what: 'una sopa', avoid: ['es-action-001'] },
     opposite: '',
     synonyms: ['guisar', 'preparar']
   },
@@ -6048,6 +6057,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ['acción', 'doméstica', 'común'],
     sentence: 'Tengo que _____ la casa antes de que lleguen los invitados.',
+    action: { who: 'El señor', what: 'el suelo' },
     opposite: 'ensuciar',
     synonyms: ['fregar', 'asear']
   },
@@ -6069,6 +6079,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'arte'],
     sentence: 'Le gusta _____ en la ducha cada mañana.',
+    action: { who: 'La cantante', what: 'una canción' },
     opposite: '',
     synonyms: ['entonar', 'vocalizar']
   },
@@ -6090,6 +6101,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'arte'],
     sentence: 'Me encanta _____ salsa los sábados por la noche.',
+    action: { who: 'La pareja', what: 'un vals' },
     opposite: '',
     synonyms: ['danzar']
   },
@@ -6111,6 +6123,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'deporte'],
     sentence: 'Aprendí a _____ cuando tenía cinco años.',
+    action: { who: 'El nadador', what: 'en la piscina' },
     opposite: '',
     synonyms: ['flotar', 'bañarse']
   },
@@ -6132,6 +6145,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'movimiento'],
     sentence: 'Los pájaros _____ sobre los árboles.',
+    action: { who: 'El pájaro', what: 'sobre el mar' },
     opposite: '',
     synonyms: ['planear', 'surcar']
   },
@@ -6153,6 +6167,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ['acción', 'creación'],
     sentence: 'Van a _____ un nuevo edificio en la esquina.',
+    action: { who: 'El albañil', what: 'una pared' },
     opposite: 'destruir',
     synonyms: ['edificar', 'fabricar']
   },
@@ -6174,6 +6189,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'arte'],
     sentence: 'Va a _____ las paredes del dormitorio de azul.',
+    action: { who: 'El pintor', what: 'una pared' },
     opposite: '',
     synonyms: ['colorear', 'decorar']
   },
@@ -6195,6 +6211,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'sensorial', 'común'],
     sentence: 'Aprende a _____ la guitarra con paciencia.',
+    action: { who: 'El músico', what: 'la guitarra' },
     opposite: '',
     synonyms: ['palpar', 'interpretar']
   },
@@ -6216,6 +6233,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'común'],
     sentence: 'Voy a _____ el pastel en ocho trozos.',
+    action: { who: 'La abuela', what: 'el pan', avoid: ['es-action-001'] },
     opposite: 'unir',
     synonyms: ['dividir', 'seccionar']
   },
@@ -6237,6 +6255,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'afecto'],
     sentence: 'La madre _____ a su hijo cuando llega a casa.',
+    action: { who: 'La madre', what: 'a su hijo', avoid: ['es-action-020'] },
     opposite: '',
     synonyms: ['estrechar', 'ceñir']
   },
@@ -6258,6 +6277,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'afecto'],
     sentence: 'El padre _____ a su hija en la frente.',
+    action: { who: 'Los novios', what: 'en los labios' },
     opposite: '',
     synonyms: ['dar un beso'],
     accepted_names: ['abrazar']
@@ -6280,6 +6300,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'emoción'],
     sentence: 'El niño empezó a _____ cuando se cayó.',
+    action: { who: 'La mujer', what: 'de tristeza' },
     opposite: '',
     synonyms: ['sollozar', 'lamentar']
   },
@@ -6301,6 +6322,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'emoción'],
     sentence: 'Los amigos se _____n con las anécdotas del viaje.',
+    action: { who: 'La mujer', what: 'de una broma', avoid: ['es-action-006'] },
     opposite: '',
     synonyms: ['carcajearse', 'reírse']
   },
@@ -6322,6 +6344,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'mental'],
     sentence: 'Necesito un momento para _____ antes de decidir.',
+    action: { who: 'La mujer', what: 'en una solución' },
     opposite: '',
     synonyms: ['reflexionar', 'cavilar'],
     accepted_names: ['recordar']
@@ -6344,6 +6367,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'mental'],
     sentence: 'No puedo _____ dónde dejé las llaves.',
+    action: { who: 'La mujer', what: 'un álbum de fotos', avoid: ['es-action-007'] },
     opposite: '',
     synonyms: ['memorizar', 'evocar'],
     accepted_names: ['leer']
@@ -6367,6 +6391,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'educación'],
     sentence: 'Los niños _____n nuevos vocablos cada día.',
+    action: { who: 'La estudiante', what: 'una lección', avoid: ['es-action-027'] },
     opposite: '',
     synonyms: ['estudiar', 'asimilar'],
     accepted_names: ['leer', 'escribir', 'enseñar']
@@ -6389,6 +6414,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'educación'],
     sentence: 'La profesora _____ matemáticas con mucha paciencia.',
+    action: { who: 'La profesora', what: 'matemáticas', avoid: ['es-action-026'] },
     opposite: '',
     synonyms: ['instruir', 'educar'],
     accepted_names: ['leer']
@@ -6411,6 +6437,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'comercio'],
     sentence: 'Voy a _____ pan en la panadería.',
+    action: { who: 'La clienta', what: 'una camisa' },
     opposite: '',
     synonyms: ['adquirir', 'procurar']
   },
@@ -6434,6 +6461,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'movimiento'],
     sentence: 'No olvides _____ la puerta con llave al salir.',
+    action: { who: 'La mujer', what: 'la puerta' },
     opposite: 'abrir',
     synonyms: ['clausurar', 'asegurar']
   },
@@ -6455,6 +6483,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'tecnología'],
     sentence: '_____ la luz del salón que está oscuro.',
+    action: { who: 'El hombre', what: 'la luz' },
     opposite: 'apagar',
     synonyms: ['activar', 'conectar']
   },

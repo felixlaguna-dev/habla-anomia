@@ -239,6 +239,12 @@
       "short_name": "Asocia",
       "description": "Encuentra la palabra que va con sus pistas",
       "prompt": "¿Qué palabra va con estas pistas?"
+    },
+    "actions": {
+      "name": "Acciones",
+      "short_name": "Acción",
+      "description": "Encuentra el verbo que va con quién y qué",
+      "prompt": "¿Quién hace qué?"
     }
   },
   "feedback": {
@@ -439,7 +445,8 @@
     "licence": "Licencia: {licence}",
     "source": "Ver en Wikimedia Commons",
     "removal": "Si apareces en alguna foto y quieres que se retire, abre un aviso en el repositorio del proyecto.",
-    "removal_link": "Repositorio del proyecto"
+    "removal_link": "Repositorio del proyecto",
+    "actions_title": "Fotos de las acciones"
   },
   "a11y": {
     "skip_to_content": "Saltar al contenido",

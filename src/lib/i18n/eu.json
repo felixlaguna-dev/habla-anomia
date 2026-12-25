@@ -239,6 +239,12 @@
       "short_name": "Elkartu",
       "description": "Aurkitu pista hauekin doan hitza",
       "prompt": "Zein hitz doa pista hauekin?"
+    },
+    "actions": {
+      "name": "Ekintzak",
+      "short_name": "Ekintza",
+      "description": "Aurkitu norekin eta zerekin doan aditza",
+      "prompt": "Nork zer egiten du?"
     }
   },
   "feedback": {
@@ -439,7 +445,8 @@
     "licence": "Lizentzia: {licence}",
     "source": "Ikusi Wikimedia Commonsen",
     "removal": "Argazki batean agertzen bazara eta kentzea nahi baduzu, ireki abisu bat proiektuaren biltegian.",
-    "removal_link": "Proiektuaren biltegia"
+    "removal_link": "Proiektuaren biltegia",
+    "actions_title": "Ekintzen argazkiak"
   },
   "a11y": {
     "skip_to_content": "Saltatu edukira",

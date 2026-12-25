@@ -150,6 +150,18 @@ const rightAnswers: Record<string, (page: Page) => Promise<Answers>> = {
     });
     return { right, total: texts.length };
   },
+  actions: async (page) => {
+    // The cue chips are who and what: the answer is the verb whose who and what they are.
+    const cues = (await page.locator('.cues .cue').allInnerTexts()).map((t) => t.trim());
+    const texts = (await options(page).allInnerTexts()).map((t) => t.trim());
+    const bank = await words(page);
+    const right = texts.flatMap((text, i) =>
+      bank.some((w) => w.action && w.word.trim() === text && w.action.who === cues[0] && w.action.what === cues[1])
+        ? [i]
+        : []
+    );
+    return { right, total: texts.length };
+  },
 };
 
 const EXERCISES = [
@@ -160,6 +172,7 @@ const EXERCISES = [
   { slug: 'listen-choose', title: 'Escucha y elige' },
   { slug: 'yes-no', title: 'Verdadero o falso' },
   { slug: 'associations', title: 'Asociaciones' },
+  { slug: 'actions', title: 'Acciones' },
 ];
 
 for (const { slug } of EXERCISES) {

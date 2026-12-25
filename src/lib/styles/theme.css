@@ -55,6 +55,7 @@
   --exercise-faces: #c026d3;
   --exercise-famous-faces: #be123c;
   --exercise-associations: #65a30d;
+  --exercise-actions: #7c3aed;
 
   /* Decorative gradient for the streak (🔥) badge — identity colour, theme-invariant */
   --streak-gradient: linear-gradient(135deg, #ff6b35, #f59e0b);

@@ -14,6 +14,7 @@ const exerciseTypes = [
   { slug: 'listen-choose', title: 'Escucha' },
   { slug: 'yes-no', title: 'Sí o No' },
   { slug: 'associations', title: 'Asociaciones' },
+  { slug: 'actions', title: 'Acciones' },
   { slug: 'world-map', title: 'El mapa del mundo' },
   { slug: 'spain-map', title: 'El mapa de España' },
   { slug: 'skeleton', title: 'Los huesos' },

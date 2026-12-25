@@ -239,6 +239,12 @@
       "short_name": "Associate",
       "description": "Find the word that goes with its clues",
       "prompt": "Which word goes with these clues?"
+    },
+    "actions": {
+      "name": "Actions",
+      "short_name": "Action",
+      "description": "Find the verb that goes with who and what",
+      "prompt": "Who does what?"
     }
   },
   "feedback": {
@@ -439,7 +445,8 @@
     "licence": "Licence: {licence}",
     "source": "View on Wikimedia Commons",
     "removal": "If you appear in a photo and want it removed, open an issue in the project's repository.",
-    "removal_link": "Project repository"
+    "removal_link": "Project repository",
+    "actions_title": "Action photos"
   },
   "a11y": {
     "skip_to_content": "Skip to content",

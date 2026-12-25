@@ -1,0 +1,292 @@
+[
+ {
+  "id": "es-action-001",
+  "word": "comer",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Woman_eating_sandwich_in_Canyonlands_National_Park.jpg/960px-Woman_eating_sandwich_in_Canyonlands_National_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "David Hiser",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_eating_sandwich_in_Canyonlands_National_Park.jpg"
+  }
+ },
+ {
+  "id": "es-action-002",
+  "word": "beber",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Woman_drinks_water_from_a_glass_in_a_modern_kitchen.jpg/960px-Woman_drinks_water_from_a_glass_in_a_modern_kitchen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_drinks_water_from_a_glass_in_a_modern_kitchen.jpg"
+  }
+ },
+ {
+  "id": "es-action-003",
+  "word": "dormir",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Man_sleeping_with_framed_picture.jpg/960px-Man_sleeping_with_framed_picture.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "LunaEatsTuna",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Man_sleeping_with_framed_picture.jpg"
+  }
+ },
+ {
+  "id": "es-action-004",
+  "word": "correr",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Running_in_a_park_in_Brussels_-_2023_-_P060598-547251.jpg/960px-Running_in_a_park_in_Brussels_-_2023_-_P060598-547251.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "European Commission (Christophe Licoppe)",
+   "licence": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Running_in_a_park_in_Brussels_-_2023_-_P060598-547251.jpg"
+  }
+ },
+ {
+  "id": "es-action-005",
+  "word": "caminar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Couple_walking_arm_around_waist%2C_Hungary_2011.jpg/960px-Couple_walking_arm_around_waist%2C_Hungary_2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Keymeulen",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Couple_walking_arm_around_waist,_Hungary_2011.jpg"
+  }
+ },
+ {
+  "id": "es-action-006",
+  "word": "hablar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Pexels-photo-1181717.jpg/960px-Pexels-photo-1181717.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Christina Morillo",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Pexels-photo-1181717.jpg"
+  }
+ },
+ {
+  "id": "es-action-007",
+  "word": "leer",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Senior_man_enjoys_reading_a_book_outdoors.jpg/960px-Senior_man_enjoys_reading_a_book_outdoors.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Senior_man_enjoys_reading_a_book_outdoors.jpg"
+  }
+ },
+ {
+  "id": "es-action-008",
+  "word": "escribir",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Woman_writes_in_a_notebook_while_sitting_on_a_chair.jpg/960px-Woman_writes_in_a_notebook_while_sitting_on_a_chair.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_writes_in_a_notebook_while_sitting_on_a_chair.jpg"
+  }
+ },
+ {
+  "id": "es-action-009",
+  "word": "cocinar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Kochendes_Paar_in_einer_K%C3%BCche_2017-01-15.jpg/960px-Kochendes_Paar_in_einer_K%C3%BCche_2017-01-15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Werner Heiber",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Kochendes_Paar_in_einer_K%C3%BCche_2017-01-15.jpg"
+  }
+ },
+ {
+  "id": "es-action-010",
+  "word": "limpiar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Woman_cleaning_kitchen_cabinets_in_a_bright_home.jpg/960px-Woman_cleaning_kitchen_cabinets_in_a_bright_home.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_cleaning_kitchen_cabinets_in_a_bright_home.jpg"
+  }
+ },
+ {
+  "id": "es-action-011",
+  "word": "cantar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/MND_Symphony_Orchestra_singing_20231105b.jpg/960px-MND_Symphony_Orchestra_singing_20231105b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Solomon203",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:MND_Symphony_Orchestra_singing_20231105b.jpg"
+  }
+ },
+ {
+  "id": "es-action-012",
+  "word": "bailar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Salsa_dancing.jpg/960px-Salsa_dancing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Salsa_dancing.jpg"
+  }
+ },
+ {
+  "id": "es-action-013",
+  "word": "nadar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Two_men_swim_in_a_swimming_pool_during_a_heatwave_in_Hong_Kong.jpg/960px-Two_men_swim_in_a_swimming_pool_during_a_heatwave_in_Hong_Kong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Hong Kong Free Press",
+   "licence": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Two_men_swim_in_a_swimming_pool_during_a_heatwave_in_Hong_Kong.jpg"
+  }
+ },
+ {
+  "id": "es-action-014",
+  "word": "volar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Young_seagull_flying_with_its_wings_open.jpg/960px-Young_seagull_flying_with_its_wings_open.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Joselodos",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Young_seagull_flying_with_its_wings_open.jpg"
+  }
+ },
+ {
+  "id": "es-action-015",
+  "word": "construir",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Men_at_work_no_machines._man_power.jpg/960px-Men_at_work_no_machines._man_power.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "EnochKings",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Men_at_work_no_machines._man_power.jpg"
+  }
+ },
+ {
+  "id": "es-action-016",
+  "word": "pintar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/0086_wall_painting.jpg/960px-0086_wall_painting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Virtual-Pano",
+   "licence": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:0086_wall_painting.jpg"
+  }
+ },
+ {
+  "id": "es-action-017",
+  "word": "tocar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Man_playing_Brazilian_folk_music_of_Recife.jpg/960px-Man_playing_Brazilian_folk_music_of_Recife.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Wilfredo Rodríguez (Wilfredor)",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Man_playing_Brazilian_folk_music_of_Recife.jpg"
+  }
+ },
+ {
+  "id": "es-action-018",
+  "word": "cortar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Older_woman_prepares_food_in_a_kitchen_while_smiling_and_slicing_bread_on_a_cutting_board.jpg/960px-Older_woman_prepares_food_in_a_kitchen_while_smiling_and_slicing_bread_on_a_cutting_board.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Older_woman_prepares_food_in_a_kitchen_while_smiling_and_slicing_bread_on_a_cutting_board.jpg"
+  }
+ },
+ {
+  "id": "es-action-019",
+  "word": "abrazar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Mother_and_son_love_in_their_eyes.jpg/960px-Mother_and_son_love_in_their_eyes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "LauCamOv",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Mother_and_son_love_in_their_eyes.jpg"
+  }
+ },
+ {
+  "id": "es-action-020",
+  "word": "besar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Young_couple_kissing_on_a_waterfall_background.jpg/960px-Young_couple_kissing_on_a_waterfall_background.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Artem Beliaikin",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Young_couple_kissing_on_a_waterfall_background.jpg"
+  }
+ },
+ {
+  "id": "es-action-021",
+  "word": "llorar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Anemone123-woman-2048905_1920.jpg/960px-Anemone123-woman-2048905_1920.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Anemone123",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Anemone123-woman-2048905_1920.jpg"
+  }
+ },
+ {
+  "id": "es-action-022",
+  "word": "reir",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Laughing_woman.jpg/960px-Laughing_woman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Basile Morin",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Laughing_woman.jpg"
+  }
+ },
+ {
+  "id": "es-action-023",
+  "word": "pensar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Young_Woman_Thinking.jpg/960px-Young_Woman_Thinking.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Petr Kratochvil",
+   "licence": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Young_Woman_Thinking.jpg"
+  }
+ },
+ {
+  "id": "es-action-024",
+  "word": "recordar",
+  "photo": "https://upload.wikimedia.org/wikipedia/commons/6/61/Woman_sitting_in_a_chair%2C_posing_with_a_postcard_album_%28NBY_422596%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "credit": {
+   "author": "Unknown author",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_sitting_in_a_chair,_posing_with_a_postcard_album_(NBY_422596).jpg"
+  }
+ },
+ {
+  "id": "es-action-026",
+  "word": "aprender",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Young_woman_studying_at_home_with_a_laptop_and_breakfast_on_the_table.jpg/960px-Young_woman_studying_at_home_with_a_laptop_and_breakfast_on_the_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Young_woman_studying_at_home_with_a_laptop_and_breakfast_on_the_table.jpg"
+  }
+ },
+ {
+  "id": "es-action-027",
+  "word": "ensenar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/A_college_professor_teaching_in_a_university_classroom_full_of_students_in_Tennessee%2C_United_States_01.jpg/960px-A_college_professor_teaching_in_a_university_classroom_full_of_students_in_Tennessee%2C_United_States_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Harrison Keely",
+   "licence": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_college_professor_teaching_in_a_university_classroom_full_of_students_in_Tennessee,_United_States_01.jpg"
+  }
+ },
+ {
+  "id": "es-action-028",
+  "word": "comprar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Market_scene_with_shoppers_browsing_vegetables_and_fruits_in_an_outdoor_market_undefined.jpg/960px-Market_scene_with_shoppers_browsing_vegetables_and_fruits_in_an_outdoor_market_undefined.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Market_scene_with_shoppers_browsing_vegetables_and_fruits_in_an_outdoor_market_undefined.jpg"
+  }
+ },
+ {
+  "id": "es-action-031",
+  "word": "cerrar",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/TRA_ET506_doors_closing_at_Wudu_Station_20200809.jpg/960px-TRA_ET506_doors_closing_at_Wudu_Station_20200809.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Solomon203",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:TRA_ET506_doors_closing_at_Wudu_Station_20200809.jpg"
+  }
+ },
+ {
+  "id": "es-action-032",
+  "word": "encender",
+  "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Hand_reaching_to_turn_on_light_switch_on_textured_wall.jpg/960px-Hand_reaching_to_turn_on_light_switch_on_textured_wall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": {
+   "author": "Shixart1985",
+   "licence": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hand_reaching_to_turn_on_light_switch_on_textured_wall.jpg"
+  }
+ }
+]

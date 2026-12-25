@@ -34,7 +34,8 @@ export type ExerciseType =
   | 'skeleton'
   | 'faces'
   | 'famous-faces'
-  | 'associations';
+  | 'associations'
+  | 'actions';
 
 export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
 
@@ -164,6 +165,11 @@ export interface Word {
   difficulty: DifficultyLevel;
   tags: string[];
   sentence?: string;
+  /**
+   * Action words: who does what — the context the "Acciones" exercise gives.
+   * `avoid` are other verbs that would also fit that cue: never wrong options.
+   */
+  action?: { who: string; what: string; avoid?: string[] };
   opposite?: string;
   synonyms?: string[];
   /**

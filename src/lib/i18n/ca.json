@@ -239,6 +239,12 @@
       "short_name": "Associa",
       "description": "Troba la paraula que va amb les seves pistes",
       "prompt": "Quina paraula va amb aquestes pistes?"
+    },
+    "actions": {
+      "name": "Accions",
+      "short_name": "Acció",
+      "description": "Troba el verb que va amb qui i què",
+      "prompt": "Qui fa què?"
     }
   },
   "feedback": {
@@ -439,7 +445,8 @@
     "licence": "Llicència: {licence}",
     "source": "Veure a Wikimedia Commons",
     "removal": "Si surts en alguna foto i vols que es retiri, obre un avís al repositori del projecte.",
-    "removal_link": "Repositori del projecte"
+    "removal_link": "Repositori del projecte",
+    "actions_title": "Fotos de les accions"
   },
   "a11y": {
     "skip_to_content": "Saltar al contingut",

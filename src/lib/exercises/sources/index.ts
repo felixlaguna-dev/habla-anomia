@@ -76,6 +76,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'listen-choose': words(wordHasImage),
   'yes-no': words(wordHasImage),
   'associations': words((word) => word.features.associations.trim() !== ''),
+  'actions': words((word) => !!word.action),
   'world-map': figures(FIGURE_BANKS.world),
   'spain-map': figures(FIGURE_BANKS.spain),
   'skeleton': figures(FIGURE_BANKS.skeleton),

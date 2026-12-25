@@ -4,6 +4,7 @@
   import { t } from '$lib/i18n';
   import { Card } from '$lib/components/ui';
   import { FAMOUS } from '$lib/data/people/famous';
+  import { ACTION_PHOTO_CREDITS } from '$lib/data/actions/credits';
 
   const ISSUES_URL = 'https://github.com/felixlaguna-dev/habla-anomia/issues';
 </script>
@@ -35,6 +36,20 @@
         <p class="credit-line">{$t('credits.by', { author: person.credit.author })}</p>
         <p class="credit-line">{$t('credits.licence', { licence: person.credit.licence })}</p>
         <a class="credit-link" href={person.credit.page} target="_blank" rel="noopener noreferrer">
+          {$t('credits.source')}
+        </a>
+      </li>
+    {/each}
+  </ul>
+
+  <h2 class="section-title">{$t('credits.actions_title')}</h2>
+  <ul class="credit-list">
+    {#each ACTION_PHOTO_CREDITS as photo (photo.id)}
+      <li class="credit-row">
+        <p class="credit-name">{photo.word}</p>
+        <p class="credit-line">{$t('credits.by', { author: photo.author })}</p>
+        <p class="credit-line">{$t('credits.licence', { licence: photo.licence })}</p>
+        <a class="credit-link" href={photo.page} target="_blank" rel="noopener noreferrer">
           {$t('credits.source')}
         </a>
       </li>
@@ -89,6 +104,13 @@
 
   .removal a {
     color: var(--primary);
+  }
+
+  .section-title {
+    margin: var(--space-md) 0 0;
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    color: var(--text);
   }
 
   .credit-list {

@@ -107,8 +107,10 @@ test.describe('famous faces: recognition, then the deck', () => {
   test('the credits list every portrait with its author, licence and source', async ({ page }) => {
     await gotoWithHydration(page, './');
     await page.goto('./credits', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.credit-row')).toHaveCount(DECK);
-    const first = page.locator('.credit-row').first();
+    const portraits = page.locator('.credit-list').first().locator('.credit-row');
+    await expect(portraits).toHaveCount(DECK);
+    await expect(page.locator('.credit-list').nth(1).locator('.credit-row')).toHaveCount(29); // action photos
+    const first = portraits.first();
     await expect(first).toContainText('Juan Carlos I de España');
     await expect(first).toContainText('Irekia');
     await expect(first).toContainText('CC BY 2.0');

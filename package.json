@@ -14,6 +14,7 @@
     "test": "vitest run",
     "generate:geo-maps": "node scripts/generate-geo-maps.mjs",
     "generate:famous-faces": "node scripts/generate-famous-faces.mjs",
+    "generate:action-photos": "node scripts/generate-action-photos.mjs",
     "generate:skeleton": "node scripts/generate-skeleton.mjs"
   },
   "devDependencies": {

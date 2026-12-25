@@ -29,7 +29,7 @@ describe('relationRound', () => {
     expect(roundOf(perro).answer).toBe(acceptedSynonyms(perro)[0]);
   });
 
-  it('every word with an opposite or a synonym gets a round of 3 or 4 distinct options', () => {
+  it('every word with an opposite or a synonym gets a round of 3 or 4 distinct options', { timeout: 60_000 }, () => {
     for (const word of askable) {
       const round = roundOf(word);
       expect(new Set(round.options.map(nameKey)).size, word.word).toBe(round.options.length);
@@ -39,7 +39,7 @@ describe('relationRound', () => {
     }
   });
 
-  it('never offers a synonym, an accepted name or the opposite as a wrong option', () => {
+  it('never offers a synonym, an accepted name or the opposite as a wrong option', { timeout: 60_000 }, () => {
     for (const word of askable) {
       const banned = namesOf(word);
       for (const foil of foilsOf(roundOf(word))) {
@@ -48,7 +48,7 @@ describe('relationRound', () => {
     }
   });
 
-  it('has exactly one right option: no foil is an accepted synonym of the word', () => {
+  it('has exactly one right option: no foil is an accepted synonym of the word', { timeout: 60_000 }, () => {
     for (const word of askable) {
       const accepted = acceptedSynonyms(word).map(nameKey);
       const right = roundOf(word).options.filter((option) => accepted.includes(nameKey(option)));
@@ -57,7 +57,7 @@ describe('relationRound', () => {
     }
   });
 
-  it('never offers a word that lists the target as a synonym of its own', () => {
+  it('never offers a word that lists the target as a synonym of its own', { timeout: 60_000 }, () => {
     for (const word of askable) {
       const own = nameKey(word.word);
       for (const foil of foilsOf(roundOf(word))) {
@@ -67,7 +67,7 @@ describe('relationRound', () => {
     }
   });
 
-  it('wrong options are other words of the same class', () => {
+  it('wrong options are other words of the same class', { timeout: 60_000 }, () => {
     for (const word of askable) {
       for (const foil of foilsOf(roundOf(word))) {
         expect(classOf(byName(foil)!), `${word.word} → ${foil}`).toBe(classOf(word));

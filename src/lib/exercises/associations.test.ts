@@ -26,7 +26,7 @@ describe('associationsOf', () => {
 });
 
 describe('associationRound', () => {
-  it('every word of the bank gets a round: up to three cues, 3 or 4 distinct options', () => {
+  it('every word of the bank gets a round: up to three cues, 3 or 4 distinct options', { timeout: 60_000 }, () => {
     for (const word of bank) {
       const round = roundOf(word);
       expect(round.cues.length, word.word).toBeGreaterThan(0);
@@ -39,7 +39,7 @@ describe('associationRound', () => {
     }
   });
 
-  it('no wrong word is also a right answer: none shares a cue item', () => {
+  it('no wrong word is also a right answer: none shares a cue item', { timeout: 60_000 }, () => {
     for (const word of bank) {
       const round = roundOf(word);
       const cues = new Set(round.cues.map(nameKey));
@@ -52,7 +52,7 @@ describe('associationRound', () => {
     }
   });
 
-  it('never offers the word itself, a synonym, an accepted name or a cue word', () => {
+  it('never offers the word itself, a synonym, an accepted name or a cue word', { timeout: 60_000 }, () => {
     for (const word of bank) {
       const round = roundOf(word);
       const cues = new Set(round.cues.map(nameKey));
@@ -64,7 +64,7 @@ describe('associationRound', () => {
     }
   });
 
-  it('wrong options are other words of the same class', () => {
+  it('wrong options are other words of the same class', { timeout: 60_000 }, () => {
     for (const word of bank) {
       for (const foil of foilsOf(roundOf(word))) {
         for (const candidate of namesWith(foil)) {

@@ -233,6 +233,12 @@
     },
     "choice": {
       "tap_answer": "Ukitu erantzun zuzena"
+    },
+    "associations": {
+      "name": "Elkarketak",
+      "short_name": "Elkartu",
+      "description": "Aurkitu pista hauekin doan hitza",
+      "prompt": "Zein hitz doa pista hauekin?"
     }
   },
   "feedback": {

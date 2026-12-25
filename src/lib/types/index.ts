@@ -33,7 +33,8 @@ export type ExerciseType =
   | 'spain-map'
   | 'skeleton'
   | 'faces'
-  | 'famous-faces';
+  | 'famous-faces'
+  | 'associations';
 
 export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
 

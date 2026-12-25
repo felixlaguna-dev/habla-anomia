@@ -2,13 +2,12 @@
 // opposite when it has one, a synonym otherwise) and the wrong options, chosen
 // on purpose. Pure: the view draws the options and speaks the answer.
 
-import { closeness } from '$lib/engine/category-relations';
-import { CLOSER_FROM, CLOSEST_ABOVE } from '$lib/engine/foils';
 import type { Random } from '$lib/engine/selection';
 import type { Word } from '$lib/types';
 import { shuffleArray } from '$lib/utils/shuffle';
 import { nameKey } from './sources/source';
 import { classOf } from './sources/words';
+import { chooseFoils } from './text-foils';
 
 export type Relation = 'opposite' | 'synonym';
 
@@ -37,27 +36,6 @@ function ownNames(word: Word): Set<string> {
   );
 }
 
-/** Close to the word: of one of its categories, or of a category related to them. */
-function isClose(word: Word, foil: Word): boolean {
-  const own = word.categories;
-  return (
-    foil.categories.some((category) => own.includes(category)) ||
-    own.some((category) => closeness(foil, category) === 1)
-  );
-}
-
-/**
- * The kinds of wrong option at a level, rarest first so that none takes
- * another's only candidate: unrelated at low levels, closer later.
- */
-function kindsAt(level: number, word: Word): ((foil: Word) => boolean)[] {
-  const close = (foil: Word) => isClose(word, foil);
-  const far = (foil: Word) => !close(foil);
-  if (level < CLOSER_FROM) return [far, far];
-  if (level <= CLOSEST_ABOVE) return [close, far, far];
-  return [close, close, far];
-}
-
 /**
  * The round for a word, or null when it has no answer to ask for. Wrong
  * options are other words of its class, never a synonym, accepted name or its
@@ -83,16 +61,7 @@ export function relationRound(
     return !(candidate.synonyms ?? []).some((name) => nameKey(name) === own);
   });
 
-  const kinds = kindsAt(level, word);
-  let left = shuffleArray([...pool], random);
-  const foils: string[] = [];
-  for (const fits of [...kinds, ...kinds.map(() => () => true)]) {
-    if (foils.length === kinds.length) break;
-    const foil = left.find(fits);
-    if (!foil) continue;
-    foils.push(foil.word.trim());
-    left = left.filter((candidate) => nameKey(candidate.word) !== nameKey(foil.word));
-  }
+  const foils = chooseFoils(word, level, pool, random);
   if (foils.length === 0) return null;
 
   const options = shuffleArray([answer, ...foils], random);

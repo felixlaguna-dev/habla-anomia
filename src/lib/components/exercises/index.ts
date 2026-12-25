@@ -8,6 +8,7 @@ import OddOneOutExercise from './OddOneOutExercise.svelte';
 import ListenChooseExercise from './ListenChooseExercise.svelte';
 import YesNoExercise from './YesNoExercise.svelte';
 import NamingExercise from './shared/NamingExercise.svelte';
+import AssociationsExercise from './AssociationsExercise.svelte';
 
 export {
   CategorySortingExercise,
@@ -17,7 +18,8 @@ export {
   OddOneOutExercise,
   ListenChooseExercise,
   YesNoExercise,
-  NamingExercise
+  NamingExercise,
+  AssociationsExercise
 };
 
 /**
@@ -41,5 +43,6 @@ export const EXERCISE_COMPONENTS: Record<ExerciseType, any> = {
   'spain-map': NamingExercise,
   'skeleton': NamingExercise,
   'faces': NamingExercise,
-  'famous-faces': NamingExercise
+  'famous-faces': NamingExercise,
+  'associations': AssociationsExercise
 };

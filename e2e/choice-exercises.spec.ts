@@ -135,6 +135,21 @@ const rightAnswers: Record<string, (page: Page) => Promise<Answers>> = {
     const wanted = isTrue ? 'Sí' : 'No';
     return { right: labels.flatMap((l, i) => (l.trim() === wanted ? [i] : [])), total: labels.length };
   },
+  associations: async (page) => {
+    // The cue chips name the word's associations: the answer is the word whose bank entry has them all.
+    const cues = (await page.locator('.cues .cue').allInnerTexts()).map((t) => t.trim().toLowerCase());
+    const texts = (await options(page).allInnerTexts()).map((t) => t.trim());
+    const bank = await words(page);
+    const right = texts.flatMap((text, i) => {
+      const matches = bank.some((w) => {
+        if (w.word.trim() !== text) return false;
+        const own = w.features.associations.split(',').map((item: string) => item.trim().toLowerCase());
+        return cues.every((cue) => own.includes(cue));
+      });
+      return matches ? [i] : [];
+    });
+    return { right, total: texts.length };
+  },
 };
 
 const EXERCISES = [
@@ -144,6 +159,7 @@ const EXERCISES = [
   { slug: 'odd-one-out', title: 'El intruso' },
   { slug: 'listen-choose', title: 'Escucha y elige' },
   { slug: 'yes-no', title: 'Verdadero o falso' },
+  { slug: 'associations', title: 'Asociaciones' },
 ];
 
 for (const { slug } of EXERCISES) {

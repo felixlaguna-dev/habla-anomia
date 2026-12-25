@@ -233,6 +233,12 @@
     },
     "choice": {
       "tap_answer": "Tap the right answer"
+    },
+    "associations": {
+      "name": "Associations",
+      "short_name": "Associate",
+      "description": "Find the word that goes with its clues",
+      "prompt": "Which word goes with these clues?"
     }
   },
   "feedback": {

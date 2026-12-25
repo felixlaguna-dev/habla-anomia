@@ -6,15 +6,16 @@
   import { base } from '$app/paths';
   import { getAllSettings, startSession, endSession, deleteSession, updateStreak } from '$lib/db';
   import { awaitSeedReady } from '$lib/db/words';
-  import { db } from '$lib/db/database';
-  import { generateSession } from '$lib/engine/session-generator';
-  import { DifficultyTracker, updateDifficultyAfterSession, getDifficultyLevel } from '$lib/engine/adaptive-difficulty';
+  import { interleave } from '$lib/engine/selection';
+  import { prepareSession, type ExerciseSession } from '$lib/exercises/session';
+  import { updateDifficultyAfterSession } from '$lib/engine/adaptive-difficulty';
   import { browser } from '$app/environment';
   import { playCompleteFeedback } from '$lib/utils/feedback';
   import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
   import { ExerciseIcon, Spinner, Modal, Button } from '$lib/components/ui';
   import { getExerciseMeta } from '$lib/exercises/registry';
-  import type { ExerciseType, Language, Word, AppSettings, Category } from '$lib/types';
+  import type { Message } from '$lib/exercises/sources/source';
+  import type { ExerciseType, Item, Language, AppSettings, Category } from '$lib/types';
   import { CATEGORIES, hasCategorySpread } from '$lib/types';
 
   import {
@@ -29,18 +30,21 @@
     return raw && CATEGORIES.includes(raw as Category) ? (raw as Category) : undefined;
   });
   let settings = $state<AppSettings | null>(null);
-  let words = $state<Word[]>([]);
+  // Raw: items and their source are plain values, compared by identity.
+  let session = $state.raw<ExerciseSession | null>(null);
   let loading = $state(true);
+  let loadFailed = $state(false);
   let sessionId = $state<number | null>(null);
   let showResults = $state(false);
-  let results = $state({ correct: 0, total: 0, accuracy: 0 });
-  let correctWords = $state<Word[]>([]);
-  let incorrectWords = $state<Word[]>([]);
+  let results = $state<{ correct: number; total: number; accuracy: number; explanation?: Message }>({
+    correct: 0,
+    total: 0,
+    accuracy: 0,
+  });
+  let correctWords = $state<Item[]>([]);
+  let incorrectWords = $state.raw<Item[]>([]);
   let showConfetti = $state(false);
   let showExitConfirm = $state(false);
-  let planCategory: string | undefined = $state();
-  let allWords = $state<Word[]>([]);
-  let difficultyTracker: DifficultyTracker | null = null;
 
   let exerciseMeta = $derived(getExerciseMeta(exerciseType));
 
@@ -95,34 +99,25 @@
 
   async function initExercise() {
     if (!browser) return;
-    // Wait for DB to finish seeding words before querying
-    await awaitSeedReady();
-    const s = await getAllSettings();
-    settings = s;
-
-    const plan = await generateSession(
-      s.language,
-      exerciseType,
-      s.session_length,
-      routeCategory ? { category: routeCategory } : {}
-    );
-    words = plan.words;
-    planCategory = plan.category;
-
-    // Initialise the streak tracker from the plan's difficulty level.
-    // The tracker computes within-session streak adjustments (+0.5 on 3-correct,
-    // -0.5 on 2-wrong) as a forward-looking signal for real-time difficulty
-    // adaptation — not yet wired to live word selection (sessions are
-    // pre-generated), but ready for it.
-    difficultyTracker = new DifficultyTracker(plan.difficultyLevel);
-
-    // Load all words for cross-category distractors
-    allWords = await db.words.where('language').equals(s.language).toArray();
-
-    const id = await startSession(s.language, exerciseType);
-    sessionId = id;
-
-    loading = false;
+    if (!exerciseMeta) {
+      loading = false;
+      return;
+    }
+    loadFailed = false;
+    try {
+      // Wait for DB to finish seeding words before querying
+      await awaitSeedReady();
+      const s = await getAllSettings();
+      settings = s;
+      session = await prepareSession(exerciseMeta, s.language, s.session_length, routeCategory);
+      sessionId = await startSession(s.language, exerciseType);
+    } catch (e) {
+      // A map that cannot be fetched, for example.
+      console.warn('Failed to prepare the exercise:', e);
+      loadFailed = true;
+    } finally {
+      loading = false;
+    }
   }
 
   onMount(initExercise);
@@ -149,16 +144,16 @@
   onMount(() => {
     setTimeout(() => {
       const heading = document.querySelector('h1.exercise-title') as HTMLElement | null;
-      heading?.focus();
+      heading?.focus({ preventScroll: true }); // the exercise scrolls to what it needs
     }, 100);
   });
 
-  async function handleComplete(e: { score: number; total: number; details?: Array<{ word: Word; correct: boolean }> }) {
+  async function handleComplete(e: { score: number; total: number; explanation?: Message; details?: Array<{ word: Item; correct: boolean }> }) {
     const { score: correct, total } = e;
     const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
     showExitConfirm = false;
-    results = { correct, total, accuracy };
+    results = { correct, total, accuracy, explanation: e.explanation };
     showResults = true;
 
     // Play completion sound
@@ -170,18 +165,9 @@
     }
 
     // Separate correct and incorrect words
-    correctWords = [];
-    incorrectWords = [];
-
-    if (e.details && e.details.length > 0) {
-      for (const d of e.details) {
-        if (d.correct) {
-          correctWords.push(d.word);
-        } else {
-          incorrectWords.push(d.word);
-        }
-      }
-    }
+    const details = e.details ?? [];
+    correctWords = details.filter((d) => d.correct).map((d) => d.word);
+    incorrectWords = details.filter((d) => !d.correct).map((d) => d.word);
 
     if (sessionId !== null) {
       // Capture the id and null the state immediately so the destroy callback
@@ -191,14 +177,8 @@
       sessionId = null;
       await endSession(id, accuracy, total);
 
-      // Update the adaptive difficulty level via EMA. The tracker replays the
-      // attempt sequence to compute the effective level (with streak nudging).
-      // The EMA uses the stored level — streaks don't bleed into persistence,
-      // keeping the ramp gradual for the rehab audience.
-      if (difficultyTracker && e.details) {
-        difficultyTracker.processResults(e.details.map(d => d.correct));
-      }
-      await updateDifficultyAfterSession(exerciseType, accuracy);
+      // Nothing was asked (every photo failed to load): no level to move.
+      if (total > 0) await updateDifficultyAfterSession(exerciseType, accuracy);
     }
 
     // Update streak
@@ -224,7 +204,7 @@
   function goBack() {
     // Show exit confirmation when an exercise is active (loaded, not finished,
     // words on screen) so an accidental tap can't silently discard progress.
-    if (!loading && !showResults && words.length > 0) {
+    if (!loading && !showResults && session?.items.length) {
       showExitConfirm = true;
       return;
     }
@@ -260,25 +240,14 @@
   }
 
   async function handleRetryMistakes() {
-    if (incorrectWords.length > 0) {
+    if (session && incorrectWords.length > 0) {
       // Reload settings so the challenge-mode toggle reflects any change
       // the user made in the exercise's start screen during the prior run.
       settings = await getAllSettings();
-      // Start the new session (and read the difficulty level for the fresh
-      // tracker — independent reads, so parallel) before swapping words so
-      // sessionId is set before the remounted ExerciseComponent can fire
-      // oncomplete. settings is guaranteed non-null — handleRetryMistakes is
-      // only reachable from the results overlay, which requires initExercise.
-      const [id, level] = await Promise.all([
-        startSession(settings!.language, exerciseType),
-        getDifficultyLevel(exerciseType, settings!.language)
-      ]);
-      sessionId = id;
-      // Fresh tracker for the retry — the previous session's streaks must not
-      // bleed into the retry's EMA update. Seed from the stored level (the
-      // words are already-selected mistakes, so no plan.difficultyLevel).
-      difficultyTracker = new DifficultyTracker(level);
-      words = [...incorrectWords];
+      // Start the new session before swapping the items so sessionId is set
+      // before the remounted ExerciseComponent can fire oncomplete.
+      sessionId = await startSession(settings.language, exerciseType);
+      session = { ...session, items: interleave(incorrectWords) };
       incorrectWords = [];
       correctWords = [];
       results = { correct: 0, total: 0, accuracy: 0 };
@@ -333,18 +302,21 @@
 
   {#if loading}
     <Spinner label={$t('common.loading')} />
-  {:else if words.length > 0 && ExerciseComponent}
+  {:else if session?.items.length && ExerciseComponent}
     <div class="exercise-content slide-up">
-      <!-- Keying on `words` forces a fresh component instance on "retry
+      <!-- Keying on the items forces a fresh component instance on "retry
            mistakes" (which swaps in a new failed-words array): without it the
            child keeps its completed-run currentIndex and re-renders the stale
            internal summary instead of restarting. -->
-      {#key words}
+      {#key session.items}
         <ExerciseComponent
-          {words}
-          {allWords}
+          {exerciseType}
+          words={session.items}
+          source={session.source}
+          level={session.level}
+          allWords={session.source.items}
           language={settings?.language || 'es'}
-          category={planCategory}
+          category={session.category}
           speechRate={settings?.speech_rate ?? 0.8}
           ttsVoiceUri={settings?.tts_voice_uri ?? null}
           timerEnabled={settings?.timer_enabled ?? false}
@@ -357,7 +329,21 @@
   {:else}
     <div class="error-container">
       <span class="error-icon" aria-hidden="true">😕</span>
-      <p class="error-message">{$t('common.no_words')}</p>
+      {#if exerciseType === 'faces' && !loadFailed}
+        <!-- Mi gente is filled in by the helper on its own page. -->
+        <p class="error-message">{$t('people.empty')}</p>
+        <button class="retry-btn" onclick={() => goto(`${base}/people`)}>
+          {$t('people.add')}
+        </button>
+      {:else if exerciseType === 'famous-faces' && !loadFailed}
+        <!-- The famous deck needs its one-time recognition first. -->
+        <p class="error-message">{$t('triage.needed')}</p>
+        <button class="retry-btn" onclick={() => goto(`${base}/triage`)}>
+          {$t('triage.go_triage')}
+        </button>
+      {:else}
+        <p class="error-message">{$t(loadFailed ? 'common.load_failed' : 'common.no_words')}</p>
+      {/if}
       <button class="retry-btn" onclick={() => goto(`${base}/`)}>
         ↩ {$t('common.back')}
       </button>
@@ -413,7 +399,13 @@
 
       <!-- Detail -->
       <div class="results-detail">
-        <span>{$t('feedback.correct')}: {results.correct} / {results.total}</span>
+        <span>
+          {#if results.explanation}
+            {$t(results.explanation.key, results.explanation.params)}
+          {:else}
+            {$t('feedback.correct')}: {results.correct} / {results.total}
+          {/if}
+        </span>
       </div>
 
       <!-- Word breakdown -->

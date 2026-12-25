@@ -1,11 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { hasCategorySpread } from '$lib/types';
-import type { Category } from '$lib/types';
 
-/** Minimal word-shaped object — hasCategorySpread only reads categories. */
-function wordWith(categories?: Category[], legacyCategory?: Category) {
-  return { categories, category: legacyCategory };
-}
+/** hasCategorySpread only reads categories. */
+const wordWith = (categories: string[]) => ({ categories });
 
 describe('hasCategorySpread', () => {
   it('is false for an empty list', () => {
@@ -31,17 +28,6 @@ describe('hasCategorySpread', () => {
   });
 
   it('counts words with no categories as nothing', () => {
-    expect(hasCategorySpread([wordWith(), wordWith(['food'])])).toBe(false);
-  });
-
-  it('supports legacy words with only the `category` field', () => {
-    expect(hasCategorySpread([
-      wordWith(undefined, 'food'),
-      wordWith(undefined, 'nature'),
-    ])).toBe(true);
-    expect(hasCategorySpread([
-      wordWith(undefined, 'food'),
-      wordWith(undefined, 'food'),
-    ])).toBe(false);
+    expect(hasCategorySpread([wordWith([]), wordWith(['food'])])).toBe(false);
   });
 });

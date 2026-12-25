@@ -4,7 +4,7 @@
 // is not copy-pasted into every exercise. `isSpeaking` is reactive so templates
 // can disable speak buttons while an utterance is in flight.
 
-import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
+import { SpeechSynthesisService, unlockSpeechOnFirstTap } from '$lib/speech/speech-synthesis';
 import type { Language } from '$lib/types';
 
 /** Map an app language code to a BCP-47 tag the Web Speech API understands. */
@@ -20,6 +20,12 @@ export function speechLangFor(language: Language): string {
       return 'es-ES';
   }
 }
+
+/**
+ * How a request to speak ended: said to the end, cut short (or not begun) because
+ * of other speech, or impossible on this device.
+ */
+export type SpeechOutcome = 'finished' | 'interrupted' | 'unavailable';
 
 /**
  * Create a TTS controller bound to the calling component's lifecycle.
@@ -40,6 +46,7 @@ export function useTts() {
     if (SpeechSynthesisService.isSupported()) {
       synthesis = new SpeechSynthesisService();
       synthesis.setRate(currentRate);
+      unlockSpeechOnFirstTap();
     }
   }
 
@@ -50,7 +57,7 @@ export function useTts() {
     isSpeaking = false;
   }
 
-  /** Cancel any in-progress speech and reset state. */
+  /** Cancel any speech in progress or about to start, and reset state. */
   function cancel(): void {
     generation++;
     synthesis?.stop();
@@ -66,17 +73,32 @@ export function useTts() {
     synthesis?.setVoiceUri(uri);
   }
 
-  async function speak(text: string | undefined, lang: string): Promise<void> {
-    if (!synthesis || isSpeaking || !text) return;
+  /** Speak, unless something is already being said. */
+  async function speak(text: string | undefined, lang: string): Promise<SpeechOutcome> {
+    if (!synthesis || !text) return 'unavailable';
+    if (isSpeaking) return 'interrupted';
     isSpeaking = true;
     const gen = generation;
     try {
-      await synthesis.speak(text, lang);
+      const saidToTheEnd = await synthesis.speak(text, lang);
+      if (gen !== generation) return 'interrupted';
+      return saidToTheEnd ? 'finished' : 'unavailable';
     } finally {
       // Only clear if this utterance is still the current one — a cancel()
       // or newer speak() bumps generation and owns the flag.
       if (gen === generation) isSpeaking = false;
     }
+  }
+
+  /** Speak instead of whatever is being said: now, or as soon as `after` is over. */
+  async function say(text: string, lang: string, after?: Promise<void>): Promise<SpeechOutcome> {
+    cancel();
+    if (after) {
+      const gen = generation;
+      await after;
+      if (gen !== generation) return 'interrupted';
+    }
+    return speak(text, lang);
   }
 
   return {
@@ -86,6 +108,7 @@ export function useTts() {
     setRate,
     setVoiceUri,
     speak,
+    say,
     get isSpeaking(): boolean {
       return isSpeaking;
     },

@@ -31,6 +31,19 @@ export function getExerciseName(type: string): string {
   return `exercises.${type.replace(/-/g, '_')}.name`;
 }
 
+/**
+ * "3 h 40 min", which can only wrap after the hours. Whole minutes, never
+ * rounded up. The unit symbols are the same in every UI language, and Intl would
+ * not do: Chrome has no Basque and falls back to English.
+ */
+export function formatDuration(ms: number): string {
+  const totalMinutes = Math.floor(ms / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const parts = [hours > 0 && `${hours}\u00a0h`, (minutes > 0 || hours === 0) && `${minutes}\u00a0min`];
+  return parts.filter(Boolean).join(' ');
+}
+
 // One narrow-weekday formatter per locale (construction is costlier than format)
 const weekdayFmt = new Map<Language, Intl.DateTimeFormat>();
 

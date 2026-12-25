@@ -4,7 +4,7 @@ export { resolveImageUrl, resolveUrl } from './paths';
 import { shuffleArray } from './shuffle';
 export { shuffleArray };
 
-import { getWordCategories, type Word, type SemanticFeatures } from '$lib/types';
+import { getWordCategories, type Word } from '$lib/types';
 
 /**
  * Generate multiple-choice options for a correct word.
@@ -26,8 +26,11 @@ export function generateOptions(
 /** Feedback states used across exercises. */
 export type FeedbackState = 'none' | 'correct' | 'incorrect';
 
-/** Visual state of a choice card. */
-export type CardState = 'default' | 'selected' | 'correct' | 'incorrect';
+/**
+ * Visual state of a choice card. `crossed` is a wrong option that is out of play;
+ * `answer` marks the right one while it is still to be tapped.
+ */
+export type CardState = 'default' | 'selected' | 'correct' | 'incorrect' | 'crossed' | 'answer';
 
 /**
  * Determine the visual state of a multiple-choice card.
@@ -47,17 +50,20 @@ export function getCardState(
   return 'default';
 }
 
-/** What a multiple-choice option displays for a given word. */
-export type DistractorKind = 'word' | 'definition' | 'category';
+/** The state of each of a question's cards: see {@link getCardState}. */
+export const cardStates = (count: number, ...answer: Tail<Parameters<typeof getCardState>>): CardState[] =>
+  Array.from({ length: count }, (_, i) => getCardState(i, ...answer));
+type Tail<T> = T extends [unknown, ...infer Rest] ? Rest : never;
+
+/** What an option displays for a word, when not its name (see engine/foils.ts for names). */
+export type DistractorKind = 'definition' | 'category';
 
 /**
  * The display text for an option of the given kind. Centralised so option
  * building and rendering never disagree about what a card shows.
  */
 export function optionTextFor(word: Word, kind: DistractorKind): string {
-  if (kind === 'definition') return (word.definition ?? '').trim();
-  if (kind === 'category') return (word.features?.category ?? '').trim();
-  return (word.word ?? '').trim();
+  return (kind === 'definition' ? word.definition : word.features.category).trim();
 }
 
 /**
@@ -73,7 +79,7 @@ export function buildDistractors(
   correct: Word,
   sessionWords: Word[],
   allWords: Word[],
-  kind: DistractorKind = 'word',
+  kind: DistractorKind,
   count = 3,
 ): Word[] {
   const correctText = optionTextFor(correct, kind).toLowerCase();
@@ -102,35 +108,3 @@ export function buildDistractors(
   return shuffleArray([correct, ...picked]);
 }
 
-/**
- * Build up to `count` distractor values for a single semantic feature
- * (function/location/properties). Prefers `sessionWords` for closer,
- * same-typicality values, then pads from `allWords` so shared feature values
- * never collapse a question below a full option set. The correct answer and any
- * value already chosen are skipped; returns raw feature strings.
- */
-export function buildFeatureDistractors(
-  key: keyof SemanticFeatures,
-  correctAnswer: string,
-  excludeId: string | undefined,
-  sessionWords: Word[],
-  allWords: Word[],
-  count = 3,
-): string[] {
-  const correctLower = correctAnswer.trim().toLowerCase();
-  const seen = new Set<string>([correctLower]);
-  const out: string[] = [];
-  for (const pool of [sessionWords, allWords]) {
-    for (const w of shuffleArray(pool)) {
-      if (out.length >= count) return out;
-      if (w.id === excludeId) continue;
-      const val = w.features?.[key];
-      const text = typeof val === 'string' ? val.trim() : '';
-      const lower = text.toLowerCase();
-      if (!text || seen.has(lower)) continue;
-      seen.add(lower);
-      out.push(text);
-    }
-  }
-  return out;
-}

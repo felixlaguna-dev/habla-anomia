@@ -1,3 +1,5 @@
+import { addDays } from '$lib/engine/spaced-repetition';
+import { dayKey } from '$lib/utils/day-key';
 import { getSetting, setSetting } from './settings';
 
 const KEY_LAST_ACTIVE = 'lastActiveDate';
@@ -11,29 +13,6 @@ export interface StreakInfo {
 }
 
 /**
- * Get today's date as YYYY-MM-DD in local time.
- */
-function todayISO(): string {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-/**
- * Get yesterday's date as YYYY-MM-DD in local time.
- */
-function yesterdayISO(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-/**
  * Update the streak after a session is completed.
  *
  * - If lastActiveDate is today → do nothing (already counted)
@@ -43,8 +22,9 @@ function yesterdayISO(): string {
  * Always update longestStreak if currentStreak beats it.
  */
 export async function updateStreak(): Promise<void> {
-  const today = todayISO();
-  const yesterday = yesterdayISO();
+  const now = new Date();
+  const today = dayKey(now);
+  const yesterday = dayKey(addDays(now, -1));
 
   const lastActive: string | null = await getSetting<string>(KEY_LAST_ACTIVE);
   let currentStreak: number = (await getSetting<number>(KEY_CURRENT_STREAK)) ?? 0;

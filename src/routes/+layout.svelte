@@ -132,6 +132,7 @@
     background: var(--bg);
     color: var(--text);
     overflow-x: hidden;
+    overflow-x: clip; /* unlike hidden, lets a page keep something in view (position: sticky) */
     width: 100%;
   }
 
@@ -143,6 +144,7 @@
     width: 100%;
     margin: 0 auto;
     overflow-x: hidden;
+    overflow-x: clip; /* unlike hidden, lets a page keep something in view (position: sticky) */
     position: relative;
     z-index: 1;
   }

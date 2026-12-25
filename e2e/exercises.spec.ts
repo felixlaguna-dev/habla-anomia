@@ -10,6 +10,14 @@ const exerciseTypes = [
   { slug: 'word-matching', title: 'Relacionar' },
   { slug: 'sentence-completion', title: 'Completar' },
   { slug: 'opposites-synonyms', title: 'Opuestos' },
+  { slug: 'odd-one-out', title: 'Intruso' },
+  { slug: 'listen-choose', title: 'Escucha' },
+  { slug: 'yes-no', title: 'Sí o No' },
+  { slug: 'associations', title: 'Asociaciones' },
+  { slug: 'actions', title: 'Acciones' },
+  { slug: 'world-map', title: 'El mapa del mundo' },
+  { slug: 'spain-map', title: 'El mapa de España' },
+  { slug: 'skeleton', title: 'Los huesos' },
 ];
 
 for (const { slug, title } of exerciseTypes) {

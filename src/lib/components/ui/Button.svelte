@@ -29,7 +29,7 @@
     };
 
     const variantMap = {
-      primary: `background:var(--primary);color:#fff;border:2px solid var(--primary);`,
+      primary: `background:var(--primary);color:var(--on-primary);border:2px solid var(--primary);`,
       secondary: `background:var(--surface-2);color:var(--text);border:2px solid var(--border);`,
       success: `background:var(--success);color:#fff;border:2px solid var(--success);`,
       ghost: `background:transparent;color:var(--text);border:2px solid transparent;`,

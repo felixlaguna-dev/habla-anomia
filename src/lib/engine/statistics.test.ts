@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateImprovementTrend } from './statistics';
+import type { Session } from '$lib/types';
+import { calculateImprovementTrend, summarizeSessions } from './statistics';
 
 type DataPoint = { accuracy: number; total: number };
 
@@ -83,5 +84,30 @@ describe('calculateImprovementTrend', () => {
     ];
     // avgFirst = 40, avgSecond = 80 → improving
     expect(calculateImprovementTrend(data)).toBe('improving');
+  });
+});
+
+describe('summarizeSessions', () => {
+  const session = (day: number, accuracy: number, over: Partial<Session> = {}): Session => ({
+    started_at: new Date(2026, 11, day, 10),
+    ended_at: new Date(2026, 11, day, 11),
+    exercises_completed: 10,
+    accuracy,
+    language: 'es',
+    exercise_types: ['yes-no'],
+    ...over,
+  });
+  const today = new Date(2026, 11, 23, 9);
+
+  it('averages the days, not the sessions, inside the range only', () => {
+    const sessions = [session(16, 0), session(17, 100), session(23, 40), session(23, 60)];
+    expect(summarizeSessions(sessions, 7, today)).toEqual({ totalSessions: 3, overallAccuracy: 75 });
+  });
+
+  it('leaves out a session still open', () => {
+    expect(summarizeSessions([session(23, 0, { ended_at: undefined })], 7, today)).toEqual({
+      totalSessions: 0,
+      overallAccuracy: 0,
+    });
   });
 });

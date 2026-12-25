@@ -12,13 +12,17 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
     "test": "vitest run",
-    "generate:geo-maps": "node scripts/generate-geo-maps.mjs"
+    "generate:geo-maps": "node scripts/generate-geo-maps.mjs",
+    "generate:famous-faces": "node scripts/generate-famous-faces.mjs",
+    "generate:action-photos": "node scripts/generate-action-photos.mjs",
+    "generate:skeleton": "node scripts/generate-skeleton.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "3.0.8",
     "@sveltejs/kit": "2.16.1",
     "@sveltejs/vite-plugin-svelte": "5.0.3",
     "@types/node": "^25.9.1",
+    "fake-indexeddb": "^6.2.9",
     "svelte": "5.19.2",
     "svelte-check": "4.1.4",
     "sharp": "0.33.5",

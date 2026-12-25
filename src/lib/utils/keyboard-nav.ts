@@ -5,7 +5,9 @@
  *   1-4       Select the corresponding option (1 = first, 2 = second, …)
  *   Enter     Confirm / advance when feedback is showing
  *   Space     Toggle hint (where applicable)
- *   Escape    Skip the current question
+ *   Escape    Skip the current question (where it can be skipped)
+ *
+ * A focused button or link keeps Enter and Space for itself: they activate it.
  *
  * The listener is attached to `document` (gated by `isActive`) so shortcuts
  * work the moment an exercise mounts — without needing to Tab into the region
@@ -35,7 +37,7 @@ export type KeyboardNavParams = {
   onToggleHint?: () => void;
 
   /** Called when the user presses Escape. Fires regardless of feedback state. */
-  onSkip: () => void;
+  onSkip?: () => void;
 
   /** When false, all keyboard handling is disabled (e.g. exercise is finished or not started). */
   isActive?: boolean;
@@ -62,12 +64,18 @@ function keyboardNav(node: HTMLElement, params: KeyboardNavParams) {
       return;
     }
 
-    // Defer to interactive controls that live OUTSIDE the exercise region (e.g.
-    // the page's back button): let them handle Enter/Space natively instead of
-    // hijacking activation. Controls INSIDE the region still bubble through, and
-    // focus on body / headings still drives the shortcuts (no Tab needed).
-    if ((tag === 'BUTTON' || tag === 'A') && !node.contains(target)) {
+    // A key held down is one key press. Without this, an Enter held a moment too
+    // long would also press whatever control takes the focus next.
+    if (e.repeat) {
+      if (e.key === 'Enter' || e.key === ' ') e.preventDefault();
       return;
+    }
+
+    // Controls handle Enter and Space natively. Those OUTSIDE the exercise region
+    // (e.g. the page's back button) keep every key; with the focus on one INSIDE
+    // it, or on body / headings, the other shortcuts still work (no Tab needed).
+    if (tag === 'BUTTON' || tag === 'A') {
+      if (!node.contains(target) || e.key === 'Enter' || e.key === ' ') return;
     }
 
     const feedbackState = getFeedbackState();
@@ -97,8 +105,10 @@ function keyboardNav(node: HTMLElement, params: KeyboardNavParams) {
         break;
 
       case 'Escape':
-        e.preventDefault();
-        onSkip();
+        if (onSkip) {
+          e.preventDefault();
+          onSkip();
+        }
         break;
     }
   }

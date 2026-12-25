@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  // "Clasificar por categorías": a word and its photo, and the bins of the
+  // session to file it into. A bin the word could be said to belong to is a
+  // right answer (see exercises/category-sorting.ts). Runs on the shared choice
+  // trial (exercises/choice.ts, choice-run.svelte.ts).
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType, Category } from '$lib/types';
-  import { getWordCategories, hasCategorySpread } from '$lib/types';
-  import { resolveImageUrl, shuffleArray } from '$lib/utils/exercise-helpers';
-  import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
-  import { recordTrial } from '$lib/utils/record-trial';
-  import { createCancellableTimer } from '$lib/utils/timer';
-  import { playFeedback } from '$lib/utils/feedback';
-  import { ExerciseShell, FeedbackBanner, SpeakButton, FEEDBACK_TIMINGS } from './shared';
+  import { sortingRounds } from '$lib/exercises/category-sorting';
+  import { createChoiceSession, type ChoiceRound } from '$lib/exercises/choice-run.svelte';
+  import { resolveImageUrl } from '$lib/utils/paths';
+  import { longestWord } from '$lib/utils/longest-word';
+  import Button from '$lib/components/ui/Button.svelte';
+  import { ExerciseShell, SpeakButton } from './shared';
   import './shared/exercise-common.css';
-  import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
 
   type Props = {
     words: Word[];
@@ -22,146 +23,67 @@
     oncomplete?: (results: {
       score: number;
       total: number;
-      details: Array<{ word: Word; correct: boolean; selectedCategory: Category | null }>;
+      details: Array<{ word: Word; correct: boolean }>;
     }) => void;
-    onrestart?: () => void;
   };
 
   let {
     words,
-    allWords = [],
     language = 'es' as Language,
     speechRate = 0.8,
     ttsVoiceUri = null,
     speakButtonsEnabled = true,
     oncomplete,
-    onrestart,
   }: Props = $props();
 
   const EXERCISE_TYPE = 'category-sorting' as ExerciseType;
 
-  // Derive categories from the word list (flatten multi-category)
-  let categories = $derived([...new Set(words.flatMap((w) => getWordCategories(w)))]);
-  let hasEnoughCategories = $derived(hasCategorySpread(words));
-
-  // --- State ---
-  let shuffledItems = $state<Word[]>([]);
-  let currentIndex = $state(0);
-  let feedbackState = $state<'none' | 'correct' | 'incorrect'>('none');
-  let results = $state<Array<{ word: Word; correct: boolean; selectedCategory: Category | null }>>([]);
-  let score = $derived(results.filter((r) => r.correct).length);
-  let startTime = $state(Date.now());
-  let selectedCategory = $state<Category | null>(null);
-  let trialRecorded = $state(false);
-  let binItems = $state<Record<string, Word[]>>({});
-
-  // --- TTS ---
-  const tts = useTts();
-  let speechLang = $derived(speechLangFor(language));
-  onMount(() => {
-    tts.init();
-    return () => {
-      tts.destroy();
-      wordTimer.clear();
-    };
-  });
-  $effect(() => tts.setRate(speechRate));
-  $effect(() => tts.setVoiceUri(ttsVoiceUri));
-
-  function speak(text?: string) {
-    tts.speak(text ?? currentItem?.word, speechLang);
+  function translateCategory(category: Category): string {
+    const key = `categories.${category}`;
+    const translated = $t(key);
+    return translated === key ? category : translated;
   }
 
-  // Initialize shuffled items once
-  // Re-initialise when words change (restart/retry swaps the array).
+  // The bins are the session's categories, the same in every round.
+  const rounds: ChoiceRound<Category, Word>[] = sortingRounds(words).map((round) => ({
+    item: round.word,
+    options: round.bins,
+    answers: round.answers,
+    response: (index) => round.bins[index],
+    opening: round.word.word,
+    said: round.word.word,
+  }));
+  const run = createChoiceSession({
+    exerciseType: EXERCISE_TYPE,
+    rounds,
+    language,
+    speechRate,
+    ttsVoiceUri,
+    speakButtonsEnabled,
+    oncomplete,
+  });
+
+  let word = $derived(run.round?.item as Word | undefined);
+  let nextEl = $state<HTMLElement>();
   $effect(() => {
-    wordTimer.clear();
-    shuffledItems = shuffleArray([...words]);
-    const bins: Record<string, Word[]> = {};
-    for (const cat of categories) bins[cat] = [];
-    binItems = bins;
-    currentIndex = 0;
-    results = [];
-    selectedCategory = null;
-    feedbackState = 'none';
-    trialRecorded = false;
-    startTime = Date.now();
+    if (run.revealed) nextEl?.scrollIntoView({ block: 'nearest' });
+  });
+  let answerLabels = $derived(
+    run.trial && run.round
+      ? run.trial.setup.answers.map((i) => translateCategory(run.round!.options[i])).join(', ')
+      : ''
+  );
+  let announcement = $derived.by(() => {
+    if (!run.round || !run.trial || !word) return '';
+    if (run.revealed) return `${word.word}: ${answerLabels}`;
+    if (run.answerShown) return `${$t('exercises.choice.tap_answer')}: ${answerLabels}`;
+    return `${$t('exercises.category_sorting.prompt')}: ${word.word}`;
   });
 
-  let currentItem = $derived(shuffledItems[currentIndex]);
-  let isFinished = $derived(currentIndex >= shuffledItems.length);
-
-  // Pending per-word timer.
-  const wordTimer = createCancellableTimer();
-
-  // Reset per-word state when the current item changes (same pattern as the
-  // other exercises). Without this, a correct answer leaves feedbackState on
-  // 'correct', which disables every category button and hides the skip button
-  // for the NEXT word — the game freezes after the first answer.
-  $effect(() => {
-    if (!currentItem) return;
-    wordTimer.clear();
-    selectedCategory = null;
-    feedbackState = 'none';
-    trialRecorded = false;
-    startTime = Date.now();
-  });
-
-  function recordCurrentTrial(correct: boolean, response: string) {
-    if (!currentItem || trialRecorded) return;
-    trialRecorded = true;
-    const item = currentItem;
-    results.push({ word: item, correct, selectedCategory: selectedCategory });
-    recordTrial({
-      wordId: item.id,
-      exerciseType: EXERCISE_TYPE,
-      language,
-      correct,
-      response,
-      responseTimeMs: Date.now() - startTime,
-    });
-  }
-
-  function selectCategory(category: Category) {
-    if (!currentItem || feedbackState === 'correct') return;
-
-    selectedCategory = category;
-    const correct = getWordCategories(currentItem).includes(category);
-
-    feedbackState = correct ? 'correct' : 'incorrect';
-    playFeedback(correct);
-
-    recordCurrentTrial(correct, category);
-
-    if (correct) {
-      binItems[category] = [...(binItems[category] || []), currentItem];
-      wordTimer.schedule(nextItem, FEEDBACK_TIMINGS.correctAdvance);
-    } else {
-      wordTimer.schedule(() => {
-        feedbackState = 'none';
-        selectedCategory = null;
-      }, FEEDBACK_TIMINGS.incorrectRetryReset);
-    }
-  }
-
-  function skipItem() {
-    if (!currentItem) return;
-    recordCurrentTrial(false, '');
-    nextItem();
-  }
-
-  function nextItem() {
-    wordTimer.clear();
-    currentIndex++;
-    if (currentIndex >= shuffledItems.length) {
-      oncomplete?.({ score, total: shuffledItems.length, details: results });
-    }
-  }
-
-  // Category colors for visual distinction
+  // Category colors for visual distinction: never green, which is the answer's.
   const categoryColors = [
     { bg: '#dbeafe', border: '#3b82f6', text: '#1d4ed8' },
-    { bg: '#dcfce7', border: '#22c55e', text: '#15803d' },
+    { bg: '#ede9fe', border: '#8b5cf6', text: '#5b21b6' },
     { bg: '#fef3c7', border: '#f59e0b', text: '#92400e' },
     { bg: '#fce7f3', border: '#ec4899', text: '#9d174d' },
   ];
@@ -170,120 +92,115 @@
     const c = categoryColors[index % categoryColors.length];
     return `background:${c.bg};border-color:${c.border};color:${c.text};`;
   }
-
-  function translateCategory(category: Category): string {
-    const key = `categories.${category}`;
-    const translated = $t(key);
-    return translated === key ? category : translated;
-  }
-
-  let keyboardNavParams = $derived<KeyboardNavParams>({
-    getFeedbackState: () => feedbackState,
-    optionCount: Math.min(categories.length, 4),
-    onSelectOption: (index) => {
-      if (categories[index]) selectCategory(categories[index]);
-    },
-    onConfirm: () => {
-      if (feedbackState === 'incorrect') nextItem();
-    },
-    onSkip: skipItem,
-    isActive: !isFinished && !!currentItem,
-  });
 </script>
 
 {#if words.length === 0}
   <div class="exercise-error">
     <p class="error-text">{$t('common.no_words')}</p>
   </div>
-{:else if !hasEnoughCategories}
+{:else if rounds.length === 0}
   <div class="exercise-error">
     <p class="error-text">{$t('exercises.category_sorting.need_more_categories')}</p>
   </div>
-{:else if !isFinished && currentItem}
+{:else if run.trial && run.round && word}
   <ExerciseShell
-    current={currentIndex}
-    total={shuffledItems.length}
-    ariaLabel={$t('exercises.category_sorting.name') + ': ' + currentItem.word}
-    {keyboardNavParams}
+    current={run.index}
+    total={run.total}
+    ariaLabel={$t('exercises.category_sorting.name') + ': ' + word.word}
+    keyboardNavParams={run.keyboard}
     tabletColumns="260px 1fr"
-    active={!isFinished}
   >
-    <!-- Current item card -->
-    <div class="item-card" class:shake={feedbackState === 'incorrect'} class:correct-flash={feedbackState === 'correct'}>
-      <div class="item-image-wrapper">
-        <img
-          src={resolveImageUrl(currentItem.image_url)}
-          alt={$t('a11y.exercise_image')}
-          class="item-image"
-          onerror={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-        />
-        <div class="item-letter-fallback">
-          <span>{currentItem.word[0].toUpperCase()}</span>
+    <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
+
+    <!-- The word being sorted: photo, word, listen -->
+    <div class="stimulus">
+      <div class="item-card">
+        <div class="item-image-wrapper">
+          <img
+            src={resolveImageUrl(word.image_url)}
+            alt={$t('a11y.exercise_image')}
+            class="item-image"
+            onerror={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+          />
+          <div class="item-letter-fallback">
+            <span>{word.word[0].toUpperCase()}</span>
+          </div>
         </div>
+      </div>
+      <div class="word-row">
+        <span class="word-label fitted" style:--longest-word={longestWord(word.word)}>{word.word}</span>
+        <SpeakButton isSpeaking={run.isSpeaking} onclick={() => run.listen(word.word)} />
       </div>
     </div>
 
-    <!-- Feedback -->
-    <div class="feedback-slot">
-      {#if feedbackState === 'correct'}
-        <FeedbackBanner
-          state="correct"
-          text={$t('exercises.category_sorting.correct')}
-          speakEnabled={speakButtonsEnabled}
-          isSpeaking={tts.isSpeaking}
-          onSpeak={() => speak()}
+    <!-- The bins -->
+    <div class="answer-area">
+      <div class="prompt-row">
+        <p class="prompt">{$t('exercises.category_sorting.prompt')}</p>
+        <SpeakButton
+          isSpeaking={run.isSpeaking}
+          onclick={() => run.listen($t('exercises.category_sorting.prompt'))}
         />
-      {:else if feedbackState === 'incorrect'}
-        <FeedbackBanner state="incorrect" icon="🔄" text={$t('exercises.category_sorting.wrong')} />
+      </div>
+      <p class="lead" class:waiting={!run.answerShown || run.revealed}>{$t('exercises.choice.tap_answer')}</p>
+      <div class="category-buttons">
+        {#each run.round.options as category, i (category)}
+          {@const card = run.cards[i]}
+          <div
+            class="category-card"
+            style={getCategoryStyle(i)}
+            class:crossed={card === 'crossed'}
+            class:answer={card === 'answer'}
+            class:correct-btn={card === 'correct'}
+          >
+            <button
+              type="button"
+              class="category-btn"
+              style={getCategoryStyle(i)}
+              onclick={() => run.tap(i)}
+              disabled={card === 'crossed' || run.revealed}
+              aria-label={translateCategory(category)}
+            >
+              <span class="btn-text">{translateCategory(category)}</span>
+            </button>
+            {#if speakButtonsEnabled}
+              <SpeakButton
+                size="inline"
+                disabled={run.isSpeaking || card === 'crossed'}
+                isSpeaking={run.isSpeaking}
+                onclick={() => run.listen(translateCategory(category))}
+              />
+            {/if}
+          </div>
+        {/each}
+      </div>
+      {#if run.revealed}
+        <div bind:this={nextEl}>
+          <Button size="xl" fullWidth onclick={run.tapNext}>{$t('common.next')}</Button>
+        </div>
       {/if}
     </div>
-
-    <!-- Category buttons (speak button is a sibling, not nested) -->
-    <div class="category-buttons">
-      {#each categories as category, i}
-        <div
-          class="category-card"
-          style={getCategoryStyle(i)}
-          class:selected={selectedCategory === category && feedbackState === 'none'}
-          class:correct-btn={feedbackState === 'correct' && getWordCategories(currentItem).includes(category)}
-          class:incorrect-btn={feedbackState === 'incorrect' && selectedCategory === category}
-        >
-          <button
-            type="button"
-            class="category-btn"
-            style={getCategoryStyle(i)}
-            onclick={() => selectCategory(category)}
-            disabled={feedbackState === 'correct'}
-            aria-label={translateCategory(category)}
-          >
-            <span class="btn-text">{translateCategory(category)}</span>
-          </button>
-          {#if speakButtonsEnabled}
-            <SpeakButton
-              size="inline"
-              disabled={tts.isSpeaking}
-              isSpeaking={tts.isSpeaking}
-              onclick={() => speak(translateCategory(category))}
-            />
-          {/if}
-        </div>
-      {/each}
-    </div>
-
-    <!-- Skip -->
-    {#if feedbackState !== 'correct'}
-      <button type="button" class="skip-button" onclick={skipItem} aria-label={$t('common.skip')}>
-        ⏭️ {$t('common.skip')}
-      </button>
-    {/if}
   </ExerciseShell>
 {/if}
 
 <style>
-  /* Item card */
+  .fitted {
+    font-size: var(--size);
+    font-size: min(var(--size), (100cqi - var(--beside, calc(56px + var(--space-sm)))) / (0.7 * var(--longest-word)));
+  }
+
+  .stimulus {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 100%;
+  }
+
   .item-card {
     width: 100%;
-    max-width: 250px;
+    max-width: 170px;
     aspect-ratio: 1;
     border-radius: var(--radius-lg, 16px);
     background: var(--surface, #f9fafb);
@@ -293,7 +210,6 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    transition: box-shadow 0.3s ease;
   }
 
   .item-image-wrapper {
@@ -330,7 +246,60 @@
     color: #fff;
   }
 
-  /* Category buttons */
+  .word-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    width: 100%;
+  }
+
+  .word-label {
+    --size: var(--font-size-2xl);
+    font-size: min(var(--size), 100cqi / (0.7 * var(--longest-word)));
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .answer-area {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .prompt-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+  }
+
+  .prompt {
+    margin: 0;
+    text-align: center;
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  /* Says what to do once a mistake has shown the answer; its room is kept when hidden. */
+  .lead {
+    margin: 0;
+    text-align: center;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--text-dim);
+    min-height: 1.4em;
+  }
+
+  .waiting {
+    visibility: hidden;
+  }
+
   .category-buttons {
     display: flex;
     gap: var(--space-sm, 8px);
@@ -373,7 +342,7 @@
     text-align: center;
   }
 
-  .category-card:hover:not(:has(.category-btn:disabled)) {
+  .category-card:has(.category-btn:hover:not(:disabled)) {
     filter: brightness(1.05);
     box-shadow: var(--shadow-md, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
   }
@@ -382,15 +351,31 @@
     transform: scale(0.97);
   }
 
-  .category-card:has(.category-btn:disabled) {
-    opacity: 0.5;
+  .category-card.crossed {
+    border-style: dashed !important;
+    opacity: 0.55;
+    filter: grayscale(0.7);
   }
 
-  .category-card.selected {
-    border-color: var(--primary, #3b82f6);
-    filter: brightness(0.95);
+  .category-card.crossed .category-btn {
+    cursor: default;
   }
 
+  .category-card.crossed .btn-text {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .category-card.crossed :global(.speak-btn) {
+    visibility: hidden;
+  }
+
+  /* The right answer, marked while it still has to be tapped. */
+  .category-card.answer {
+    box-shadow: 0 0 0 4px var(--success, #22c55e);
+  }
+
+  /* Green once a tap on it has filed the word. */
   .category-card.correct-btn {
     border-color: var(--success, #22c55e) !important;
     background: var(--success, #22c55e) !important;
@@ -398,74 +383,18 @@
   }
 
   .category-card.correct-btn .category-btn {
+    background: var(--success, #22c55e) !important;
     color: #fff !important;
+    cursor: default;
   }
 
-  .category-card.incorrect-btn {
-    border-color: var(--error, #ef4444) !important;
-    background: rgba(239, 68, 68, 0.15) !important;
-    animation: shake 0.5s ease-in-out;
+  .category-card.correct-btn :global(.speak-btn) {
+    color: #fff;
   }
 
   .category-btn:focus-visible {
     outline: 3px solid var(--primary-light, #93c5fd);
     outline-offset: 2px;
-  }
-
-  /* Skip button */
-  .skip-button {
-    min-height: 56px;
-    padding: 12px 24px;
-    font-size: var(--font-size-base, 16px);
-    font-weight: 600;
-    font-family: var(--font-family, sans-serif);
-    background: transparent;
-    color: var(--text-muted, #6b7280);
-    border: 2px solid var(--border, #e5e7eb);
-    border-radius: var(--radius-md, 12px);
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    transition: background var(--transition-fast, 0.15s);
-  }
-
-  .skip-button:hover {
-    background: var(--surface-2, #f3f4f6);
-  }
-
-  .skip-button:focus-visible {
-    outline: 3px solid var(--primary-light, #93c5fd);
-    outline-offset: 2px;
-  }
-
-  /* Animations */
-  .correct-flash {
-    box-shadow:
-      0 0 0 4px var(--success, #22c55e),
-      0 0 24px rgba(34, 197, 94, 0.3) !important;
-  }
-
-  .shake {
-    animation: shake 0.5s ease-in-out;
-  }
-
-  @keyframes shake {
-    0%,
-    100% {
-      transform: translateX(0);
-    }
-    20% {
-      transform: translateX(-8px);
-    }
-    40% {
-      transform: translateX(8px);
-    }
-    60% {
-      transform: translateX(-4px);
-    }
-    80% {
-      transform: translateX(4px);
-    }
   }
 
   @keyframes correctPulse {
@@ -480,24 +409,26 @@
     }
   }
 
-  /* Tablet: image left, category buttons right (grid provided by ExerciseShell) */
+  /* Tablet: the word on the left, the bins on the right (grid provided by ExerciseShell) */
   @media (min-width: 768px) {
-    .item-card {
+    .stimulus {
       grid-column: 1;
-      grid-row: 1 / span 20;
       align-self: start;
     }
 
-    .feedback-slot,
-    .category-buttons,
-    .skip-button {
+    .answer-area {
       grid-column: 2;
+      gap: var(--space-sm);
     }
 
     .category-buttons {
       display: flex;
       flex-direction: column;
       gap: var(--space-sm, 8px);
+    }
+
+    .word-label {
+      --size: var(--font-size-3xl);
     }
   }
 </style>

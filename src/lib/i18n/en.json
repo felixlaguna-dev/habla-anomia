@@ -18,7 +18,7 @@
     "quick_start": "Quick start",
     "last_session": "Last session",
     "no_sessions_yet": "No sessions yet. Start your first practice!",
-    "accuracy": "Accuracy",
+    "accuracy": "Right first time",
     "daily_plan": "Today's Plan",
     "streak": "Streak",
     "today_exercises": "Today completed",
@@ -31,16 +31,36 @@
     "keep_practicing": "Keep practicing",
     "review_failures_title": "You have {count} mistakes today",
     "review_failures_button": "Review mistakes",
-    "done_today": "Done today"
+    "done_today": "Done today",
+    "welcome_back": "It's good to see you again!"
   },
   "exercises": {
     "title": "Exercises",
     "select_exercise": "Select an exercise",
+    "naming": {
+      "invitation": "Say the word, out loud or in your head.",
+      "have": "I have it",
+      "not_have": "It won't come",
+      "hint": "Hint",
+      "choose": "Choose the word",
+      "choose_drawing": "Choose the picture",
+      "starts_with": "It starts with",
+      "tap_this": "Tap this word",
+      "tap_this_drawing": "Tap this picture",
+      "option": "Option {number}",
+      "review": "Review",
+      "answer_area": "Your answer",
+      "photo_failed": "The photo could not be loaded. This item does not count; you can go on whenever you like.",
+      "photos_failed": "No photo could be loaded."
+    },
     "picture_naming": {
       "name": "Picture naming",
       "short_name": "Name",
       "description": "Look at the picture and say or write what it is",
       "what_is_this": "What is this?",
+      "what_action": "What action is this?",
+      "what_feeling": "What emotion is this?",
+      "what_colour": "What colour is this?",
       "hint": "Hint",
       "hints": {
         "category": "Category: {value}",
@@ -62,9 +82,9 @@
       "now_name_it": "Now try to name it"
     },
     "phonological_cueing": {
-      "name": "Phonological cueing",
-      "short_name": "Phonetic",
-      "description": "Get sound clues to guess the word",
+      "name": "Sound work",
+      "short_name": "Sounds",
+      "description": "Think how the word sounds, then name it",
       "first_sound": "First syllable: {value}",
       "syllable_count": "Number of syllables: {value}",
       "rhyming_word": "Rhymes with: {value}",
@@ -75,40 +95,40 @@
       "revealed": "Revealed",
       "hint_n": "Hint {n}",
       "playing": "Playing...",
-      "no_hints": "No hints"
+      "no_hints": "No hints",
+      "first_sound_prompt": "What sound does it start with?",
+      "syllable_count_prompt": "How many syllables does it have?",
+      "rhyme_prompt": "Which word rhymes with it?",
+      "now_name_it": "Now try to name it"
     },
     "category_sorting": {
       "name": "Category sorting",
       "short_name": "Sort",
       "description": "Sort words into their correct category",
-      "sort_into": "Sort into: {category}",
-      "correct": "Correct!",
-      "wrong": "Try another category",
-      "need_more_categories": "Words from at least 2 different categories are needed for this exercise."
+      "need_more_categories": "Words from at least 2 different categories are needed for this exercise.",
+      "prompt": "Which category does it belong to?"
     },
     "generative_naming": {
       "name": "Generative naming",
       "short_name": "Generate",
       "description": "Tap all the words that belong to the category",
-      "time_left": "Time left",
-      "seconds": "seconds",
-      "results_title": "Results",
-      "you_found": "You found {count} words",
-      "well_done": "Well done!",
       "find_all": "Find all the words from: {category}",
-      "words_found_count": "Found: {found} of {total}",
+      "board_count": "Board {current} of {total}",
       "challenge_mode": "Challenge mode",
-      "challenge_mode_desc": "60 seconds",
+      "challenge_mode_desc": "60 seconds per board",
       "distractor_note": "{word} belongs to: {category}",
-      "finish": "Finish"
+      "finish": "I've finished",
+      "missed_title": "These also belong to: {category}",
+      "wrong_title": "These do not belong to: {category}",
+      "all_found": "You found all the words",
+      "score_explained": "Found: {found}, minus wrong: {wrong}. Total: {score} of {total}."
     },
     "word_matching": {
       "name": "Word matching",
       "short_name": "Match",
       "description": "Match each word with its meaning",
       "match_definition": "Match the word with its definition",
-      "match_word": "Match the definition with its word",
-      "select_answer": "Select the correct answer"
+      "tap_definition": "Tap the right definition"
     },
     "sentence_completion": {
       "name": "Sentence completion",
@@ -129,27 +149,22 @@
       "name": "Opposites and synonyms",
       "short_name": "Opposites",
       "description": "Find opposite words or words with similar meanings",
-      "opposite_of": "What is the opposite of?",
-      "synonym_of": "What word means the same as?",
-      "what_means_same": "What word means the same?",
-      "opposites": "Opposites",
-      "synonyms": "Synonyms"
+      "opposite_of": "What is the opposite of '{word}'?",
+      "synonym_of": "What word means the same as '{word}'?"
     },
     "odd_one_out": {
       "name": "Odd One Out",
       "short_name": "Intruder",
       "description": "Find the word that doesn't belong",
       "prompt": "Which one doesn't belong?",
-      "correct": "Correct! {word} is the odd one",
-      "incorrect_reveal": "The odd one was {word}",
-      "need_more_words": "Need words from at least 2 different categories for this exercise."
+      "need_more_words": "Need words from at least 2 different categories for this exercise.",
+      "explained": "The odd one is {word}. The other three belong to the category: {category}."
     },
     "listen_choose": {
       "name": "Listen and choose",
       "short_name": "Listen",
       "description": "Listen to the word and choose the correct image",
       "listen_again": "Listen again",
-      "correct_word_was": "It was: {word}",
       "needs_tts": "Requires device voice",
       "option_label": "Option {n}"
     },
@@ -160,12 +175,13 @@
       "prompt": "Is it true or false?",
       "yes": "Yes",
       "no": "No",
-      "correct": "Correct!",
       "statement_category": "It belongs to the category: {value}",
       "statement_location": "It is found in: {value}",
       "statement_function": "Its function is: {value}",
       "correction_true": "Yes — {text}",
-      "correction_false": "No — {text}"
+      "correction_false_category": "No. Actually, it belongs to the category: {value}",
+      "correction_false_location": "No. Actually, it is found in: {value}",
+      "correction_false_function": "No. Actually, its function is: {value}"
     },
     "world_map": {
       "name": "The world map",
@@ -185,8 +201,51 @@
       "prompt_capital": "What is the capital of {name}?",
       "figure_label": "Map of Spain with one region highlighted"
     },
+    "skeleton": {
+      "name": "The bones",
+      "short_name": "Bones",
+      "description": "Name the bones of the skeleton",
+      "prompt_bone": "Which bone is highlighted?",
+      "figure_label": "Skeleton with one region highlighted"
+    },
+    "figures": {
+      "prompt_place": "Find: {name}",
+      "belongs_to": {
+        "continent": "Continent: {name}",
+        "community": "Community: {name}"
+      }
+    },
     "hints_used": "{used} of {total} used",
-    "hints_legend": "Hints used: {used} of {total}"
+    "hints_legend": "Hints used: {used} of {total}",
+    "faces": {
+      "name": "People",
+      "short_name": "People",
+      "description": "Recognise the people in your life and say their name",
+      "who_is": "Who is it?",
+      "what_name": "What's their name?"
+    },
+    "famous_faces": {
+      "name": "Famous faces",
+      "short_name": "Famous",
+      "description": "Recognise famous people and say their name",
+      "who_is": "Who is it?",
+      "what_name": "What's their name?"
+    },
+    "choice": {
+      "tap_answer": "Tap the right answer"
+    },
+    "associations": {
+      "name": "Associations",
+      "short_name": "Associate",
+      "description": "Find the word that goes with its clues",
+      "prompt": "Which word goes with these clues?"
+    },
+    "actions": {
+      "name": "Actions",
+      "short_name": "Action",
+      "description": "Find the verb that goes with who and what",
+      "prompt": "Who does what?"
+    }
   },
   "feedback": {
     "correct": "Correct!",
@@ -208,7 +267,7 @@
   },
   "progress": {
     "title": "Progress",
-    "overall_accuracy": "Accuracy (7 days)",
+    "overall_accuracy": "Right first time (7 days)",
     "by_category": "By category",
     "by_exercise": "By exercise",
     "words_mastered": "Words mastered",
@@ -225,7 +284,7 @@
     "current_streak": "Current streak",
     "longest_streak": "Longest streak",
     "attempts": "Attempts",
-    "accuracy_over_time": "Accuracy (last 14 days)",
+    "accuracy_over_time": "Right first time, last 14 days",
     "trend_label": "Trend",
     "trend_improving": "Improving",
     "trend_stable": "Stable",
@@ -238,10 +297,10 @@
     "report_summary": "Summary (30 days)",
     "report_sessions": "Sessions",
     "report_words_practiced": "Words practiced",
-    "report_accuracy": "Accuracy",
+    "report_accuracy": "Right first time",
     "report_streak": "Current streak",
-    "report_by_exercise": "Accuracy by exercise (all-time)",
-    "report_by_category": "Accuracy by category (lowest first, all-time)",
+    "report_by_exercise": "Right first time by exercise (all-time)",
+    "report_by_category": "Right first time by category (lowest first, all-time)",
     "report_word_mastery": "Words by status",
     "report_mastered": "Mastered",
     "report_learning": "In progress",
@@ -250,8 +309,24 @@
     "report_empty": "No progress data yet. Complete some exercises to generate the report.",
     "report_exercise_header": "Exercise",
     "report_category_header": "Category",
-    "report_accuracy_header": "Accuracy",
-    "report_attempts_header": "Attempts"
+    "report_accuracy_header": "First try",
+    "report_attempts_header": "Attempts",
+    "practice_time": "Practice time",
+    "next_milestone": "Next milestone: {hours} hours",
+    "milestone_reached": "Well done! You have reached {hours} hours",
+    "milestones_count": "Milestones reached: {count}",
+    "this_week": "This week",
+    "today": "Today",
+    "weekdays_short": "M T W T F S S",
+    "weekdays": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday",
+    "day_practised": "{day}: you practiced",
+    "mastered_explained": "Mastered: you find them without help. You will review them in about a month.",
+    "stricter_counts": "We now count mastered words more strictly. It is normal to see fewer: the number will climb again.",
+    "report_practice_time": "Practice time",
+    "report_total_time": "Total",
+    "report_time_7": "Last 7 days",
+    "report_time_30": "Last 30 days",
+    "report_days_30": "Days practiced (last 30)"
   },
   "settings": {
     "title": "Settings",
@@ -279,15 +354,20 @@
     "voice_no_warning": "Your device has no Spanish voice; audio may sound incorrect",
     "playing": "Playing...",
     "delete_title": "Delete all data?",
-    "delete_body": "Your progress, sessions and streak will be deleted. The app is not removed — you can start over whenever you like.",
+    "delete_body": "Your progress, sessions, streak and the people of “My people” with their photos will be deleted. The app is not uninstalled; you can start again whenever you like.",
     "delete_confirm": "Delete all",
     "data_deleted": "Data deleted",
     "delete_error": "Error deleting data",
     "export_success": "Data exported",
     "export_error": "Error exporting data",
     "import_success": "Imported {count} sessions",
-    "import_error": "Import failed: invalid file",
-    "import_invalid": "The file does not have the correct format",
+    "import_error": "Import failed. Your data has not changed.",
+    "import_invalid": "This file is not a valid backup. Your data has not changed.",
+    "restore_title": "Restore this backup?",
+    "restore_date": "Date: {date}",
+    "restore_counts": "Sessions: {sessions} · Items practised: {items}",
+    "restore_body": "This will replace this device's data (progress, sessions, streak, settings and “My people” with its photos) with the backup's. It cannot be undone.",
+    "restore_confirm": "Replace",
     "small": "Small",
     "normal": "Normal",
     "large": "Large",
@@ -298,7 +378,75 @@
     "session_length_short": "Short",
     "session_length_normal": "Normal",
     "session_length_long": "Long",
-    "about": "About"
+    "about": "About",
+    "people_link": "My people (people and photos)",
+    "export_photos_note": "The backup includes your photos from “My people”.",
+    "restore_counts_people": "Sessions: {sessions} · Items practised: {items} · People: {people}",
+    "triage_link": "Famous faces recognition"
+  },
+  "people": {
+    "title": "My people",
+    "intro": "Add here the people you want to practise: their name, a photo and who they are to you.",
+    "for_helper": "This page is for a relative or therapist: the person with anomia does not need to type anything.",
+    "name_label": "Name",
+    "name_placeholder": "For example, María or grandad Pepe",
+    "relation_label": "Relationship or occupation",
+    "relation_placeholder": "Your daughter, Grandson, Neighbour, Doctor…",
+    "sex_label": "Sex",
+    "sex_f": "Woman",
+    "sex_m": "Man",
+    "sex_any": "Not stated",
+    "photo_label": "Photo",
+    "choose_photo": "Choose photo",
+    "change_photo": "Change photo",
+    "photo_taken": "Photo ready",
+    "add": "Add person",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "remove": "Remove",
+    "remove_title": "Remove this person?",
+    "remove_body": "Their photo, name and progress in People will be deleted. This cannot be undone.",
+    "remove_confirm": "Remove",
+    "empty": "Nobody yet. Add the first person to start.",
+    "privacy": "Photos are kept on this device only.",
+    "saved": "Person saved",
+    "removed": "Person removed",
+    "missing_name": "Type a name.",
+    "missing_relation": "Type who they are to you: your daughter, your neighbour, your doctor…",
+    "missing_photo": "Choose a photo.",
+    "error": "Could not save. Please try again.",
+    "count": "{count} people"
+  },
+  "triage": {
+    "title": "Who do you know?",
+    "intro": "We will look at these famous faces once. Say out loud whether you know their name, whether you recognise them but the name won't come, or whether you don't know them. You will only practise the ones you recognise but cannot name.",
+    "progress": "Face {current} of {total}",
+    "knows_name": "I know the name",
+    "tip": "I know them, but the name won't come",
+    "unknown": "I don't know them",
+    "fact": "It's {name}: {fact}",
+    "next": "Next",
+    "done_title": "Recognition finished",
+    "done_tip_one": "There is 1 person to practise.",
+    "done_tip_many": "There are {count} people to practise.",
+    "done_none": "There is nobody you recognise without remembering the name. You can repeat it whenever you like.",
+    "done_known": "You know the name of {count}.",
+    "done_unknown": "You don't know {count}.",
+    "go_practise": "Practise now",
+    "repeat": "Repeat the recognition",
+    "needed": "Before practising, the famous faces need a one-time recognition.",
+    "go_triage": "Do the recognition"
+  },
+  "credits": {
+    "title": "Photo credits",
+    "intro": "The photos of “Famous faces” come from Wikimedia Commons and are used under their licence. Here is who made each one.",
+    "by": "Author: {author}",
+    "licence": "Licence: {licence}",
+    "source": "View on Wikimedia Commons",
+    "removal": "If you appear in a photo and want it removed, open an issue in the project's repository.",
+    "removal_link": "Project repository",
+    "actions_title": "Action photos"
   },
   "a11y": {
     "skip_to_content": "Skip to content",
@@ -326,8 +474,10 @@
     "license": "License",
     "license_value": "Open source",
     "credits": "Made with ❤️ for people with aphasia and anomia. Built with SvelteKit and open web technologies.",
+    "skeleton_credit": "Skeleton illustration: Mariana Ruiz Villarreal (LadyofHats), no-labels version by Mikael Häggström. Public domain, via Wikimedia Commons. Modified.",
     "privacy_note": "All your data stays on your device. Nothing is sent to the internet.",
-    "version": "Version"
+    "version": "Version",
+    "credits_link": "Photo credits"
   },
   "common": {
     "start": "Start",
@@ -337,6 +487,7 @@
     "skip": "Skip",
     "close": "Close",
     "loading": "Loading...",
+    "load_failed": "This could not be loaded. Check the internet connection and try again.",
     "of": "of",
     "cancel": "Cancel",
     "no_words": "No words available for this exercise.",
@@ -384,6 +535,7 @@
   },
   "review": {
     "title": "Review today's mistakes",
+    "not_loaded": "Not loaded: {count}. Check the internet connection.",
     "group_progress": "Exercise {current} of {total}",
     "cleared": "Words cleared: {count}",
     "remaining": "Words remaining: {count}",

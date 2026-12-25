@@ -18,7 +18,7 @@
     "quick_start": "Azkar hasi",
     "last_session": "Azken saioa",
     "no_sessions_yet": "Oraindik ez dago saiorik. Hasi zure lehen praktika!",
-    "accuracy": "Zehaztasuna",
+    "accuracy": "Lehenengoan asmatuak",
     "daily_plan": "Gaurko plana",
     "streak": "Seriea",
     "today_exercises": "Gaur osatuta",
@@ -31,16 +31,36 @@
     "new_for_you": "Berria zuretzat",
     "reinforce_category": "Indartu: {category}",
     "all_done_hero": "Gaurko guztia osatuta! 🎉",
-    "keep_practicing": "Jarraitu praktikatzen"
+    "keep_practicing": "Jarraitu praktikatzen",
+    "welcome_back": "Pozten gara zu berriro ikusteaz!"
   },
   "exercises": {
     "title": "Ariketak",
     "select_exercise": "Hautatu ariketa bat",
+    "naming": {
+      "invitation": "Esan hitza, ozen edo zure buruan.",
+      "have": "Badakit",
+      "not_have": "Ez zait ateratzen",
+      "hint": "Pista",
+      "choose": "Aukeratu hitza",
+      "choose_drawing": "Aukeratu marrazkia",
+      "starts_with": "Honela hasten da",
+      "tap_this": "Ukitu hitz hau",
+      "tap_this_drawing": "Ukitu marrazki hau",
+      "option": "{number}. aukera",
+      "review": "Errepasoa",
+      "answer_area": "Zure erantzuna",
+      "photo_failed": "Ezin izan da argazkia kargatu. Elementu honek ez du balio; nahi duzunean jarraitu dezakezu.",
+      "photos_failed": "Ezin izan da argazkirik kargatu."
+    },
     "picture_naming": {
       "name": "Irudiak izendatu",
       "short_name": "Izendatu",
       "description": "Begiratu irudia eta esan edo idatzi zer den",
       "what_is_this": "Zer da hau?",
+      "what_action": "Zer ekintza da hau?",
+      "what_feeling": "Zein emozio da hau?",
+      "what_colour": "Zein kolore da hau?",
       "hint": "Pista",
       "hints": {
         "category": "Kategoria: {value}",
@@ -62,9 +82,9 @@
       "now_name_it": "Orain saiatu izendatzen"
     },
     "phonological_cueing": {
-      "name": "Pista fonologikoak",
-      "short_name": "Fonetika",
-      "description": "Jaso soinu-pistak hitza asmatzeko",
+      "name": "Soinuak",
+      "short_name": "Soinuak",
+      "description": "Pentsatu hitzak nola egiten duen soinua, eta gero izendatu",
       "first_sound": "Lehen silaba: {value}",
       "syllable_count": "Silaba kopurua: {value}",
       "rhyming_word": "Honekin errimatzen da: {value}",
@@ -75,40 +95,40 @@
       "revealed": "Erakutsita",
       "hint_n": "Pista {n}",
       "playing": "Erreproduzitzen...",
-      "no_hints": "Pistarik gabe"
+      "no_hints": "Pistarik gabe",
+      "first_sound_prompt": "Zer soz hasten da?",
+      "syllable_count_prompt": "Zenbat silaba ditu?",
+      "rhyme_prompt": "Zein hitzek du errima honekin?",
+      "now_name_it": "Orain saiatu izendatzen"
     },
     "category_sorting": {
       "name": "Kategoriaka sailkatu",
       "short_name": "Sailkatu",
       "description": "Sailkatu hitzak bere kategoria zuzenean",
-      "sort_into": "Sailkatu hemen: {category}",
-      "correct": "Zuzena!",
-      "wrong": "Saiatu beste kategoria batekin",
-      "need_more_categories": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako."
+      "need_more_categories": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako.",
+      "prompt": "Zein kategoriatakoa da?"
     },
     "generative_naming": {
       "name": "Kategoriaka izendatu",
       "short_name": "Kategoria",
       "description": "Sakatu kategoriari dagazkion hitz guztiak",
-      "time_left": "Geratzen den denbora",
-      "seconds": "segundo",
-      "results_title": "Emaitzak",
-      "you_found": "{count} hitz aurkitu dituzu",
-      "well_done": "Oso ondo!",
       "find_all": "Aurkitu hitz guztiak hemendik: {category}",
-      "words_found_count": "Aurkituta: {found} / {total}",
-      "challenge_mode": "Errelika-modua",
-      "challenge_mode_desc": "60 segundo",
+      "board_count": "Taula: {current} / {total}",
+      "challenge_mode": "Erronka modua",
+      "challenge_mode_desc": "60 segundo taula bakoitzeko",
       "distractor_note": "{word} hemendik da: {category}",
-      "finish": "Amaitu"
+      "finish": "Amaitu dut",
+      "missed_title": "Hauek ere hemendik dira: {category}",
+      "wrong_title": "Hauek ez dira hemendik: {category}",
+      "all_found": "Hitz guztiak aurkitu dituzu",
+      "score_explained": "Aurkituak: {found}, ken okerrak: {wrong}. Guztira: {score} / {total}."
     },
     "word_matching": {
       "name": "Hitzak lotu",
       "short_name": "Lotu",
       "description": "Lotu hitz bakoitza bere esanahiarekin",
       "match_definition": "Lotu hitza bere definizioarekin",
-      "match_word": "Lotu definizioa bere hitzarekin",
-      "select_answer": "Hautatu erantzun zuzena"
+      "tap_definition": "Ukitu definizio zuzena"
     },
     "sentence_completion": {
       "name": "Esaldiak osatu",
@@ -129,27 +149,22 @@
       "name": "Aurkakoak eta sinonimoak",
       "short_name": "Aurkakoak",
       "description": "Bilatu hitz aurkakoak edo antzeko esanahia dutenak",
-      "opposite_of": "Zein da honen aurkakoa?",
-      "synonym_of": "Zein hitzek esan nahi du gauza bera?",
-      "what_means_same": "Zein hitzek esan nahi du gauza bera?",
-      "opposites": "Aurkakoak",
-      "synonyms": "Sinonimoak"
+      "opposite_of": "Zein da '{word}' hitzaren aurkakoa?",
+      "synonym_of": "Zein hitzek du '{word}' hitzaren esanahi bera?"
     },
     "odd_one_out": {
       "name": "Sartzalea",
       "short_name": "Sartz.",
       "description": "Aurkitu taldeari ez dagozkion hitza",
       "prompt": "Zein ez da taldekoa?",
-      "correct": "Oso ondo! {word} da sartzalea",
-      "incorrect_reveal": "Sartzalea {word} zen",
-      "need_more_words": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako."
+      "need_more_words": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako.",
+      "explained": "Sartzalea {word} da. Beste hirurak kategoria honetakoak dira: {category}."
     },
     "listen_choose": {
       "name": "Entzun eta aukeratu",
       "short_name": "Entzun",
       "description": "Entzun hitza eta aukeratu irudi zuzena",
       "listen_again": "Berriro entzun",
-      "correct_word_was": "Hau zen: {word}",
       "needs_tts": "Gailuaren ahotsa behar du",
       "option_label": "{n}. aukera"
     },
@@ -160,12 +175,13 @@
       "prompt": "Egiazkoa edo gezurra da?",
       "yes": "Bai",
       "no": "Ez",
-      "correct": "Zuzena!",
       "statement_category": "Kategoria hau da: {value}",
       "statement_location": "Hemen aurkitzen da: {value}",
       "statement_function": "Bere funtzioa da: {value}",
       "correction_true": "Bai — {text}",
-      "correction_false": "Ez — {text}"
+      "correction_false_category": "Ez. Egia esan, kategoria hau da: {value}",
+      "correction_false_location": "Ez. Egia esan, hemen aurkitzen da: {value}",
+      "correction_false_function": "Ez. Egia esan, bere funtzioa da: {value}"
     },
     "world_map": {
       "name": "Munduko mapa",
@@ -185,8 +201,51 @@
       "prompt_capital": "Zein da {name}(r)en hiriburua?",
       "figure_label": "Eremu bat nabarmenduta duen Espainiako mapa"
     },
+    "skeleton": {
+      "name": "Hezurrak",
+      "short_name": "Hezurrak",
+      "description": "Eman izena eskeletoko hezurrei",
+      "prompt_bone": "Zein hezur dago nabarmenduta?",
+      "figure_label": "Eremu bat nabarmenduta duen eskeletoa"
+    },
+    "figures": {
+      "prompt_place": "Aurkitu: {name}",
+      "belongs_to": {
+        "continent": "Kontinentea: {name}",
+        "community": "Erkidegoa: {name}"
+      }
+    },
     "hints_used": "{used} / {total} erabilita",
-    "hints_legend": "Erabilitako laguntzak: {used} / {total}"
+    "hints_legend": "Erabilitako laguntzak: {used} / {total}",
+    "faces": {
+      "name": "Pertsonak",
+      "short_name": "Pertsonak",
+      "description": "Ezagutu zure bizitzako pertsonak eta esan haien izena",
+      "who_is": "Nor da?",
+      "what_name": "Nola du izena?"
+    },
+    "famous_faces": {
+      "name": "Aurpegi ezagunak",
+      "short_name": "Ezagunak",
+      "description": "Ezagutu pertsona famatuak eta esan haien izena",
+      "who_is": "Nor da?",
+      "what_name": "Nola du izena?"
+    },
+    "choice": {
+      "tap_answer": "Ukitu erantzun zuzena"
+    },
+    "associations": {
+      "name": "Elkarketak",
+      "short_name": "Elkartu",
+      "description": "Aurkitu pista hauekin doan hitza",
+      "prompt": "Zein hitz doa pista hauekin?"
+    },
+    "actions": {
+      "name": "Ekintzak",
+      "short_name": "Ekintza",
+      "description": "Aurkitu norekin eta zerekin doan aditza",
+      "prompt": "Nork zer egiten du?"
+    }
   },
   "feedback": {
     "correct": "Zuzena!",
@@ -208,7 +267,7 @@
   },
   "progress": {
     "title": "Aurrerapena",
-    "overall_accuracy": "Zehaztasuna (7 egun)",
+    "overall_accuracy": "Lehenengoan asmatuak (7 egun)",
     "by_category": "Kategoriaren arabera",
     "by_exercise": "Ariketaren arabera",
     "words_mastered": "Menperatutako hitzak",
@@ -225,7 +284,7 @@
     "current_streak": "Uneko seriea",
     "longest_streak": "Serie onena",
     "attempts": "Saiakerak",
-    "accuracy_over_time": "Azken 14 egunetako zehaztasuna",
+    "accuracy_over_time": "Lehenengoan asmatuak, azken 14 egunak",
     "trend_label": "Joera",
     "trend_improving": "Hobetzen",
     "trend_stable": "Egonkor",
@@ -238,10 +297,10 @@
     "report_summary": "Laburpena (30 egun)",
     "report_sessions": "Saioak",
     "report_words_practiced": "Praktikatutako hitzak",
-    "report_accuracy": "Zehaztasuna",
+    "report_accuracy": "Lehenengoan asmatuak",
     "report_streak": "Uneko seriea",
-    "report_by_exercise": "Ariketaren araberako zehaztasuna (historikoa)",
-    "report_by_category": "Kategoriaren araberako zehaztasuna (baxuenak lehenik, historikoa)",
+    "report_by_exercise": "Lehenengoan asmatuak, ariketaren arabera (historikoa)",
+    "report_by_category": "Lehenengoan asmatuak, kategoriaren arabera (baxuenak lehenik, historikoa)",
     "report_word_mastery": "Hitzak egoeraren arabera",
     "report_mastered": "Menperatuta",
     "report_learning": "Aurrerapenean",
@@ -250,8 +309,24 @@
     "report_empty": "Oraindik ez dago aurrerapen-daturik. Osatu ariketa batzuk txostena sortzeko.",
     "report_exercise_header": "Ariketa",
     "report_category_header": "Kategoria",
-    "report_accuracy_header": "Zehaztasuna",
-    "report_attempts_header": "Saiakerak"
+    "report_accuracy_header": "Lehen saiakeran",
+    "report_attempts_header": "Saiakerak",
+    "practice_time": "Praktika-denbora",
+    "next_milestone": "Hurrengo helburua: {hours} ordu",
+    "milestone_reached": "Zorionak! {hours} ordutara iritsi zara",
+    "milestones_count": "Lortutako helburuak: {count}",
+    "this_week": "Aste honetan",
+    "today": "Gaur",
+    "weekdays_short": "al ar az og or lr ig",
+    "weekdays": "astelehena asteartea asteazkena osteguna ostirala larunbata igandea",
+    "day_practised": "{day}: praktikatu duzu",
+    "mastered_explained": "Menperatuta: laguntzarik gabe ateratzen zaizkizu. Hilabete inguru barru berrikusiko dituzu.",
+    "stricter_counts": "Orain zorrotzago zenbatzen ditugu menperatutako hitzak. Normala da gutxiago izatea: kopurua berriro igoko da.",
+    "report_practice_time": "Praktika-denbora",
+    "report_total_time": "Guztira",
+    "report_time_7": "Azken 7 egunak",
+    "report_time_30": "Azken 30 egunak",
+    "report_days_30": "Praktika-egunak (azken 30 egunetan)"
   },
   "settings": {
     "title": "Ezarpenak",
@@ -279,15 +354,20 @@
     "voice_no_warning": "Zure gailuak ez du gaztelaniazko ahotsik; audioa gaizki jo daiteke",
     "playing": "Erreproduzitzen...",
     "delete_title": "Datu guztiak ezabatu?",
-    "delete_body": "Zure aurrerapena, saioak eta erritmoa ezabatuko dira. Aplikazioa ez da ezabatzen, noiznahi berriro has zaitezke.",
+    "delete_body": "Zure aurrerapena, saioak, bolada eta «Nire jendea» ataleko pertsonak (beren argazkiekin) ezabatuko dira. Aplikazioa ez da desinstalatzen; nahi duzunean hasi zaitezke berriro.",
     "delete_confirm": "Dena ezabatu",
     "data_deleted": "Datuak ezabatuta",
     "delete_error": "Errorea datuak ezabatzean",
     "export_success": "Datuak esportatuta",
     "export_error": "Errorea datuak esportatzean",
     "import_success": "{count} saio inportatu dira",
-    "import_error": "Errorea inportatzean: fitxategi baliogabea",
-    "import_invalid": "Fitxategiak ez du formatu zuzena",
+    "import_error": "Ezin izan da inportatu. Zure datuak ez dira aldatu.",
+    "import_invalid": "Fitxategi hau ez da babeskopia baliozkoa. Zure datuak ez dira aldatu.",
+    "restore_title": "Babeskopia hau leheneratu?",
+    "restore_date": "Data: {date}",
+    "restore_counts": "Saioak: {sessions} · Landutako elementuak: {items}",
+    "restore_body": "Honek gailu honetako datuak (aurrerapena, saioak, bolada, ezarpenak eta «Nire jendea» argazkiekin) kopiakoekin ordezkatuko ditu. Ezin da desegin.",
+    "restore_confirm": "Ordezkatu",
     "small": "Txikia",
     "normal": "Normala",
     "large": "Handia",
@@ -298,7 +378,75 @@
     "session_length_short": "Laburra",
     "session_length_normal": "Normala",
     "session_length_long": "Luzea",
-    "about": "Honi buruz"
+    "about": "Honi buruz",
+    "people_link": "Nire jendea (pertsonak eta argazkiak)",
+    "export_photos_note": "Kopiak «Nire jendea» ataleko zure argazkiak barne hartzen ditu.",
+    "restore_counts_people": "Saioak: {sessions} · Praktikatutako elementuak: {items} · Pertsonak: {people}",
+    "triage_link": "Aurpegi ezagunen ezagutza"
+  },
+  "people": {
+    "title": "Nire jendea",
+    "intro": "Hemen gehitu praktikatu nahi dituzun pertsonak: izena, argazki bat eta zuretzat nor diren.",
+    "for_helper": "Orri hau senide bati edo terapeutari dagokio: anomia duen pertsonak ez du ezer idatzi behar.",
+    "name_label": "Izena",
+    "name_placeholder": "Adibidez, Maria edo Pepe aitona",
+    "relation_label": "Ahaidetasuna edo lanbidea",
+    "relation_placeholder": "Zure alaba, Biloba, Bizilaguna, Medikua…",
+    "sex_label": "Sexua",
+    "sex_f": "Emakumea",
+    "sex_m": "Gizona",
+    "sex_any": "Adierazi gabe",
+    "photo_label": "Argazkia",
+    "choose_photo": "Argazkia aukeratu",
+    "change_photo": "Argazkia aldatu",
+    "photo_taken": "Argazkia prest",
+    "add": "Pertsona gehitu",
+    "save": "Aldaketak gorde",
+    "cancel": "Utzi",
+    "edit": "Editatu",
+    "remove": "Kendu",
+    "remove_title": "Pertsona hau kendu?",
+    "remove_body": "Bere argazkia, izena eta Pertsonak ataleko aurrerapena ezabatuko dira. Ezin da desegin.",
+    "remove_confirm": "Kendu",
+    "empty": "Oraindik ez dago inor. Gehitu lehen pertsona hasteko.",
+    "privacy": "Argazkiak gailu honetan bakarrik gordetzen dira.",
+    "saved": "Pertsona gorde da",
+    "removed": "Pertsona kendu da",
+    "missing_name": "Idatzi izen bat.",
+    "missing_relation": "Idatzi zuretzat nor den: zure alaba, zure bizilaguna, zure medikua…",
+    "missing_photo": "Aukeratu argazki bat.",
+    "error": "Ezin izan da gorde. Saiatu berriro.",
+    "count": "{count} pertsona"
+  },
+  "triage": {
+    "title": "Nor ezagutzen duzu?",
+    "intro": "Aurpegi ezagun hauek behin ikusiko ditugu. Esan ozen izena dakizun, ezagutzen dituzun baina izena ateratzen ez zaizun, edo ez dituzun ezagutzen. Izena gogoratzen ez duzun ezagunekin bakarrik praktikatuko duzu.",
+    "progress": "{total} aurpegietatik {current}",
+    "knows_name": "Badakit izena",
+    "tip": "Ezagutzen dut, baina ez zait izena ateratzen",
+    "unknown": "Ez dut ezagutzen",
+    "fact": "{name} da: {fact}",
+    "next": "Hurrengoa",
+    "done_title": "Ezagutza amaitu da",
+    "done_tip_one": "Pertsona 1 dago praktikatzeko.",
+    "done_tip_many": "{count} pertsona daude praktikatzeko.",
+    "done_none": "Ez dago izena gogoratzen ez duzun ezagunik. Nahi duzunean errepika dezakezu.",
+    "done_known": "{count}(e)ren izena dakizu.",
+    "done_unknown": "{count} ez dituzu ezagutzen.",
+    "go_practise": "Praktikatu orain",
+    "repeat": "Errepikatu ezagutza",
+    "needed": "Praktikatu aurretik aurpegi ezagunen ezagutza egin behar da: behin bakarrik.",
+    "go_triage": "Egin ezagutza"
+  },
+  "credits": {
+    "title": "Argazkien kredituak",
+    "intro": "«Aurpegi ezagunak» ataleko argazkiak Wikimedia Commonsetik datoz eta haien lizentziarekin erabiltzen dira. Hemen dago bakoitzaren egiletza.",
+    "by": "Egiletza: {author}",
+    "licence": "Lizentzia: {licence}",
+    "source": "Ikusi Wikimedia Commonsen",
+    "removal": "Argazki batean agertzen bazara eta kentzea nahi baduzu, ireki abisu bat proiektuaren biltegian.",
+    "removal_link": "Proiektuaren biltegia",
+    "actions_title": "Ekintzen argazkiak"
   },
   "a11y": {
     "skip_to_content": "Saltatu edukira",
@@ -326,8 +474,10 @@
     "license": "Lizentzia",
     "license_value": "Kode irekia",
     "credits": "❤️-z egina afasia eta anomia duten pertsonentzat. SvelteKit eta web teknologia irekiekin garatua.",
+    "skeleton_credit": "Eskeletoaren irudia: Mariana Ruiz Villarreal (LadyofHats), Mikael Häggströmen etiketarik gabeko bertsioa. Jabari publikoa, Wikimedia Commons bidez. Aldatua.",
     "privacy_note": "Zure datu guztiak zure gailuan gordetzen dira bakarrik. Ezer ez da internetera bidaltzen.",
-    "version": "Bertsioa"
+    "version": "Bertsioa",
+    "credits_link": "Argazkien kredituak"
   },
   "common": {
     "start": "Hasi",
@@ -337,6 +487,7 @@
     "skip": "Saltatu",
     "close": "Itxi",
     "loading": "Kargatzen...",
+    "load_failed": "Ezin izan da kargatu. Egiaztatu interneteko konexioa eta saiatu berriro.",
     "of": "-(e)tik",
     "cancel": "Utzi",
     "no_words": "Ez dago hitzik erabilgarri ariketa honetarako.",
@@ -384,6 +535,7 @@
   },
   "review": {
     "title": "Berrikusi gaurko akatsak",
+    "not_loaded": "Kargatu gabe: {count}. Egiaztatu interneteko konexioa.",
     "group_progress": "Ariketa {current} / {total}",
     "cleared": "Gainditutako hitzak: {count}",
     "remaining": "Falta diren hitzak: {count}",

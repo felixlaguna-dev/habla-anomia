@@ -5,9 +5,10 @@
   import { getSessions, completedTypesToday } from '$lib/db/sessions';
   import { getAllSettings, getStreakInfo } from '$lib/db';
   import { getCategoriesWithEnoughWords, awaitSeedReady, DRILLABLE_CATEGORY_MIN } from '$lib/db/words';
-  import { getSRStats } from '$lib/engine/spaced-repetition';
-  import { getAccuracyByExercise, getTodaysFailures } from '$lib/db/attempts';
-  import { getWeakCategories } from '$lib/engine/session-generator';
+  import { getSRStats } from '$lib/db/cards';
+  import { getLastPracticeDate, getTodaysFailures, getWeakestCategory } from '$lib/db/attempts';
+  import { isReturning } from '$lib/engine/practice-time';
+  import { getDailyPlan, type DailyPlanEntry } from '$lib/engine/daily-plan';
   import { EXERCISE_REGISTRY, EXERCISE_TYPES, getExerciseMeta, TTS_REQUIRED_EXERCISES, type ExerciseMeta } from '$lib/exercises/registry';
   import { SpeechSynthesisService } from '$lib/speech/speech-synthesis';
   import { scrollAffordance } from '$lib/utils/scroll-affordance';
@@ -25,6 +26,7 @@
   let loading = $state(true);
   let loadError = $state(false);
   let hasAnyCompletedSession = $state(false);
+  let returning = $state(false);
 
   // Weakest category label for computed plan reasons
   let weakestCategory = $state<Category | null>(null);
@@ -77,6 +79,9 @@
   }
 
   const ttsSupported = SpeechSynthesisService.isSupported();
+  const availableTypes = ttsSupported
+    ? EXERCISE_TYPES
+    : EXERCISE_TYPES.filter((type) => !TTS_REQUIRED_EXERCISES.includes(type));
 
   function getGreeting(): string {
     const hour = new Date().getHours();
@@ -99,20 +104,22 @@
 
       await awaitSeedReady();
 
-      const [streakInfo, sessions, srStats, cats, failures, exerciseAccuracies, weakCats] = await Promise.all([
+      const [streakInfo, sessions, srStats, cats, failures, planEntries, weakest, lastPractice] = await Promise.all([
         getStreakInfo(),
         getSessions(language, 100),
         getSRStats(language),
         getCategoriesWithEnoughWords(language, DRILLABLE_CATEGORY_MIN, true),
         getTodaysFailures(language),
-        getAccuracyByExercise(language),
-        getWeakCategories(language, 1)
+        getDailyPlan(language, availableTypes),
+        getWeakestCategory(language),
+        getLastPracticeDate(language)
       ]);
 
+      returning = isReturning(lastPractice, new Date());
       streakCurrent = streakInfo.current;
       dueCount = srStats.due;
       practiceCategories = cats;
-      todayFailuresCount = [...failures.values()].reduce((sum, words) => sum + words.length, 0);
+      todayFailuresCount = failures.length;
 
       completedTodayTypes = completedTypesToday(sessions);
 
@@ -123,12 +130,9 @@
         accuracy = Math.round(recent10.reduce((sum, s) => sum + s.accuracy, 0) / recent10.length);
       }
 
-      // Weakest category from getWeakCategories (sorted ascending with tie-breaking)
-      if (weakCats.length > 0) {
-        weakestCategory = weakCats[0];
-      }
+      weakestCategory = weakest;
 
-      buildDailyPlan(exerciseAccuracies);
+      dailyPlan = planEntries.map(toPlanItem);
 
     } catch (e) {
       console.warn('Failed to load stats:', e);
@@ -151,41 +155,8 @@
     return $t('dashboard.keep_practicing');
   }
 
-  function buildDailyPlan(exerciseAccuracies: Array<{ exercise_type: ExerciseType; accuracy: number; correct: number; total: number }>) {
-    const plan: PlanItem[] = [];
-
-    const availableTypes = ttsSupported
-      ? EXERCISE_TYPES
-      : EXERCISE_TYPES.filter((t) => !TTS_REQUIRED_EXERCISES.includes(t));
-
-    const triedTypes = new Set(exerciseAccuracies.map(ea => ea.exercise_type));
-
-    let selectedTypes: ExerciseType[];
-
-    if (exerciseAccuracies.length === 0) {
-      selectedTypes = availableTypes.slice(0, 3);
-    } else {
-      // Prioritise untried types first, then weakest among tried
-      const untried = availableTypes.filter(t => !triedTypes.has(t));
-      const triedSorted = [...exerciseAccuracies]
-        .filter(ea => availableTypes.includes(ea.exercise_type))
-        .sort((a, b) => a.accuracy - b.accuracy)
-        .map(ea => ea.exercise_type);
-
-      selectedTypes = [...untried, ...triedSorted].slice(0, 3);
-    }
-
-    for (const type of selectedTypes) {
-      const meta = getExerciseMeta(type);
-      if (!meta) continue;
-      plan.push({
-        type,
-        meta,
-        reason: computeReason(type, triedTypes.has(type))
-      });
-    }
-
-    dailyPlan = plan;
+  function toPlanItem({ type, tried }: DailyPlanEntry): PlanItem {
+    return { type, meta: getExerciseMeta(type)!, reason: computeReason(type, tried) };
   }
 
   function startExercise(type: string) {
@@ -204,6 +175,9 @@
   <!-- Greeting: one modest line -->
   <header class="dashboard-greeting fade-in">
     <p>{getGreetingEmoji()} {getGreeting()}</p>
+    {#if returning}
+      <p class="welcome-back fade-in">{$t('dashboard.welcome_back')}</p>
+    {/if}
   </header>
 
   {#if loading}
@@ -455,6 +429,10 @@
     font-weight: 600;
     color: var(--text-dim);
     margin: 0;
+  }
+
+  .dashboard-greeting .welcome-back {
+    color: var(--text);
   }
 
   /* ─── Hero card ──────────────────────────────────────────────────── */

@@ -26,11 +26,27 @@ function getContext(): AudioContext | null {
   }
 }
 
+let ctxAsked = false;
+
+/**
+ * Build the audio context inside the page's first tap rather than inside the
+ * first chime. Creating it can stall for a moment (seconds, in a headless test
+ * browser on a machine without sound output), and the first chime always comes
+ * right after an answer, where such a stall lands on the patient and can eat
+ * the chime. Safe to call any number of times.
+ */
+export function unlockSoundOnFirstTap(): void {
+  if (ctxAsked || typeof window === 'undefined') return;
+  ctxAsked = true;
+  window.addEventListener('click', () => getContext(), { capture: true, once: true });
+}
+
 /**
  * Re-read `sound_enabled` from the DB and cache it. Call once when an exercise
  * mounts so the setting is current for the whole session without per-tap reads.
  */
 export async function refreshSoundSetting(): Promise<void> {
+  unlockSoundOnFirstTap();
   try {
     const settings = await getAllSettings();
     cachedSoundEnabled = settings?.sound_enabled ?? true;
@@ -47,11 +63,11 @@ async function isSoundEnabled(): Promise<boolean> {
 }
 
 /**
- * Play a single tone.
+ * Play a single tone. Resolves when it has ended.
  */
-function playTone(frequency: number, durationMs: number, type: OscillatorType, startDelayMs: number = 0): void {
+function playTone(frequency: number, durationMs: number, type: OscillatorType, startDelayMs: number = 0): Promise<void> {
   const ctx = getContext();
-  if (!ctx) return;
+  if (!ctx) return Promise.resolve();
 
   const oscillator = ctx.createOscillator();
   const gainNode = ctx.createGain();
@@ -68,6 +84,8 @@ function playTone(frequency: number, durationMs: number, type: OscillatorType, s
   const startTime = ctx.currentTime + startDelayMs / 1000;
   oscillator.start(startTime);
   oscillator.stop(startTime + durationMs / 1000);
+  // By the clock, not `onended`: a suspended context never ends anything.
+  return new Promise((resolve) => setTimeout(resolve, startDelayMs + durationMs));
 }
 
 // Musical note frequencies
@@ -78,11 +96,12 @@ const A3 = 220.00;
 
 /**
  * Play a pleasant ascending chime for correct answers (C5 → E5, sine wave).
+ * Resolves when it has ended, so that speech can follow it; at once if it is off.
  */
 export async function playCorrectSound(): Promise<void> {
   if (!(await isSoundEnabled())) return;
   playTone(C5, 200, 'sine', 0);
-  playTone(E5, 200, 'sine', 200);
+  await playTone(E5, 200, 'sine', 200);
 }
 
 /**

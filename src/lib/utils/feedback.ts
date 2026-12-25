@@ -17,16 +17,16 @@ export async function refreshFeedbackSettings(): Promise<void> {
 }
 
 /**
- * Play sound + vibration for a correct or incorrect answer.
+ * Play sound + vibration for a correct or incorrect answer. Resolves when the
+ * sound is over.
  */
-export function playFeedback(correct: boolean): void {
+export function playFeedback(correct: boolean): Promise<void> {
   if (correct) {
-    playCorrectSound();
     vibrateSuccess();
-  } else {
-    playIncorrectSound();
-    vibrateError();
+    return playCorrectSound();
   }
+  vibrateError();
+  return playIncorrectSound();
 }
 
 /**

@@ -22,6 +22,7 @@ body {
   line-height: 1.6;
   min-height: 100dvh;
   overflow-x: hidden;
+  overflow-x: clip; /* unlike hidden, lets a page keep something in view (position: sticky) */
   width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

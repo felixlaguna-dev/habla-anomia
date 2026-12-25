@@ -2,7 +2,6 @@ import { db } from './database';
 import type { Word, Language, Category } from '$lib/types';
 import { getWordCategories, wordHasImage, CATEGORIES } from '$lib/types';
 import { getSetting, setSetting } from './settings';
-import { shuffleArray } from '$lib/utils/shuffle';
 
 /**
  * Global promise that resolves once the word bank has been seeded.
@@ -26,21 +25,6 @@ export async function awaitSeedReady(timeout = 15000): Promise<void> {
 }
 
 /**
- * Get all words in a given category for a language.
- * Checks if the category is in the word's categories array.
- */
-export async function getWordsByCategory(
-  category: Category,
-  language: Language
-): Promise<Word[]> {
-  return db.words
-    .where('language')
-    .equals(language)
-    .filter(w => getWordCategories(w).includes(category))
-    .toArray();
-}
-
-/**
  * Get words whose difficulty falls within [min, max] for a language.
  */
 export async function getWordsByDifficulty(
@@ -54,52 +38,8 @@ export async function getWordsByDifficulty(
     .toArray();
 }
 
-/**
- * Get random words for exercises. Optionally filter by category.
- */
-export async function getRandomWords(
-  count: number,
-  language: Language,
-  category?: Category
-): Promise<Word[]> {
-  let collection = db.words.where('language').equals(language);
-
-  const total = await collection.count();
-  if (total === 0) return [];
-
-  // If requesting more words than exist, return all shuffled
-  if (count >= total) {
-    let all = await collection.toArray();
-    if (category) all = all.filter(w => getWordCategories(w).includes(category));
-    return shuffleArray(all);
-  }
-
-  // Pick a random starting offset and wrap around to get enough words
-  const offset = Math.floor(Math.random() * total);
-  const result: Word[] = [];
-
-  // First batch: from offset to end
-  let firstBatch = await collection.offset(offset).limit(count).toArray();
-  if (category) firstBatch = firstBatch.filter(w => getWordCategories(w).includes(category));
-  result.push(...firstBatch);
-
-  // If we didn't get enough, wrap around from the beginning
-  if (result.length < count) {
-    const remaining = count - result.length;
-    let secondBatch = await db.words.where('language').equals(language).limit(remaining).toArray();
-    if (category) secondBatch = secondBatch.filter(w => getWordCategories(w).includes(category));
-    result.push(...secondBatch);
-  }
-
-  return shuffleArray(result).slice(0, count);
-}
-
-/**
- * Look up a single word by its id.
- */
-export async function getWordById(id: string): Promise<Word | undefined> {
-  return db.words.get(id);
-}
+/** Settings key prefix, per language, of the word-bank version stored on this device. */
+export const SEED_VERSION_PREFIX = 'seed_version_';
 
 /**
  * Seed/sync the word bank from a source list, keyed by `seed_version_<lang>`.
@@ -124,7 +64,7 @@ export async function seedWords(words: Word[], version: number): Promise<void> {
   await db.transaction('rw', db.words, db.spacedRepetition, db.settings, async () => {
     for (const lang of languages) {
       const langWords = words.filter(w => w.language === lang);
-      const versionKey = `seed_version_${lang}`;
+      const versionKey = SEED_VERSION_PREFIX + lang;
       const storedVersion = await getSetting<number>(versionKey);
       // One index-only read: the id list feeds both the fast-path count check
       // and the removed-id diff in syncLanguage().

@@ -28,8 +28,12 @@
 //     two halves are each tiled by convex pieces that share edges exactly.
 //   - Russia keeps ONE question identity ('country-rus' highlights the
 //     groups.rus pair) while continent highlights pick the right half.
+//   - Named close-up views, one per continent but Antarctica, for figures too
+//     small to show the whole world (see CONTINENT_WINDOWS).
 //
 // Spain map decisions:
+//   - No close-up views: provinces are of similar size and the whole map stays
+//     readable in a small tile, where the figure rings a small highlight.
 //   - 52 regions keyed by their ISO 3166-2 suffix (ES-VI → 'vi').
 //   - Canarias, Ceuta and Melilla are drawn as zoomed inset frames (the
 //     Spanish-school-map convention) so tiny regions stay answerable; every
@@ -259,6 +263,22 @@ const CONTINENT_GROUP = {
   'North America': 'north-america',
 };
 
+/**
+ * Close-up window per continent, in degrees, margin included: what people look
+ * at, not everything that belongs to it. Russia (cut at 45°E in Europe, at 57°N
+ * in Asia) and Greenland are left out, because they would shrink all the other
+ * countries; they are shown on the whole map. So is Antarctica: a strip two
+ * thirds as wide as the world gains nothing from a close-up.
+ */
+const CONTINENT_WINDOWS = {
+  europe: { west: -25, south: 34, east: 45, north: 72 },
+  asia: { west: 25, south: -12, east: 147, north: 57 },
+  africa: { west: -20, south: -37, east: 53, north: 39 },
+  oceania: { west: 111, south: -49, east: 180.6, north: 1 },
+  'south-america': { west: -83, south: -57, east: -33, north: 14 },
+  'north-america': { west: -173, south: 6, east: -51, north: 84 },
+};
+
 async function buildWorld() {
   const gj = await loadGeoJSON('world');
   const regions = {};
@@ -311,10 +331,18 @@ async function buildWorld() {
     groups[continent].push(iso);
   }
 
+  const views = Object.fromEntries(
+    Object.entries(CONTINENT_WINDOWS).map(([id, { west, south, east, north }]) => [
+      id,
+      { viewBox: `${west} ${-north} ${east - west} ${north - south}`, regions: groups[id] },
+    ])
+  );
+
   return {
     viewBox: '-180.6 -85.6 361.2 157.2',
-    regions,
+    layers: [regions],
     groups,
+    views,
   };
 }
 
@@ -383,14 +411,14 @@ async function buildSpain() {
     return {
       id: def.id,
       frame: { x: round6(fx), y: round6(fy), w: round6(frameW), h: round6(frameH) },
-      transform: `translate(${round6(tx - r0x * s)} ${round6(ty - r0y * s)}) scale(${round6(s)})`,
+      transform: { x: round6(tx - r0x * s), y: round6(ty - r0y * s), scale: round6(s) },
       regions: Object.fromEntries(
         def.regionIds.map((id) => [id, toPath(simplified[id])])
       ),
     };
   });
 
-  return { viewBox, regions, insets };
+  return { viewBox, layers: [regions], insets };
 }
 
 // ── Shared finishing ───────────────────────────────────────────────────
@@ -439,23 +467,18 @@ function moduleBanner(name, sourceNote) {
 async function emit(fileName, constName, sourceNote, data) {
   const ts =
     moduleBanner(fileName, sourceNote) +
-    `import type { GeoMapData } from '$lib/types/geo-types';\n\n` +
-    `export const ${constName}: GeoMapData = ${JSON.stringify(data)};\n`;
+    `import type { FigureData } from '$lib/types/figure-types';\n\n` +
+    `export const ${constName}: FigureData = ${JSON.stringify(data)};\n`;
   await writeFile(path.join(OUT_DIR, fileName), ts);
   const insets = (data.insets ?? []).length;
   console.log(
-    `${fileName}: ${ts.length / 1024} KB, ${Object.keys(data.regions).length} regions` +
+    `${fileName}: ${ts.length / 1024} KB, ${data.layers.flatMap(Object.keys).length} regions` +
       (insets ? `, ${insets} insets` : '')
   );
 }
 
 async function emitWorld() {
-  const data = await buildWorld();
-  await emit('geo-paths-world.ts', 'GEO_MAP_WORLD', '110m admin-0 countries', {
-    viewBox: data.viewBox,
-    regions: data.regions,
-    groups: data.groups,
-  });
+  await emit('geo-paths-world.ts', 'GEO_MAP_WORLD', '110m admin-0 countries', await buildWorld());
 }
 
 async function emitSpain() {

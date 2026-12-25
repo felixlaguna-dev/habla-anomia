@@ -5,21 +5,22 @@
  * `db.words`. Geo sessions are generated straight from these banks so they
  * work on a fresh DB with zero seeded words.
  *
- * Difficulty IS the tier (1–5), which the per-exercise-type adaptive EMA
+ * Difficulty IS the tier (1–6), which the per-exercise-type adaptive EMA
  * (adaptive-difficulty.ts) ramps automatically:
  *
  * The ladder is deliberately stretched so the adaptive EMA drills the
- * simple concepts hard before the harder ones surface (a difficulty value
- * more than ~2 tiers from the current level is near-zero-weight):
+ * simple concepts hard before the harder ones surface (an item more than 2
+ * above the current level is out of reach, see engine/selection.ts). The top
+ * tier is 6 because the level settles at 4.5 at best:
  *
  *   World  1 = continents · 4 = memorable countries · 5 = other countries
- *          6 = capitals of memorable countries · 7 = capitals of the rest
+ *          5.5 = capitals of memorable countries · 6 = capitals of the rest
  *   Spain  1 = autonomous communities · 4 = memorable provinces · 5 = other
- *          provinces · 6/7 = provincial capitals (only where the capital's
+ *          provinces · 5.5/6 = provincial capitals (only where the capital's
  *          name differs from the province)
  *
- * The empty 2–3 band is the point: levels 1.0–2.5 serve continents/
- * communities almost exclusively, and countries only enter around level 3.
+ * The empty 2–3 band is the point: below level 2 only continents and
+ * communities appear.
  *
  * Region ids link each entity to the generated path data
  * (geo-paths-world.ts / geo-paths-spain.ts — see scripts/generate-geo-maps.mjs):
@@ -29,13 +30,13 @@
  *   - Spanish provinces → the ISO 3166-2 suffix (ES-VI → 'vi'); Ceuta/Melilla
  *     are single regions of their own
  *   - Spanish communities → resolved at runtime from their provinces
- *     (see highlightRegionIds in geo-session.ts); mapRegionId equals the
+ *     (see regionsOf in exercises/sources/figures.ts); regionId equals the
  *     community id itself as a marker
  *
  * Capital questions highlight the parent shape (country / province), so a
- * capital entity reuses its parent's mapRegionId.
+ * capital entity reuses its parent's regionId.
  */
-import type { GeoEntity, Language, LocaleNames } from '$lib/types/geo-types';
+import type { GeoEntity, LocaleNames } from '$lib/types/figure-types';
 
 const n = (defaultEs: string, o: Partial<LocaleNames> = {}): LocaleNames => {
   // o.es overrides the positional name (Intl-baked forms that aren't the
@@ -57,7 +58,7 @@ export const GEO_ENTITIES: GeoEntity[] = [
   continent('continent-north-america', 'north-america', n('Norteamérica', { ca: 'Amèrica del Nord', eu: 'Ipar Amerika', en: 'North America' })),
 
   // ── Spain · Tier 1: the 17 autonomous communities ──
-  // mapRegionId = own id; resolved via member provinces at runtime.
+  // regionId = own id; resolved via member provinces at runtime.
   community('community-andalucia', n('Andalucía', { ca: 'Andalusia', eu: 'Andaluzia', en: 'Andalusia' })),
   community('community-aragon', n('Aragón', { ca: 'Aragó', eu: 'Aragoi' })),
   community('community-asturias', n('Asturias', { ca: 'Astúries' })),
@@ -131,19 +132,19 @@ export const GEO_ENTITIES: GeoEntity[] = [
   province('or', 5, 'community-galicia', n('Ourense')),
   province('lo', 5, 'community-rioja', n('La Rioja', { ca: 'la Rioja', eu: 'Errioxa' })),
 
-  // ── Spain · Tiers 6/7: provincial capitals whose name differs from the
+  // ── Spain · Tiers 5.5/6: provincial capitals whose name differs from the
   //    province (trivial same-name capitals ask nothing). Ceuta/Melilla never
   //    appear here by design. ──
-  provinceCapital('vi', 6, n('Vitoria-Gasteiz', { eu: 'Gasteiz' })),
-  provinceCapital('bi', 6, n('Bilbao', { eu: 'Bilbo' })),
-  provinceCapital('ss', 6, n('Donostia-San Sebastián', { ca: 'Sant Sebastià', eu: 'Donostia', en: 'San Sebastián' })),
-  provinceCapital('c', 6, n('Santiago de Compostela')),
-  provinceCapital('o', 6, n('Oviedo')),
-  provinceCapital('s', 6, n('Santander')),
-  provinceCapital('na', 6, n('Pamplona', { eu: 'Iruña' })),
-  provinceCapital('pm', 6, n('Palma')),
-  provinceCapital('ba', 7, n('Mérida')),
-  provinceCapital('lo', 7, n('Logroño')),
+  provinceCapital('vi', 5.5, n('Vitoria-Gasteiz', { eu: 'Gasteiz' })),
+  provinceCapital('bi', 5.5, n('Bilbao', { eu: 'Bilbo' })),
+  provinceCapital('ss', 5.5, n('Donostia-San Sebastián', { ca: 'Sant Sebastià', eu: 'Donostia', en: 'San Sebastián' })),
+  provinceCapital('o', 5.5, n('Oviedo')),
+  provinceCapital('s', 5.5, n('Santander')),
+  provinceCapital('na', 5.5, n('Pamplona', { eu: 'Iruña' })),
+  provinceCapital('pm', 5.5, n('Palma')),
+  provinceCapital('gc', 5.5, n('Las Palmas de Gran Canaria')),
+  provinceCapital('lo', 6, n('Logroño')),
+  provinceCapital('cs', 6, n('Castellón de la Plana', { ca: 'Castelló de la Plana' })),
 
   // ── World · Tiers 4/5: countries (sovereign states in the 110m basemap) ──
 
@@ -316,198 +317,197 @@ export const GEO_ENTITIES: GeoEntity[] = [
   country('zmb', 5, 'continent-africa', n("Zambia", { ca: "Zàmbia" })),
   country('zwe', 5, 'continent-africa', n("Zimbabue", { ca: "Zimbàbue", eu: "Zimbabwe", en: "Zimbabwe" })),
 
-  // ── World · Tiers 6/7: capitals (one entity per country; countries whose
+  // ── World · Tiers 5.5/6: capitals (one entity per country; countries whose
   //    capital shares the Spanish country name — Kuwait, Luxemburgo, Túnez,
   //    Yibuti — are omitted as trivial) ──
-  capital('afg', 7, n("Kabul")),
-  capital('ago', 7, n("Luanda")),
-  capital('alb', 7, n("Tirana")),
-  capital('are', 7, n("Abu Dabi", { en: "Abu Dhabi" })),
-  capital('arg', 6, n("Buenos Aires")),
-  capital('arm', 7, n("Ereván", { en: "Yerevan", ca: "Erevan" })),
-  capital('aus', 6, n("Canberra")),
-  capital('aut', 6, n("Viena", { en: "Vienna" })),
-  capital('aze', 7, n("Bakú", { en: "Baku" })),
-  capital('bdi', 7, n("Guitega", { ca: "Gitega", en: "Gitega" }), { capitals: ["Guitega", "Bujumbura"] }),
-  capital('bel', 6, n("Bruselas", { ca: "Brussel·les", en: "Brussels", eu: "Brusela" })),
-  capital('ben', 7, n("Porto-Novo")),
-  capital('bfa', 7, n("Uagadugú", { en: "Ouagadougou" })),
-  capital('bgd', 7, n("Daca", { en: "Dhaka" })),
-  capital('bgr', 7, n("Sofía", { en: "Sofia" })),
-  capital('bhs', 7, n("Nasáu")),
-  capital('bih', 7, n("Sarajevo")),
-  capital('blr', 7, n("Minsk")),
-  capital('blz', 7, n("Belmopán")),
-  capital('bol', 6, n("Sucre"), { capitals: ["Sucre", "La Paz"] }),
-  capital('bra', 6, n("Brasilia", { ca: "Brasília", eu: "Brasília", en: "Brasília" })),
-  capital('brn', 7, n("Bandar Seri Begawan")),
-  capital('btn', 7, n("Timbu", { en: "Thimphu" })),
-  capital('bwa', 7, n("Gaborone")),
-  capital('caf', 7, n("Bangui")),
-  capital('can', 6, n("Ottawa")),
-  capital('che', 6, n("Berna", { en: "Bern" })),
-  capital('chl', 6, n("Santiago")),
-  capital('chn', 6, n("Pekín", { en: "Beijing", ca: "Pequín", eu: "Pekin" })),
-  capital('civ', 7, n("Yamusukro", { en: "Yamoussoukro" })),
-  capital('cmr', 7, n("Yaundé", { en: "Yaoundé" })),
-  capital('cod', 7, n("Kinsasa", { en: "Kinshasa" })),
-  capital('cog', 7, n("Brazzaville")),
-  capital('col', 6, n("Bogotá")),
-  capital('cri', 7, n("San José")),
-  capital('cub', 6, n("La Habana", { en: "Havana" })),
-  capital('cyp', 7, n("Nicosia")),
-  capital('cze', 7, n("Praga", { en: "Prague" })),
-  capital('deu', 6, n("Berlín", { en: "Berlin" })),
-  capital('dnk', 6, n("Copenhague", { ca: "Copenhaguen", en: "Copenhagen", eu: "Kopenhage" })),
-  capital('dom', 7, n("Santo Domingo")),
-  capital('dza', 6, n("Argel", { ca: "Alger", en: "Algiers", eu: "Aljer" })),
-  capital('ecu', 6, n("Quito")),
-  capital('egy', 6, n("El Cairo", { ca: "el Caire", en: "Cairo", eu: "Kairo" })),
-  capital('eri', 7, n("Asmara")),
-  capital('esp', 6, n("Madrid")),
-  capital('est', 7, n("Tallin", { en: "Tallinn" })),
-  capital('eth', 7, n("Adís Abeba", { en: "Addis Ababa", ca: "Addis Abeba" })),
-  capital('fin', 6, n("Helsinki")),
-  capital('fji', 7, n("Suva")),
-  capital('fra', 6, n("París", { en: "Paris", eu: "Paris" })),
-  capital('gab', 7, n("Libreville")),
-  capital('gbr', 6, n("Londres", { en: "London" })),
-  capital('geo', 7, n("Tiflis", { en: "Tbilisi" })),
-  capital('gha', 7, n("Acra", { en: "Accra" })),
-  capital('gin', 7, n("Conakri")),
-  capital('gmb', 7, n("Banjul")),
-  capital('gnb', 7, n("Bisáu", { en: "Bissau" })),
-  capital('gnq', 7, n("Malabo")),
-  capital('grc', 6, n("Atenas", { ca: "Atenes", en: "Athens" })),
-  capital('gtm', 7, n("Ciudad de Guatemala", { en: "Guatemala City" })),
-  capital('guy', 7, n("Georgetown")),
-  capital('hnd', 7, n("Tegucigalpa")),
-  capital('hrv', 7, n("Zagreb")),
-  capital('hti', 7, n("Puerto Príncipe", { en: "Port-au-Prince" })),
-  capital('hun', 7, n("Budapest")),
-  capital('idn', 7, n("Yakarta", { en: "Jakarta" })),
-  capital('ind', 6, n("Nueva Delhi", { en: "New Delhi" })),
-  capital('irl', 6, n("Dublín", { en: "Dublin" })),
-  capital('irn', 7, n("Teherán", { en: "Tehran" })),
-  capital('irq', 7, n("Bagdad", { en: "Baghdad" })),
-  capital('isl', 7, n("Reikiavik", { en: "Reykjavík", ca: "Reykjavík" })),
-  capital('isr', 7, n("Jerusalén", { en: "Jerusalem", ca: "Jerusalem", eu: "Jerusalem" })),
-  capital('ita', 6, n("Roma", { en: "Rome" })),
-  capital('jam', 7, n("Kingston")),
-  capital('jor', 7, n("Amán")),
-  capital('jpn', 6, n("Tokio", { en: "Tokyo", ca: "Tòquio" })),
-  capital('kaz', 7, n("Astaná", { en: "Astana" })),
-  capital('ken', 7, n("Nairobi")),
-  capital('kgz', 7, n("Biskek", { en: "Bishkek" })),
-  capital('khm', 7, n("Nom Pen", { en: "Phnom Penh" })),
-  capital('kor', 7, n("Seúl", { en: "Seoul", ca: "Seül", eu: "Seul" })),
-  capital('kos', 7, n("Pristina")),
-  capital('lao', 7, n("Vientián", { en: "Vientiane" })),
-  capital('lbn', 7, n("Beirut")),
-  capital('lbr', 7, n("Monrovia")),
-  capital('lby', 7, n("Trípoli", { en: "Tripoli" })),
-  capital('lka', 7, n("Colombo"), { capitals: ["Colombo", "Sri Jayawardenapura Kotte"] }),
-  capital('lso', 7, n("Maseru")),
-  capital('ltu', 7, n("Vilna", { en: "Vilnius" })),
-  capital('lva', 7, n("Riga")),
-  capital('mar', 6, n("Rabat")),
-  capital('mda', 7, n("Chisináu", { en: "Chișinău" })),
-  capital('mdg', 7, n("Antananarivo")),
-  capital('mex', 6, n("Ciudad de México", { en: "Mexico City", ca: "Ciutat de Mèxic" })),
-  capital('mkd', 7, n("Skopie", { en: "Skopje" })),
-  capital('mli', 7, n("Bamako")),
-  capital('mmr', 7, n("Naipyidó", { en: "Naypyidaw" })),
-  capital('mne', 7, n("Podgorica")),
-  capital('mng', 7, n("Ulán Bator", { en: "Ulaanbaatar" })),
-  capital('moz', 7, n("Maputo")),
-  capital('mrt', 7, n("Nuakchot", { en: "Nouakchott" })),
-  capital('mwi', 7, n("Lilongüe", { en: "Lilongwe" })),
-  capital('mys', 7, n("Kuala Lumpur")),
-  capital('nam', 7, n("Windhoek")),
-  capital('ner', 7, n("Niamey")),
-  capital('nga', 6, n("Abuya", { en: "Abuja" })),
-  capital('nic', 7, n("Managua")),
-  capital('nld', 6, n("Ámsterdam", { en: "Amsterdam" })),
-  capital('nor', 6, n("Oslo")),
-  capital('npl', 7, n("Katmandú", { en: "Kathmandu" })),
-  capital('nzl', 6, n("Wellington")),
-  capital('omn', 7, n("Mascate", { en: "Muscat" })),
-  capital('pak', 7, n("Islamabad")),
-  capital('pan', 7, n("Ciudad de Panamá", { en: "Panama City" })),
-  capital('per', 6, n("Lima")),
-  capital('phl', 7, n("Manila")),
-  capital('png', 7, n("Port Moresby")),
-  capital('pol', 6, n("Varsovia", { en: "Warsaw", ca: "Varsòvia" })),
-  capital('prk', 7, n("Pionyang", { en: "Pyongyang" })),
-  capital('prt', 6, n("Lisboa", { en: "Lisbon" })),
-  capital('pry', 6, n("Asunción")),
-  capital('pse', 7, n("Ramala", { en: "Ramallah" })),
-  capital('qat', 7, n("Doha")),
-  capital('rou', 7, n("Bucarest", { en: "Bucharest" })),
-  capital('rus', 6, n("Moscú", { en: "Moscow", ca: "Moscou", eu: "Mosku" })),
-  capital('rwa', 7, n("Kigali")),
-  capital('sau', 7, n("Riad", { en: "Riyadh" })),
-  capital('sdn', 7, n("Jartum", { en: "Khartoum" })),
-  capital('sen', 7, n("Dakar")),
-  capital('slb', 7, n("Honiara")),
-  capital('sle', 7, n("Freetown")),
-  capital('slv', 7, n("San Salvador")),
-  capital('som', 7, n("Mogadiscio", { en: "Mogadishu" })),
-  capital('srb', 7, n("Belgrado", { en: "Belgrade" })),
-  capital('ssd', 7, n("Yuba", { en: "Juba" })),
-  capital('sur', 7, n("Paramaribo")),
-  capital('svk', 7, n("Bratislava")),
-  capital('svn', 7, n("Liubliana", { en: "Ljubljana" })),
-  capital('swe', 6, n("Estocolmo", { en: "Stockholm", ca: "Estocolm" })),
-  capital('swz', 7, n("Mbabane")),
-  capital('syr', 7, n("Damasco", { en: "Damascus" })),
-  capital('tcd', 7, n("Yamena", { en: "N'Djamena" })),
-  capital('tgo', 7, n("Lomé")),
-  capital('tha', 7, n("Bangkok")),
-  capital('tjk', 7, n("Dusambé", { en: "Dushanbe" })),
-  capital('tkm', 7, n("Asjabad", { en: "Ashgabat" })),
-  capital('tls', 7, n("Dili")),
-  capital('tto', 7, n("Puerto España", { en: "Port of Spain" })),
-  capital('tur', 6, n("Ankara")),
-  capital('twn', 7, n("Taipéi", { en: "Taipei" })),
-  capital('tza', 7, n("Dodoma")),
-  capital('uga', 7, n("Kampala")),
-  capital('ukr', 6, n("Kiev", { en: "Kyiv", ca: "Kíiv", eu: "Kyiv" })),
-  capital('ury', 6, n("Montevideo")),
-  capital('usa', 6, n("Washington D. C.", { en: "Washington, D.C." })),
-  capital('uzb', 7, n("Taskent", { en: "Tashkent" })),
-  capital('ven', 6, n("Caracas")),
-  capital('vnm', 7, n("Hanói", { en: "Hanoi" })),
-  capital('vut', 7, n("Port Vila")),
-  capital('yem', 7, n("Saná", { en: "Sanaa" })),
-  capital('zaf', 6, n("Pretoria"), { capitals: ["Pretoria", "Ciudad del Cabo", "Bloemfontein"] }),
-  capital('zmb', 7, n("Lusaka")),
-  capital('zwe', 7, n("Harare")),
+  capital('afg', 6, n("Kabul")),
+  capital('ago', 6, n("Luanda")),
+  capital('alb', 6, n("Tirana")),
+  capital('are', 6, n("Abu Dabi", { en: "Abu Dhabi" })),
+  capital('arg', 5.5, n("Buenos Aires")),
+  capital('arm', 6, n("Ereván", { en: "Yerevan", ca: "Erevan" })),
+  capital('aus', 5.5, n("Canberra")),
+  capital('aut', 5.5, n("Viena", { en: "Vienna" })),
+  capital('aze', 6, n("Bakú", { en: "Baku" })),
+  capital('bdi', 6, n("Guitega", { ca: "Gitega", en: "Gitega" }), ["Bujumbura"]),
+  capital('bel', 5.5, n("Bruselas", { ca: "Brussel·les", en: "Brussels", eu: "Brusela" })),
+  capital('ben', 6, n("Porto-Novo")),
+  capital('bfa', 6, n("Uagadugú", { en: "Ouagadougou" })),
+  capital('bgd', 6, n("Daca", { en: "Dhaka" })),
+  capital('bgr', 6, n("Sofía", { en: "Sofia" })),
+  capital('bhs', 6, n("Nasáu")),
+  capital('bih', 6, n("Sarajevo")),
+  capital('blr', 6, n("Minsk")),
+  capital('blz', 6, n("Belmopán")),
+  capital('bol', 5.5, n("Sucre"), ["La Paz"]),
+  capital('bra', 5.5, n("Brasilia", { ca: "Brasília", eu: "Brasília", en: "Brasília" })),
+  capital('brn', 6, n("Bandar Seri Begawan")),
+  capital('btn', 6, n("Timbu", { en: "Thimphu" })),
+  capital('bwa', 6, n("Gaborone")),
+  capital('caf', 6, n("Bangui")),
+  capital('can', 5.5, n("Ottawa")),
+  capital('che', 5.5, n("Berna", { en: "Bern" })),
+  capital('chl', 5.5, n("Santiago")),
+  capital('chn', 5.5, n("Pekín", { en: "Beijing", ca: "Pequín", eu: "Pekin" })),
+  capital('civ', 6, n("Yamusukro", { en: "Yamoussoukro" })),
+  capital('cmr', 6, n("Yaundé", { en: "Yaoundé" })),
+  capital('cod', 6, n("Kinsasa", { en: "Kinshasa" })),
+  capital('cog', 6, n("Brazzaville")),
+  capital('col', 5.5, n("Bogotá")),
+  capital('cri', 6, n("San José")),
+  capital('cub', 5.5, n("La Habana", { en: "Havana" })),
+  capital('cyp', 6, n("Nicosia")),
+  capital('cze', 6, n("Praga", { en: "Prague" })),
+  capital('deu', 5.5, n("Berlín", { en: "Berlin" })),
+  capital('dnk', 5.5, n("Copenhague", { ca: "Copenhaguen", en: "Copenhagen", eu: "Kopenhage" })),
+  capital('dom', 6, n("Santo Domingo")),
+  capital('dza', 5.5, n("Argel", { ca: "Alger", en: "Algiers", eu: "Aljer" })),
+  capital('ecu', 5.5, n("Quito")),
+  capital('egy', 5.5, n("El Cairo", { ca: "el Caire", en: "Cairo", eu: "Kairo" })),
+  capital('eri', 6, n("Asmara")),
+  capital('esp', 5.5, n("Madrid")),
+  capital('est', 6, n("Tallin", { en: "Tallinn" })),
+  capital('eth', 6, n("Adís Abeba", { en: "Addis Ababa", ca: "Addis Abeba" })),
+  capital('fin', 5.5, n("Helsinki")),
+  capital('fji', 6, n("Suva")),
+  capital('fra', 5.5, n("París", { en: "Paris", eu: "Paris" })),
+  capital('gab', 6, n("Libreville")),
+  capital('gbr', 5.5, n("Londres", { en: "London" })),
+  capital('geo', 6, n("Tiflis", { en: "Tbilisi" })),
+  capital('gha', 6, n("Acra", { en: "Accra" })),
+  capital('gin', 6, n("Conakri")),
+  capital('gmb', 6, n("Banjul")),
+  capital('gnb', 6, n("Bisáu", { en: "Bissau" })),
+  capital('gnq', 6, n("Malabo")),
+  capital('grc', 5.5, n("Atenas", { ca: "Atenes", en: "Athens" })),
+  capital('gtm', 6, n("Ciudad de Guatemala", { en: "Guatemala City" })),
+  capital('guy', 6, n("Georgetown")),
+  capital('hnd', 6, n("Tegucigalpa")),
+  capital('hrv', 6, n("Zagreb")),
+  capital('hti', 6, n("Puerto Príncipe", { en: "Port-au-Prince" })),
+  capital('hun', 6, n("Budapest")),
+  capital('idn', 6, n("Yakarta", { en: "Jakarta" })),
+  capital('ind', 5.5, n("Nueva Delhi", { en: "New Delhi" })),
+  capital('irl', 5.5, n("Dublín", { en: "Dublin" })),
+  capital('irn', 6, n("Teherán", { en: "Tehran" })),
+  capital('irq', 6, n("Bagdad", { en: "Baghdad" })),
+  capital('isl', 6, n("Reikiavik", { en: "Reykjavík", ca: "Reykjavík" })),
+  capital('isr', 6, n("Jerusalén", { en: "Jerusalem", ca: "Jerusalem", eu: "Jerusalem" })),
+  capital('ita', 5.5, n("Roma", { en: "Rome" })),
+  capital('jam', 6, n("Kingston")),
+  capital('jor', 6, n("Amán")),
+  capital('jpn', 5.5, n("Tokio", { en: "Tokyo", ca: "Tòquio" })),
+  capital('kaz', 6, n("Astaná", { en: "Astana" })),
+  capital('ken', 6, n("Nairobi")),
+  capital('kgz', 6, n("Biskek", { en: "Bishkek" })),
+  capital('khm', 6, n("Nom Pen", { en: "Phnom Penh" })),
+  capital('kor', 6, n("Seúl", { en: "Seoul", ca: "Seül", eu: "Seul" })),
+  capital('kos', 6, n("Pristina")),
+  capital('lao', 6, n("Vientián", { en: "Vientiane" })),
+  capital('lbn', 6, n("Beirut")),
+  capital('lbr', 6, n("Monrovia")),
+  capital('lby', 6, n("Trípoli", { en: "Tripoli" })),
+  capital('lka', 6, n("Colombo"), ["Sri Jayawardenapura Kotte"]),
+  capital('lso', 6, n("Maseru")),
+  capital('ltu', 6, n("Vilna", { en: "Vilnius" })),
+  capital('lva', 6, n("Riga")),
+  capital('mar', 5.5, n("Rabat")),
+  capital('mda', 6, n("Chisináu", { en: "Chișinău" })),
+  capital('mdg', 6, n("Antananarivo")),
+  capital('mex', 5.5, n("Ciudad de México", { en: "Mexico City", ca: "Ciutat de Mèxic" })),
+  capital('mkd', 6, n("Skopie", { en: "Skopje" })),
+  capital('mli', 6, n("Bamako")),
+  capital('mmr', 6, n("Naipyidó", { en: "Naypyidaw" })),
+  capital('mne', 6, n("Podgorica")),
+  capital('mng', 6, n("Ulán Bator", { en: "Ulaanbaatar" })),
+  capital('moz', 6, n("Maputo")),
+  capital('mrt', 6, n("Nuakchot", { en: "Nouakchott" })),
+  capital('mwi', 6, n("Lilongüe", { en: "Lilongwe" })),
+  capital('mys', 6, n("Kuala Lumpur")),
+  capital('nam', 6, n("Windhoek")),
+  capital('ner', 6, n("Niamey")),
+  capital('nga', 5.5, n("Abuya", { en: "Abuja" })),
+  capital('nic', 6, n("Managua")),
+  capital('nld', 5.5, n("Ámsterdam", { en: "Amsterdam" })),
+  capital('nor', 5.5, n("Oslo")),
+  capital('npl', 6, n("Katmandú", { en: "Kathmandu" })),
+  capital('nzl', 5.5, n("Wellington")),
+  capital('omn', 6, n("Mascate", { en: "Muscat" })),
+  capital('pak', 6, n("Islamabad")),
+  capital('pan', 6, n("Ciudad de Panamá", { en: "Panama City" })),
+  capital('per', 5.5, n("Lima")),
+  capital('phl', 6, n("Manila")),
+  capital('png', 6, n("Port Moresby")),
+  capital('pol', 5.5, n("Varsovia", { en: "Warsaw", ca: "Varsòvia" })),
+  capital('prk', 6, n("Pionyang", { en: "Pyongyang" })),
+  capital('prt', 5.5, n("Lisboa", { en: "Lisbon" })),
+  capital('pry', 5.5, n("Asunción")),
+  capital('pse', 6, n("Ramala", { en: "Ramallah" })),
+  capital('qat', 6, n("Doha")),
+  capital('rou', 6, n("Bucarest", { en: "Bucharest" })),
+  capital('rus', 5.5, n("Moscú", { en: "Moscow", ca: "Moscou", eu: "Mosku" })),
+  capital('rwa', 6, n("Kigali")),
+  capital('sau', 6, n("Riad", { en: "Riyadh" })),
+  capital('sdn', 6, n("Jartum", { en: "Khartoum" })),
+  capital('sen', 6, n("Dakar")),
+  capital('slb', 6, n("Honiara")),
+  capital('sle', 6, n("Freetown")),
+  capital('slv', 6, n("San Salvador")),
+  capital('som', 6, n("Mogadiscio", { en: "Mogadishu" })),
+  capital('srb', 6, n("Belgrado", { en: "Belgrade" })),
+  capital('ssd', 6, n("Yuba", { en: "Juba" })),
+  capital('sur', 6, n("Paramaribo")),
+  capital('svk', 6, n("Bratislava")),
+  capital('svn', 6, n("Liubliana", { en: "Ljubljana" })),
+  capital('swe', 5.5, n("Estocolmo", { en: "Stockholm", ca: "Estocolm" })),
+  capital('swz', 6, n("Mbabane")),
+  capital('syr', 6, n("Damasco", { en: "Damascus" })),
+  capital('tcd', 6, n("Yamena", { en: "N'Djamena" })),
+  capital('tgo', 6, n("Lomé")),
+  capital('tha', 6, n("Bangkok")),
+  capital('tjk', 6, n("Dusambé", { en: "Dushanbe" })),
+  capital('tkm', 6, n("Asjabad", { en: "Ashgabat" })),
+  capital('tls', 6, n("Dili")),
+  capital('tto', 6, n("Puerto España", { en: "Port of Spain" })),
+  capital('tur', 5.5, n("Ankara")),
+  capital('twn', 6, n("Taipéi", { en: "Taipei" })),
+  capital('tza', 6, n("Dodoma")),
+  capital('uga', 6, n("Kampala")),
+  capital('ukr', 5.5, n("Kiev", { en: "Kyiv", ca: "Kíiv", eu: "Kyiv" })),
+  capital('ury', 5.5, n("Montevideo")),
+  capital('usa', 5.5, n("Washington D. C.", { en: "Washington, D.C." })),
+  capital('uzb', 6, n("Taskent", { en: "Tashkent" })),
+  capital('ven', 5.5, n("Caracas")),
+  capital('vnm', 6, n("Hanói", { en: "Hanoi" })),
+  capital('vut', 6, n("Port Vila")),
+  capital('yem', 6, n("Saná", { en: "Sanaa" })),
+  capital('zaf', 5.5, n("Pretoria"), ["Ciudad del Cabo", "Bloemfontein"]),
+  capital('zmb', 6, n("Lusaka")),
+  capital('zwe', 6, n("Harare")),
 ];
 
 // ─── Row helpers (keep the tables above terse) ──────────────────────────
 
-function continent(id: string, mapRegionId: string, names: LocaleNames): GeoEntity {
-  return { id, kind: 'continent', names, difficulty: 1, mapRegionId };
+function continent(id: string, regionId: string, names: LocaleNames): GeoEntity {
+  return { id, kind: 'continent', names, difficulty: 1, regionId };
 }
 function community(id: string, names: LocaleNames): GeoEntity {
-  // mapRegionId === id: communities resolve through their provinces at runtime.
-  return { id, kind: 'community', names, difficulty: 1, mapRegionId: id };
+  // regionId === id: communities resolve through their provinces at runtime.
+  return { id, kind: 'community', names, difficulty: 1, regionId: id };
 }
 function province(
-  mapRegionId: string, difficulty: 4 | 5, parentId: string | undefined, names: LocaleNames
+  regionId: string, difficulty: 4 | 5, parentId: string | undefined, names: LocaleNames
 ): GeoEntity {
-  return { id: `province-${mapRegionId}`, kind: 'province', names, difficulty, parentId, mapRegionId };
+  return { id: `province-${regionId}`, kind: 'province', names, difficulty, parentId, regionId };
 }
-function provinceCapital(provinceCode: string, difficulty: 6 | 7, names: LocaleNames): GeoEntity {
+function provinceCapital(provinceCode: string, difficulty: 5.5 | 6, names: LocaleNames): GeoEntity {
   return {
     id: `capital-province-${provinceCode}`,
     kind: 'province-capital',
     names,
     difficulty,
     parentId: `province-${provinceCode}`,
-    mapRegionId: provinceCode,
-    capitals: [names.es],
+    regionId: provinceCode,
   };
 }
 function country(iso: string, difficulty: 4 | 5, parentId: string, names: LocaleNames): GeoEntity {
@@ -519,22 +519,20 @@ function country(iso: string, difficulty: 4 | 5, parentId: string, names: Locale
     parentId,
     // ISO code == region id; for Russia this resolves to the generated
     // groups.rus pair (both Ural-clipped halves) at highlight time.
-    mapRegionId: iso,
+    regionId: iso,
   };
 }
 function capital(
-  iso: string, difficulty: 6 | 7, names: LocaleNames, extra?: { capitals?: string[] }
+  iso: string, difficulty: 5.5 | 6, names: LocaleNames, acceptedNames?: string[]
 ): GeoEntity {
-  // capitals always lists every accepted spelling — defaulting to the Spanish
-  // display name keeps single-capital entities uniform.
   return {
     id: `capital-${iso}`,
     kind: 'capital',
     names,
     difficulty,
     parentId: `country-${iso}`,
-    mapRegionId: iso,
-    capitals: extra?.capitals ?? [names.es],
+    regionId: iso,
+    acceptedNames,
   };
 }
 
@@ -553,27 +551,4 @@ export const GEO_BANKS: Record<'world-map' | 'spain-map', readonly GeoEntity[]> 
 /** The map-exercise family, derived from the banks — never hand-list. */
 export type MapExerciseType = keyof typeof GEO_BANKS;
 
-export const GEO_EXERCISE_TYPES: readonly MapExerciseType[] = Object.keys(GEO_BANKS) as MapExerciseType[];
-
-const ENTITIES_BY_ID = new Map(GEO_ENTITIES.map((e) => [e.id, e]));
-
-/**
- * True when `id` belongs to the static geo banks — the one cheap predicate the
- * word-side queries use to keep geo pseudo-words out of word budgets
- * (see getDueWords) while geo sessions keep their own queue (getDueGeoIds).
- */
-export function isGeoEntityId(id: string): boolean {
-  return ENTITIES_BY_ID.has(id);
-}
-
-/** Look up a geo entity by id (pseudo-Word.id == GeoEntity.id). */
-export function getGeoEntity(id: string): GeoEntity | undefined {
-  return ENTITIES_BY_ID.get(id);
-}
-
-/** Localized name with the locale fallback already applied by `n()`. */
-export function geoName(entity: GeoEntity, language: Language): string {
-  return entity.names[language] ?? entity.names.es;
-}
-
-export type { GeoEntity } from '$lib/types/geo-types';
+export type { GeoEntity } from '$lib/types/figure-types';

@@ -78,8 +78,7 @@
     background: var(--install-gradient);
     color: white;
     padding: 0.75rem 1rem;
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 100;
     box-shadow: var(--shadow-md);
     overflow: hidden;

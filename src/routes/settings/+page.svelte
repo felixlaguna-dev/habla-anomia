@@ -1,8 +1,10 @@
 <script lang="ts">
   import { t, locale } from '$lib/i18n';
   import { onMount } from 'svelte';
-  import { getAllSettings, setSetting, initDefaults } from '$lib/db';
+  import { getAllSettings, setSetting, exportBackup, parseBackup, restoreBackup, summarizeBackup, type BackupFile } from '$lib/db';
+  import { FORMERLY_MASTERED_KEY } from '$lib/db/normalize';
   import { Card, Button, ChipGroup, Modal, Toast } from '$lib/components/ui';
+  import { formatDate } from '$lib/utils/progress-helpers';
   import { applyAppearance } from '$lib/utils/appearance';
   import { goto } from '$app/navigation';
   import { base } from '$app/paths';
@@ -14,6 +16,17 @@
   let settings = $state<AppSettings | null>(null);
   let loading = $state(true);
   let showDeleteModal = $state(false);
+  /** A valid backup file waiting for the user to confirm that it replaces everything. */
+  let pendingBackup = $state.raw<BackupFile | null>(null);
+  let backupSummary = $derived.by(() => {
+    if (!pendingBackup) return '';
+    const { exportedAt, sessions, items, people } = summarizeBackup(pendingBackup);
+    const counts = people > 0
+      ? $t('settings.restore_counts_people', { sessions: String(sessions), items: String(items), people: String(people) })
+      : $t('settings.restore_counts', { sessions: String(sessions), items: String(items) });
+    if (!exportedAt) return counts;
+    return `${$t('settings.restore_date', { date: formatDate(exportedAt, $locale, true) })} · ${counts}`;
+  });
 
   // Toast state
   interface ToastItem { id: number; message: string; type: 'success' | 'error' | 'info'; }
@@ -110,14 +123,7 @@
   async function handleExport() {
     if (!browser) return;
     try {
-      const { db } = await import('$lib/db/database');
-      const data = {
-        attempts: await db.attempts.toArray(),
-        sessions: await db.sessions.toArray(),
-        spacedRepetition: await db.spacedRepetition.toArray(),
-        settings: await db.settings.toArray(),
-        exportedAt: new Date().toISOString()
-      };
+      const data = await exportBackup();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -141,39 +147,34 @@
       const file = input.files?.[0];
       if (!file) return;
       try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-
-        // Validate that the file has expected keys with correct types
-        if (!Array.isArray(data.attempts) || !Array.isArray(data.sessions) || !Array.isArray(data.spacedRepetition)) {
-          showToast($t('settings.import_invalid'), 'error');
-          return;
-        }
-
-        const { db } = await import('$lib/db/database');
-
-        if (Array.isArray(data.settings)) {
-          for (const s of data.settings) {
-            await db.settings.put(s);
-          }
-        }
-        await db.attempts.bulkPut(data.attempts);
-        await db.sessions.bulkPut(data.sessions);
-        await db.spacedRepetition.bulkPut(data.spacedRepetition);
-
-        // Re-run defaults so any new settings (e.g. ui_language) missing from
-        // the imported file get seeded — the resolver copies content language
-        // as the UI language default for backward compatibility.
-        await initDefaults();
-        await loadSettings();
-
-        showToast($t('settings.import_success', { count: data.sessions.length }));
+        const backup = parseBackup(await file.text());
+        if (backup) pendingBackup = backup;
+        else showToast($t('settings.import_invalid'), 'error');
       } catch (e) {
-        console.error('Import failed:', e);
+        console.error('Reading the backup failed:', e);
         showToast($t('settings.import_error'), 'error');
       }
     };
     input.click();
+  }
+
+  async function confirmRestore() {
+    if (!pendingBackup) return;
+    const backup = pendingBackup;
+    pendingBackup = null;
+    try {
+      await restoreBackup(backup);
+      await loadSettings();
+      if (settings) {
+        applyAppearance(settings);
+        locale.set(settings.ui_language);
+      }
+
+      showToast($t('settings.import_success', { count: String(backup.sessions.length) }));
+    } catch (e) {
+      console.error('Restore failed:', e);
+      showToast($t('settings.import_error'), 'error');
+    }
   }
 
   async function handleClearAll() {
@@ -188,6 +189,8 @@
       await db.attempts.clear();
       await db.sessions.clear();
       await db.spacedRepetition.clear();
+      await db.people.clear();
+      await db.settings.delete(FORMERLY_MASTERED_KEY);
       showToast($t('settings.data_deleted'));
     } catch (e) {
       console.error('Delete failed:', e);
@@ -509,12 +512,20 @@
       <div class="card-section">
         <h2 class="card-heading">{$t('settings.data')}</h2>
 
+        <p class="backup-note">{$t('settings.export_photos_note')}</p>
+
         <div class="data-buttons">
           <Button variant="secondary" fullWidth onclick={handleExport} aria-label={$t('progress.export')}>
             {$t('progress.export')}
           </Button>
           <Button variant="secondary" fullWidth onclick={handleImport} aria-label={$t('progress.import')}>
             {$t('progress.import')}
+          </Button>
+          <Button variant="secondary" fullWidth onclick={() => goto(`${base}/people`)} aria-label={$t('settings.people_link')}>
+            {$t('settings.people_link')}
+          </Button>
+          <Button variant="secondary" fullWidth onclick={() => goto(`${base}/triage`)} aria-label={$t('settings.triage_link')}>
+            {$t('settings.triage_link')}
           </Button>
           <button
             class="delete-data-btn"
@@ -561,6 +572,22 @@
       </Button>
       <Button variant="danger" size="md" onclick={confirmDelete}>
         {$t('settings.delete_confirm')}
+      </Button>
+    </div>
+  </div>
+</Modal>
+
+<!-- Restore confirmation modal -->
+<Modal open={pendingBackup !== null} title={$t('settings.restore_title')} onclose={() => { pendingBackup = null; }}>
+  <div class="modal-body">
+    <p class="modal-message"><strong>{backupSummary}</strong></p>
+    <p class="modal-message">{$t('settings.restore_body')}</p>
+    <div class="modal-buttons">
+      <Button variant="secondary" size="md" onclick={() => { pendingBackup = null; }}>
+        {$t('common.cancel')}
+      </Button>
+      <Button variant="danger" size="md" onclick={confirmRestore}>
+        {$t('settings.restore_confirm')}
       </Button>
     </div>
   </div>
@@ -1003,6 +1030,12 @@
   }
 
   /* Data buttons */
+  .backup-note {
+    color: var(--text-dim);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-sm);
+  }
+
   .data-buttons {
     display: flex;
     flex-direction: column;

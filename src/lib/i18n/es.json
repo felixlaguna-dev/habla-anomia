@@ -18,7 +18,7 @@
     "quick_start": "Comenzar rápido",
     "last_session": "Última sesión",
     "no_sessions_yet": "Aún no hay sesiones. ¡Empieza tu primera práctica!",
-    "accuracy": "Precisión",
+    "accuracy": "Aciertos a la primera",
     "daily_plan": "Plan de hoy",
     "streak": "Racha",
     "today_exercises": "Hoy completados",
@@ -31,16 +31,36 @@
     "keep_practicing": "Seguir practicando",
     "review_failures_title": "Tienes {count} fallos hoy",
     "review_failures_button": "Repasar fallos",
-    "done_today": "Completado hoy"
+    "done_today": "Completado hoy",
+    "welcome_back": "¡Qué alegría verte de nuevo!"
   },
   "exercises": {
     "title": "Ejercicios",
     "select_exercise": "Selecciona un ejercicio",
+    "naming": {
+      "invitation": "Di la palabra, en voz alta o en tu cabeza.",
+      "have": "La tengo",
+      "not_have": "No me sale",
+      "hint": "Pista",
+      "choose": "Elige la palabra",
+      "choose_drawing": "Elige el dibujo",
+      "starts_with": "Empieza por",
+      "tap_this": "Toca esta palabra",
+      "tap_this_drawing": "Toca este dibujo",
+      "option": "Opción {number}",
+      "review": "Repaso",
+      "answer_area": "Tu respuesta",
+      "photo_failed": "No se ha podido cargar la foto. Este elemento no cuenta; puedes seguir cuando quieras.",
+      "photos_failed": "No se ha podido cargar ninguna foto."
+    },
     "picture_naming": {
       "name": "Nombrar imágenes",
       "short_name": "Nombra",
       "description": "Mira la imagen y elige la palabra correcta",
       "what_is_this": "¿Qué es esto?",
+      "what_action": "¿Qué acción es esta?",
+      "what_feeling": "¿Qué emoción es esta?",
+      "what_colour": "¿Qué color es este?",
       "hint": "Pista",
       "hints": {
         "category": "Categoría: {value}",
@@ -62,9 +82,9 @@
       "now_name_it": "Ahora intenta nombrarlo"
     },
     "phonological_cueing": {
-      "name": "Pistas fonológicas",
-      "short_name": "Fonética",
-      "description": "Usa pistas de sonido para adivinar la palabra",
+      "name": "Trabajo con sonidos",
+      "short_name": "Sonidos",
+      "description": "Piensa cómo suena la palabra y luego nómbrala",
       "first_sound": "Primera sílaba: {value}",
       "syllable_count": "Número de sílabas: {value}",
       "rhyming_word": "Rima con: {value}",
@@ -75,40 +95,40 @@
       "revealed": "Revelado",
       "hint_n": "Pista {n}",
       "playing": "Reproduciendo...",
-      "no_hints": "Sin pistas"
+      "no_hints": "Sin pistas",
+      "first_sound_prompt": "¿Con qué sonido empieza?",
+      "syllable_count_prompt": "¿Cuántas sílabas tiene?",
+      "rhyme_prompt": "¿Cuál rima con esta palabra?",
+      "now_name_it": "Ahora intenta nombrarlo"
     },
     "category_sorting": {
       "name": "Clasificar por categorías",
       "short_name": "Clasifica",
       "description": "Agrupa las palabras por su categoría",
-      "sort_into": "Clasifica en: {category}",
-      "correct": "¡Correcto!",
-      "wrong": "Intenta con otra categoría",
-      "need_more_categories": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio."
+      "need_more_categories": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio.",
+      "prompt": "¿A qué categoría pertenece?"
     },
     "generative_naming": {
       "name": "Nombrar por categoría",
       "short_name": "Categoría",
       "description": "Toca todas las palabras que pertenecen a la categoría",
-      "time_left": "Tiempo restante",
-      "seconds": "segundos",
-      "results_title": "Resultados",
-      "you_found": "Has encontrado {count} palabras",
-      "well_done": "¡Muy bien!",
       "find_all": "Encuentra todas las palabras de: {category}",
-      "words_found_count": "Encontradas: {found} de {total}",
+      "board_count": "Tablero {current} de {total}",
       "challenge_mode": "Modo desafío",
-      "challenge_mode_desc": "60 segundos",
+      "challenge_mode_desc": "60 segundos por tablero",
       "distractor_note": "{word} es de: {category}",
-      "finish": "Terminar"
+      "finish": "He terminado",
+      "missed_title": "También son de: {category}",
+      "wrong_title": "No son de: {category}",
+      "all_found": "Has encontrado todas las palabras",
+      "score_explained": "Encontradas: {found}, menos equivocadas: {wrong}. Total: {score} de {total}."
     },
     "word_matching": {
       "name": "Relacionar palabras",
       "short_name": "Relaciona",
       "description": "Conecta cada palabra con su significado",
       "match_definition": "Relaciona la palabra con su definición",
-      "match_word": "Relaciona la definición con su palabra",
-      "select_answer": "Selecciona la respuesta correcta"
+      "tap_definition": "Toca la definición correcta"
     },
     "sentence_completion": {
       "name": "Completar frases",
@@ -129,27 +149,22 @@
       "name": "Opuestos y sinónimos",
       "short_name": "Opuestos",
       "description": "Encuentra palabras relacionadas",
-      "opposite_of": "¿Cuál es lo opuesto de?",
-      "synonym_of": "¿Qué palabra significa lo mismo que?",
-      "what_means_same": "¿Qué palabra significa lo mismo?",
-      "opposites": "Opuestos",
-      "synonyms": "Sinónimos"
+      "opposite_of": "¿Cuál es el opuesto de '{word}'?",
+      "synonym_of": "¿Qué palabra significa lo mismo que '{word}'?"
     },
     "odd_one_out": {
       "name": "El intruso",
       "short_name": "Intruso",
       "description": "Encuentra la palabra que no pertenece al grupo",
       "prompt": "¿Cuál no pertenece al grupo?",
-      "correct": "¡Correcto! {word} es el intruso",
-      "incorrect_reveal": "El intruso era {word}",
-      "need_more_words": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio."
+      "need_more_words": "Se necesitan palabras de al menos 2 categorías diferentes para este ejercicio.",
+      "explained": "El intruso es {word}. Los otros tres son de la categoría: {category}."
     },
     "listen_choose": {
       "name": "Escucha y elige",
       "short_name": "Escucha",
       "description": "Escucha la palabra y elige la imagen correcta",
       "listen_again": "Escuchar otra vez",
-      "correct_word_was": "Era: {word}",
       "needs_tts": "Necesita voz del dispositivo",
       "option_label": "Opción {n}"
     },
@@ -160,12 +175,13 @@
       "prompt": "¿Es verdadero o falso?",
       "yes": "Sí",
       "no": "No",
-      "correct": "¡Correcto!",
       "statement_category": "Es de la categoría: {value}",
       "statement_location": "Se encuentra en: {value}",
       "statement_function": "Su función es: {value}",
       "correction_true": "Sí — {text}",
-      "correction_false": "No — {text}"
+      "correction_false_category": "No. En realidad, es de la categoría: {value}",
+      "correction_false_location": "No. En realidad, se encuentra en: {value}",
+      "correction_false_function": "No. En realidad, su función es: {value}"
     },
     "world_map": {
       "name": "El mapa del mundo",
@@ -185,8 +201,51 @@
       "prompt_capital": "¿Cuál es la capital de {name}?",
       "figure_label": "Mapa de España con una zona resaltada"
     },
+    "skeleton": {
+      "name": "Los huesos",
+      "short_name": "Huesos",
+      "description": "Nombra los huesos del esqueleto",
+      "prompt_bone": "¿Qué hueso está resaltado?",
+      "figure_label": "Esqueleto con una zona resaltada"
+    },
+    "figures": {
+      "prompt_place": "Encuentra: {name}",
+      "belongs_to": {
+        "continent": "Continente: {name}",
+        "community": "Comunidad: {name}"
+      }
+    },
     "hints_used": "{used} de {total} usadas",
-    "hints_legend": "Pistas usadas: {used} de {total}"
+    "hints_legend": "Pistas usadas: {used} de {total}",
+    "faces": {
+      "name": "Personas",
+      "short_name": "Personas",
+      "description": "Reconoce a las personas de tu vida y di su nombre",
+      "who_is": "¿Quién es?",
+      "what_name": "¿Cómo se llama?"
+    },
+    "famous_faces": {
+      "name": "Caras conocidas",
+      "short_name": "Conocidas",
+      "description": "Reconoce a personas famosas y di su nombre",
+      "who_is": "¿Quién es?",
+      "what_name": "¿Cómo se llama?"
+    },
+    "choice": {
+      "tap_answer": "Toca la respuesta correcta"
+    },
+    "associations": {
+      "name": "Asociaciones",
+      "short_name": "Asocia",
+      "description": "Encuentra la palabra que va con sus pistas",
+      "prompt": "¿Qué palabra va con estas pistas?"
+    },
+    "actions": {
+      "name": "Acciones",
+      "short_name": "Acción",
+      "description": "Encuentra el verbo que va con quién y qué",
+      "prompt": "¿Quién hace qué?"
+    }
   },
   "feedback": {
     "correct": "¡Correcto!",
@@ -208,7 +267,7 @@
   },
   "progress": {
     "title": "Progreso",
-    "overall_accuracy": "Precisión (7 días)",
+    "overall_accuracy": "Aciertos a la primera (7 días)",
     "by_category": "Por categoría",
     "by_exercise": "Por ejercicio",
     "words_mastered": "Palabras dominadas",
@@ -225,7 +284,7 @@
     "current_streak": "Racha actual",
     "longest_streak": "Mejor racha",
     "attempts": "Intentos",
-    "accuracy_over_time": "Precisión últimos 14 días",
+    "accuracy_over_time": "Aciertos a la primera, últimos 14 días",
     "trend_label": "Tendencia",
     "trend_improving": "Mejorando",
     "trend_stable": "Estable",
@@ -238,10 +297,10 @@
     "report_summary": "Resumen (30 días)",
     "report_sessions": "Sesiones",
     "report_words_practiced": "Palabras practicadas",
-    "report_accuracy": "Precisión",
+    "report_accuracy": "Aciertos a la primera",
     "report_streak": "Racha actual",
-    "report_by_exercise": "Precisión por ejercicio (histórico)",
-    "report_by_category": "Precisión por categoría (menor primero, histórico)",
+    "report_by_exercise": "Aciertos a la primera por ejercicio (histórico)",
+    "report_by_category": "Aciertos a la primera por categoría (menor primero, histórico)",
     "report_word_mastery": "Palabras por estado",
     "report_mastered": "Dominadas",
     "report_learning": "En progreso",
@@ -250,8 +309,24 @@
     "report_empty": "Aún no hay datos de progreso. Completa algunos ejercicios para generar el informe.",
     "report_exercise_header": "Ejercicio",
     "report_category_header": "Categoría",
-    "report_accuracy_header": "Precisión",
-    "report_attempts_header": "Intentos"
+    "report_accuracy_header": "A la primera",
+    "report_attempts_header": "Intentos",
+    "practice_time": "Tiempo de práctica",
+    "next_milestone": "Próxima meta: {hours} horas",
+    "milestone_reached": "¡Enhorabuena! Has llegado a {hours} horas",
+    "milestones_count": "Metas conseguidas: {count}",
+    "this_week": "Esta semana",
+    "today": "Hoy",
+    "weekdays_short": "L M X J V S D",
+    "weekdays": "lunes martes miércoles jueves viernes sábado domingo",
+    "day_practised": "{day}: has practicado",
+    "mastered_explained": "Dominadas: te salen sin ayuda. Las repasarás más o menos en un mes.",
+    "stricter_counts": "Ahora contamos las palabras dominadas con más exigencia. Es normal que haya menos: el número volverá a subir.",
+    "report_practice_time": "Tiempo de práctica",
+    "report_total_time": "Total",
+    "report_time_7": "Últimos 7 días",
+    "report_time_30": "Últimos 30 días",
+    "report_days_30": "Días con práctica (últimos 30)"
   },
   "settings": {
     "title": "Ajustes",
@@ -279,15 +354,20 @@
     "voice_no_warning": "Tu dispositivo no tiene voz en español; el audio puede sonar incorrecto",
     "playing": "Reproduciendo...",
     "delete_title": "¿Borrar todos los datos?",
-    "delete_body": "Se borrarán tu progreso, tus sesiones y tu racha. La aplicación no se elimina, puedes volver a empezar cuando quieras.",
+    "delete_body": "Se borrarán tu progreso, tus sesiones, tu racha y las personas de «Mi gente» con sus fotos. La aplicación no se elimina, puedes volver a empezar cuando quieras.",
     "delete_confirm": "Borrar todo",
     "data_deleted": "Datos borrados",
     "delete_error": "Error al borrar los datos",
     "export_success": "Datos exportados",
     "export_error": "Error al exportar los datos",
     "import_success": "Importadas {count} sesiones",
-    "import_error": "Error al importar: archivo no válido",
-    "import_invalid": "El archivo no tiene el formato correcto",
+    "import_error": "No se ha podido importar. Tus datos no han cambiado.",
+    "import_invalid": "Este archivo no es una copia válida. Tus datos no han cambiado.",
+    "restore_title": "¿Restaurar esta copia?",
+    "restore_date": "Fecha: {date}",
+    "restore_counts": "Sesiones: {sessions} · Elementos practicados: {items}",
+    "restore_body": "Esto reemplazará los datos de este dispositivo (progreso, sesiones, racha, ajustes y «Mi gente» con sus fotos) por los de la copia. No se puede deshacer.",
+    "restore_confirm": "Reemplazar",
     "small": "Pequeño",
     "normal": "Normal",
     "large": "Grande",
@@ -298,7 +378,75 @@
     "session_length_short": "Corto",
     "session_length_normal": "Normal",
     "session_length_long": "Largo",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "people_link": "Mi gente (personas y fotos)",
+    "export_photos_note": "La copia incluye tus fotos de «Mi gente».",
+    "restore_counts_people": "Sesiones: {sessions} · Elementos practicados: {items} · Personas: {people}",
+    "triage_link": "Reconocimiento de caras conocidas"
+  },
+  "people": {
+    "title": "Mi gente",
+    "intro": "Añade aquí a las personas que quieres practicar: su nombre, una foto y qué son para ti.",
+    "for_helper": "Esta página es para un familiar o terapeuta: la persona con anomia no necesita escribir nada.",
+    "name_label": "Nombre",
+    "name_placeholder": "Por ejemplo, María o el abuelo Pepe",
+    "relation_label": "Parentesco u ocupación",
+    "relation_placeholder": "Tu hija, Nieto, Vecina, Médico…",
+    "sex_label": "Sexo",
+    "sex_f": "Mujer",
+    "sex_m": "Hombre",
+    "sex_any": "Sin indicar",
+    "photo_label": "Foto",
+    "choose_photo": "Elegir foto",
+    "change_photo": "Cambiar foto",
+    "photo_taken": "Foto lista",
+    "add": "Añadir persona",
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "remove_title": "¿Quitar a esta persona?",
+    "remove_body": "Se borrarán su foto, su nombre y su progreso en Personas. No se puede deshacer.",
+    "remove_confirm": "Quitar",
+    "empty": "Aún no hay nadie. Añade a la primera persona para empezar.",
+    "privacy": "Las fotos se guardan solo en este dispositivo.",
+    "saved": "Persona guardada",
+    "removed": "Persona quitada",
+    "missing_name": "Escribe un nombre.",
+    "missing_relation": "Escribe qué es para ti: tu hija, tu vecino, tu médico…",
+    "missing_photo": "Elige una foto.",
+    "error": "No se ha podido guardar. Inténtalo otra vez.",
+    "count": "{count} personas"
+  },
+  "triage": {
+    "title": "¿A quién conoces?",
+    "intro": "Vamos a ver una vez estas caras conocidas. Di en voz alta si sabes su nombre, si las conoces pero no te sale el nombre, o si no las conoces. Solo practicarás con las que conozcas pero no recuerdes cómo se llaman.",
+    "progress": "Cara {current} de {total}",
+    "knows_name": "Sé su nombre",
+    "tip": "La conozco, pero no me sale el nombre",
+    "unknown": "No la conozco",
+    "fact": "Es {name}: {fact}",
+    "next": "Siguiente",
+    "done_title": "Reconocimiento terminado",
+    "done_tip_one": "Hay 1 persona para practicar.",
+    "done_tip_many": "Hay {count} personas para practicar.",
+    "done_none": "No hay ninguna persona que conozcas sin recordar su nombre. Puedes repetirlo cuando quieras.",
+    "done_known": "Te sabes el nombre de {count}.",
+    "done_unknown": "No conoces a {count}.",
+    "go_practise": "Practicar ahora",
+    "repeat": "Repetir el reconocimiento",
+    "needed": "Antes de practicar hay que hacer un reconocimiento de las caras conocidas: una sola vez.",
+    "go_triage": "Hacer el reconocimiento"
+  },
+  "credits": {
+    "title": "Créditos de las fotos",
+    "intro": "Las fotos de «Caras conocidas» vienen de Wikimedia Commons y se usan con su licencia. Aquí está la autoría de cada una.",
+    "by": "Autoría: {author}",
+    "licence": "Licencia: {licence}",
+    "source": "Ver en Wikimedia Commons",
+    "removal": "Si apareces en alguna foto y quieres que se retire, abre un aviso en el repositorio del proyecto.",
+    "removal_link": "Repositorio del proyecto",
+    "actions_title": "Fotos de las acciones"
   },
   "a11y": {
     "skip_to_content": "Saltar al contenido",
@@ -326,8 +474,10 @@
     "license": "Licencia",
     "license_value": "Código abierto",
     "credits": "Hecho con ❤️ para personas con afasia y anomia. Desarrollado con SvelteKit y tecnologías web abiertas.",
+    "skeleton_credit": "Ilustración del esqueleto: Mariana Ruiz Villarreal (LadyofHats), versión sin rótulos de Mikael Häggström. Dominio público, vía Wikimedia Commons. Modificada.",
     "privacy_note": "Todos tus datos se guardan solo en tu dispositivo. Nada se envía a internet.",
-    "version": "Versión"
+    "version": "Versión",
+    "credits_link": "Créditos de las fotos"
   },
   "common": {
     "start": "Empezar",
@@ -337,6 +487,7 @@
     "skip": "Saltar",
     "close": "Cerrar",
     "loading": "Cargando...",
+    "load_failed": "No se ha podido cargar. Comprueba la conexión a internet y vuelve a intentarlo.",
     "of": "de",
     "cancel": "Cancelar",
     "no_words": "No hay palabras disponibles para este ejercicio.",
@@ -384,6 +535,7 @@
   },
   "review": {
     "title": "Repasar fallos de hoy",
+    "not_loaded": "Sin cargar: {count}. Comprueba la conexión a internet.",
     "group_progress": "Ejercicio {current} de {total}",
     "cleared": "Palabras superadas: {count}",
     "remaining": "Palabras pendientes: {count}",

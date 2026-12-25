@@ -1,287 +1,83 @@
-import { db } from '$lib/db/database';
-import { isGeoEntityId } from '$lib/data/geo/geo-data';
-import type { Language, SpacedRepetitionEntry } from '$lib/types';
+// Spaced-repetition scheduler (SM-2 intervals, graded by how the name was
+// retrieved). Pure: no database, and the caller passes today's date in.
 
-// SM-2 algorithm parameters
+import type { Grade } from './grading';
+
+/** Days. From this interval on, an item has left the learning set. */
+export const LEARNED = 7;
+/** Days. The longest wait between reviews: an item that reaches it counts as mastered. */
+export const MASTERED = 28;
+
 export const MIN_EASE = 1.3;
-export const INITIAL_INTERVAL = 1; // 1 day
-export const DEFAULT_EASE = 2.5;
+export const MAX_EASE = 2.5;
+export const INITIAL_EASE = 2.5;
 
-/** SM-2 state passed into / returned from {@link computeSM2Update}. */
-export interface SM2State {
+export interface Card {
+  /** Days between the last review and the next one. */
   interval: number;
   ease_factor: number;
-  repetitions: number;
+  /**
+   * The day the card is due. Only the local calendar day means anything:
+   * compare it with {@link isDue}, never by the hour.
+   */
+  next_review: Date;
 }
 
 /**
- * Normalise a quality input to the SM-2 0–5 integer scale.
- * Booleans are accepted for backward compat (true → 5, false → 0).
+ * The card after a naming trial graded `grade` on `today`. Without a card this
+ * is the item's first encounter. A card that is not due yet is returned as it
+ * is: repeating an item on the same day proves nothing about the next one.
  */
-export function normalizeQuality(qualityOrCorrect: number | boolean): number {
-  if (typeof qualityOrCorrect === 'boolean') return qualityOrCorrect ? 5 : 0;
-  return Math.max(0, Math.min(5, qualityOrCorrect));
-}
-
-/**
- * Pure SM-2 scheduling computation — no DB access.
- *
- * Quality ≥ 3 → interval grows (1 → 6 → round(interval × ease)).
- * Quality < 3 → interval resets to 1, repetitions reset to 0.
- * Ease factor is always adjusted on success and never drops below {@link MIN_EASE}.
- */
-export function computeSM2Update(state: SM2State, quality: number): SM2State {
-  let { interval, ease_factor, repetitions } = state;
-
-  if (quality >= 3) {
-    if (repetitions === 0) {
-      interval = 1;
-    } else if (repetitions === 1) {
-      interval = 6;
-    } else {
-      interval = Math.round(interval * ease_factor);
-    }
-    repetitions++;
-
-    ease_factor =
-      ease_factor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
-    if (ease_factor < MIN_EASE) ease_factor = MIN_EASE;
-  } else {
-    repetitions = 0;
-    interval = 1;
-    // Ease factor is intentionally NOT reset so the word isn't punished indefinitely
+export function schedule<C extends Card>(card: C | undefined, grade: Grade, today: Date): C | Card {
+  if (!card) {
+    const interval = grade === 'full' ? LEARNED : 1;
+    return { interval, ease_factor: INITIAL_EASE, next_review: addDays(today, interval) };
   }
+  if (!isDue(card, today)) return card;
 
-  return { interval, ease_factor, repetitions };
-}
-
-/**
- * Get word IDs that are due for review (next_review <= now), up to `count`.
- * Also includes words that have NO SR card yet (new words are always "due").
- */
-export async function getDueWords(language: Language, count: number): Promise<string[]> {
-  const now = new Date();
-  const dueIds: string[] = [];
-
-  // 1. Get words with existing SR entries that are due
-  const dueEntries = await db.spacedRepetition
-    .where('language')
-    .equals(language)
-    .filter(e => {
-      const reviewDate = e.next_review instanceof Date ? e.next_review : new Date(e.next_review);
-      return reviewDate <= now;
-    })
-    .toArray();
-
-  // Geo pseudo-words share this table but have their own queue
-  // (getDueGeoIds) — never let them consume the word budget.
-  for (const entry of dueEntries) {
-    if (isGeoEntityId(entry.word_id)) continue;
-    if (dueIds.length >= count) break;
-    dueIds.push(entry.word_id);
-  }
-
-  if (dueIds.length >= count) return dueIds.slice(0, count);
-
-  // 2. Fill remaining slots with words that have NO SR card yet (new words = due)
-  const srWordIds = new Set(
-    (await db.spacedRepetition
-      .where('language')
-      .equals(language)
-      .toArray()
-    ).map(e => e.word_id)
-  );
-
-  const allWords = await db.words
-    .where('language')
-    .equals(language)
-    .toArray();
-
-  for (const w of allWords) {
-    if (dueIds.length >= count) break;
-    if (!srWordIds.has(w.id) && !dueIds.includes(w.id)) {
-      dueIds.push(w.id);
-    }
-  }
-
-  return dueIds;
-}
-
-/**
- * Geo counterpart of {@link getDueWords}: ids from the static geo banks that
- * are due for review, oldest `next_review` first. Geo ids reach the SR table
- * through the same recordTrial path as words; membership in `geoIds` is what
- * separates them (they are never in db.words).
- */
-export async function getDueGeoIds(
-  language: Language,
-  geoIds: ReadonlySet<string>,
-  count: number
-): Promise<string[]> {
-  const now = Date.now();
-  const entries = await db.spacedRepetition
-    .where('language')
-    .equals(language)
-    .filter((e) => geoIds.has(e.word_id) && +e.next_review <= now)
-    .toArray();
-
-  // Oldest due first (the + coerces both Date and legacy date-strings).
-  entries.sort((a, b) => +a.next_review - +b.next_review);
-  return entries.slice(0, count).map((e) => e.word_id);
-}
-
-/**
- * Update the spaced repetition entry for a word after an attempt.
- *
- * Uses SM-2 algorithm:
- *   quality 0-5 (0=complete failure, 5=perfect recall).
- *   Quality >= 3 → interval grows. Quality < 3 → interval resets to 1 day.
- *
- * Accepts either a number (0-5) or boolean (true=5, false=0) for backward compat.
- */
-export async function updateAfterAttempt(
-  wordId: string,
-  language: Language,
-  qualityOrCorrect: number | boolean
-): Promise<void> {
-  const quality = normalizeQuality(qualityOrCorrect);
-
-  // Try compound index first, fall back to filter
-  let entry = await db.spacedRepetition
-    .where('[word_id+language]')
-    .equals([wordId, language] as any)
-    .first();
-
-  if (!entry) {
-    entry = await db.spacedRepetition
-      .where('language')
-      .equals(language)
-      .filter(e => e.word_id === wordId)
-      .first();
-  }
-
-  if (!entry) {
-    // Auto-initialise then recurse once
-    await initializeSR(wordId, language);
-    return updateAfterAttempt(wordId, language, qualityOrCorrect);
-  }
-
-  const { interval, ease_factor, repetitions } = computeSM2Update(
-    { interval: entry.interval, ease_factor: entry.ease_factor, repetitions: entry.repetitions },
-    quality
-  );
-
-  // Compute next review date
-  const nextReview = new Date();
-  nextReview.setDate(nextReview.getDate() + interval);
-
-  await db.spacedRepetition.update(entry.id!, {
+  const interval = nextInterval(card, grade);
+  return {
+    ...card,
     interval,
-    ease_factor,
-    repetitions,
-    next_review: nextReview
-  });
-}
-
-/**
- * Create an initial spaced repetition entry for a word.
- * If one already exists this is a no-op.
- * next_review is set to NOW (immediately due) so new words appear in sessions.
- */
-export async function initializeSR(
-  wordId: string,
-  language: Language
-): Promise<void> {
-  // Check for existing entry via compound index, fall back to filter
-  let existing = await db.spacedRepetition
-    .where('[word_id+language]')
-    .equals([wordId, language] as any)
-    .first();
-
-  if (!existing) {
-    existing = await db.spacedRepetition
-      .where('language')
-      .equals(language)
-      .filter(e => e.word_id === wordId)
-      .first();
-  }
-
-  if (existing) return; // already initialised
-
-  // New words are immediately due (next_review = now)
-  const entry: Omit<SpacedRepetitionEntry, 'id'> = {
-    word_id: wordId,
-    next_review: new Date(),
-    interval: INITIAL_INTERVAL,
-    ease_factor: DEFAULT_EASE,
-    repetitions: 0,
-    language
+    ease_factor: clampEase(card.ease_factor + EASE_CHANGE[grade]),
+    next_review: addDays(today, interval),
   };
-
-  await db.spacedRepetition.add(entry as SpacedRepetitionEntry);
 }
 
-/**
- * Get aggregate stats about spaced repetition progress for a language.
- * Now includes "new" words (those with no SR card at all).
- */
-export async function getSRStats(language: Language): Promise<{
-  due: number;
-  learning: number;
-  mastered: number;
-  new: number;
-}> {
-  const now = new Date();
-  const all = await db.spacedRepetition
-    .where('language')
-    .equals(language)
-    .toArray();
+const EASE_CHANGE: Record<Grade, number> = { full: 0.1, partial: 0, lapse: -0.2 };
 
-  let due = 0;
-  let learning = 0;
-  let mastered = 0;
-
-  for (const entry of all) {
-    const reviewDate =
-      entry.next_review instanceof Date
-        ? entry.next_review
-        : new Date(entry.next_review);
-
-    if (reviewDate <= now) {
-      due++;
-    }
-
-    if (entry.repetitions < 3) {
-      learning++;
-    } else if (entry.repetitions >= 5) {
-      mastered++;
-    }
+function nextInterval({ interval, ease_factor }: Card, grade: Grade): number {
+  switch (grade) {
+    case 'full':
+      // At least a day longer than a partial success would give, even at low ease.
+      return Math.min(Math.max(interval + 2, Math.round(interval * ease_factor)), MASTERED);
+    case 'partial':
+      return Math.min(interval + 1, MASTERED - 1);
+    case 'lapse':
+      return Math.min(Math.max(Math.floor(interval / 2), 1), LEARNED - 1);
   }
+}
 
-  // Count words with no SR entry = "new"
-  const srWordIds = new Set(all.map(e => e.word_id));
-  const allWords = await db.words
-    .where('language')
-    .equals(language)
-    .toArray();
-  const newCount = allWords.filter(w => !srWordIds.has(w.id)).length;
-
-  return { due, learning, mastered, new: newCount };
+export function clampEase(ease: number): number {
+  return Math.min(Math.max(ease, MIN_EASE), MAX_EASE);
 }
 
 /**
- * Return the next scheduled review date for a word, or null if no SR entry exists.
+ * Whether to review the card on `today`, by local calendar day. The only due
+ * rule in the app. A card waits while its day is ahead, but never longer than
+ * its own interval: a date beyond that (or no valid date) comes from a wrong
+ * device clock or damaged data, and waiting for it would freeze the card.
  */
-export async function getNextReviewDate(
-  wordId: string
-): Promise<Date | null> {
-  const entry = await db.spacedRepetition
-    .filter(e => e.word_id === wordId)
-    .first();
+export function isDue({ next_review, interval }: Card, today: Date): boolean {
+  const dueDay = addDays(next_review, 0);
+  const isWaiting = addDays(today, 0) < dueDay && dueDay <= addDays(today, interval);
+  return !isWaiting;
+}
 
-  if (!entry) return null;
-
-  return entry.next_review instanceof Date
-    ? entry.next_review
-    : new Date(entry.next_review);
+/**
+ * The local calendar day `days` after `date`, as a Date at noon. Noon keeps the
+ * day the same across clock changes and when the device moves a few time zones.
+ */
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
 }

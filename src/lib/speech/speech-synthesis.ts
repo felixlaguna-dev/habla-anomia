@@ -14,12 +14,42 @@ const PREFERRED_VOICE_NAMES = [
   'Paulina',
 ] as const;
 
+/** An utterance that has not started after this long is taken as not coming. */
+const START_TIMEOUT_MS = 3000;
+
+/**
+ * Longest that saying a text can take, from its start: some browsers never report
+ * the end. Nearly twice what a normal voice needs (about 70 ms per letter).
+ */
+const longestDuration = (text: string, rate: number) => 1000 + (text.length * 130) / rate;
+
+let isUnlocking = false;
+
+/**
+ * Safari on iPhone and iPad refuses to speak until the page has spoken inside a
+ * tap, and most of what we say comes a moment after one. So the first tap of the
+ * page says a silent blank. Safe to call any number of times.
+ */
+export function unlockSpeechOnFirstTap(): void {
+  if (isUnlocking || !SpeechSynthesisService.isSupported()) return;
+  isUnlocking = true;
+  const unlock = () => {
+    const blank = new SpeechSynthesisUtterance(' ');
+    blank.volume = 0;
+    window.speechSynthesis.speak(blank);
+  };
+  // While capturing: before the tapped control says something of its own.
+  window.addEventListener('click', unlock, { capture: true, once: true });
+}
+
 export class SpeechSynthesisService {
   private synthesis: SpeechSynthesis | null = null;
   private currentRate: number = 0.8;
   private currentPitch: number = 1.0;
   private currentVoiceUri: string | null = null;
   private voicesReady: Promise<void>;
+  /** Counts speak and stop calls, so that a request still waiting for voices knows it is stale. */
+  private latest = 0;
 
   constructor() {
     this.synthesis = typeof window !== 'undefined' ? window.speechSynthesis || null : null;
@@ -31,25 +61,19 @@ export class SpeechSynthesisService {
       resolveVoices = resolve;
     });
 
-    if (this.synthesis) {
-      // If voices already loaded (some browsers load synchronously)
-      if (this.synthesis.getVoices().length > 0) {
-        resolveVoices!();
-      } else {
-        const onVoicesChanged = () => {
-          if (this.synthesis!.getVoices().length > 0) {
-            resolveVoices!();
-            this.synthesis!.removeEventListener('voiceschanged', onVoicesChanged);
-          }
-        };
-        this.synthesis.addEventListener('voiceschanged', onVoicesChanged);
-
-        // Fallback timeout — some browsers never fire voiceschanged
-        setTimeout(() => resolveVoices!(), 3000);
-      }
-    } else {
+    const { synthesis } = this; // the listener may outlive this service
+    if (!synthesis || synthesis.getVoices().length > 0) {
       resolveVoices!();
+      return;
     }
+    const onVoicesChanged = () => {
+      if (synthesis.getVoices().length === 0) return;
+      resolveVoices!();
+      synthesis.removeEventListener('voiceschanged', onVoicesChanged);
+    };
+    synthesis.addEventListener('voiceschanged', onVoicesChanged);
+    // Fallback timeout — some browsers never fire voiceschanged
+    setTimeout(() => resolveVoices!(), 3000);
   }
 
   // --- Public API ---
@@ -95,22 +119,25 @@ export class SpeechSynthesisService {
   }
 
   /**
-   * Speak the given text aloud. Returns a promise that resolves when speech finishes.
-   * Cancels any currently active speech before starting.
+   * Speak the given text aloud, instead of whatever is being said. Resolves when
+   * it is over: true if it was said to the end, false if it was cut short or the
+   * device could not say it.
    *
    * @param voiceOverride If provided, use this voiceURI for this utterance only
    *   (does not change the persisted preference — used for per-voice preview).
    */
-  async speak(text: string, language: string = 'es-ES', voiceOverride?: string | null): Promise<void> {
-    if (!this.synthesis) return;
+  async speak(text: string, language: string = 'es-ES', voiceOverride?: string | null): Promise<boolean> {
+    if (!this.synthesis) return false;
+    const request = ++this.latest;
 
     // Cancel any ongoing speech
     this.synthesis.cancel();
 
     // Wait for voices to be loaded
     await this.voicesReady;
+    if (request !== this.latest) return false;
 
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<boolean>((resolve) => {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = language;
       utterance.rate = this.currentRate;
@@ -127,39 +154,30 @@ export class SpeechSynthesisService {
         utterance.voice = chosen;
       }
 
-      utterance.onend = () => resolve();
-      utterance.onerror = (e) => {
-        // "interrupted" or "canceled" happen when cancel() is called — resolve gracefully
-        if (e.type === 'error' && (e as any).error === 'canceled') {
-          resolve();
-        } else {
-          resolve(); // Don't reject — keep calling code simple
-        }
+      // Chrome quirk: long utterances can pause after ~15s unless resume() is
+      // called now and then.
+      const keepAlive = setInterval(() => this.synthesis?.resume(), 10000);
+      // A device with no usable voice may never report anything at all.
+      let giveUp = setTimeout(() => finish(false), START_TIMEOUT_MS);
+      const finish = (saidToTheEnd: boolean) => {
+        clearInterval(keepAlive);
+        clearTimeout(giveUp);
+        resolve(saidToTheEnd);
       };
+      utterance.onstart = () => {
+        clearTimeout(giveUp);
+        giveUp = setTimeout(() => finish(true), longestDuration(text, utterance.rate));
+      };
+      utterance.onend = () => finish(true);
+      utterance.onerror = () => finish(false); // also when cut short by cancel()
 
       this.synthesis!.speak(utterance);
-
-      // Chrome quirk: long utterances can pause after ~15s without this workaround.
-      // Periodically call resume() to keep synthesis alive.
-      const keepAlive = setInterval(() => {
-        if (!this.synthesis!.speaking) {
-          clearInterval(keepAlive);
-          return;
-        }
-        this.synthesis!.resume();
-      }, 10000);
-
-      // Clean up interval when speech ends
-      const originalOnEnd = utterance.onend;
-      utterance.onend = function (this: SpeechSynthesisUtterance, ev: SpeechSynthesisEvent) {
-        clearInterval(keepAlive);
-        originalOnEnd?.call(this, ev);
-      };
     });
   }
 
   /** Stop any currently active speech. */
   stop(): void {
+    this.latest++;
     this.synthesis?.cancel();
   }
 

@@ -1,214 +1,89 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  // "Opuestos y sinónimos": the opposite of a word when it has one, a synonym
+  // otherwise, among other words of its class that are never a synonym, an
+  // accepted name or its opposite (see exercises/opposites.ts). Runs on the
+  // shared choice trial (exercises/choice.ts, choice-run.svelte.ts).
   import { t } from '$lib/i18n';
   import type { Word, Language, ExerciseType } from '$lib/types';
-  import { shuffleArray, getCardState } from '$lib/utils/exercise-helpers';
-  import { useTts, speechLangFor } from '$lib/utils/tts.svelte';
-  import { recordTrial } from '$lib/utils/record-trial';
-  import { createCancellableTimer } from '$lib/utils/timer';
-  import { playFeedback } from '$lib/utils/feedback';
-  import { ExerciseShell, OptionGrid, FeedbackBanner, SpeakButton, FEEDBACK_TIMINGS } from './shared';
+  import { relationRound } from '$lib/exercises/opposites';
+  import { createChoiceSession, type ChoiceRound } from '$lib/exercises/choice-run.svelte';
+  import { longestWord } from '$lib/utils/longest-word';
+  import Button from '$lib/components/ui/Button.svelte';
+  import { ExerciseShell, OptionGrid, SpeakButton } from './shared';
   import './shared/exercise-common.css';
-  import type { KeyboardNavParams } from '$lib/utils/keyboard-nav';
-
-  type ExerciseMode = 'opposites' | 'synonyms';
 
   type Props = {
     words: Word[];
     allWords?: Word[];
+    /** Difficulty level (1–5): how close the wrong words are (unrelated at low levels, closer later). */
+    level: number;
     language?: Language;
-    mode?: ExerciseMode;
     speechRate?: number;
     ttsVoiceUri?: string | null;
     speakButtonsEnabled?: boolean;
-    oncomplete?: (results: { score: number; total: number; details: Array<{ word: Word; correct: boolean }> }) => void;
-    onrestart?: () => void;
+    oncomplete?: (results: {
+      score: number;
+      total: number;
+      details: Array<{ word: Word; correct: boolean }>;
+    }) => void;
   };
 
   let {
-    words: rawWords,
+    words,
     allWords = [],
+    level,
     language = 'es' as Language,
-    mode: modeProp = 'opposites' as ExerciseMode,
     speechRate = 0.8,
     ttsVoiceUri = null,
     speakButtonsEnabled = true,
     oncomplete,
-    onrestart,
   }: Props = $props();
 
   const EXERCISE_TYPE = 'opposites-synonyms' as ExerciseType;
+  const bank = allWords.length > 0 ? allWords : words;
 
-  // Auto-detect mode based on available word data
-  let mode = $derived.by(() => {
-    const hasOpposites = rawWords.some((w) => w.opposite && w.opposite !== '');
-    if (modeProp === 'opposites' && !hasOpposites) return 'synonyms';
-    if (modeProp === 'synonyms' && !rawWords.some((w) => w.synonyms && w.synonyms.length > 0)) return 'opposites';
-    return modeProp;
-  });
+  function promptOf(word: Word): string {
+    return word.opposite?.trim()
+      ? $t('exercises.opposites_synonyms.opposite_of', { word: word.word })
+      : $t('exercises.opposites_synonyms.synonym_of', { word: word.word });
+  }
 
-  // Filter out words without required fields depending on mode
-  let words = $derived.by(() => {
-    if (mode === 'opposites') {
-      return rawWords.filter((w) => w.opposite && w.opposite !== '');
-    }
-    return rawWords.filter((w) => w.synonyms && w.synonyms.length > 0);
-  });
-
-  // --- State ---
-  let currentIndex = $state(0);
-  let selectedIndex = $state<number | null>(null);
-  let feedbackState = $state<'none' | 'correct' | 'incorrect'>('none');
-  let options = $state<string[]>([]);
-  let results = $state<Array<{ word: Word; correct: boolean }>>([]);
-  let score = $derived(results.filter((r) => r.correct).length);
-  let startTime = $state(Date.now());
-
-  // --- TTS ---
-  const tts = useTts();
-  let speechLang = $derived(speechLangFor(language));
-  onMount(() => {
-    tts.init();
-    return () => {
-      tts.destroy();
-      advanceTimer.clear();
+  function roundOf(word: Word): ChoiceRound<string, Word> | null {
+    const round = relationRound(word, level, bank);
+    if (!round) return null;
+    return {
+      item: word,
+      options: round.options,
+      answers: [round.answerIndex],
+      response: (index) => round.options[index],
+      opening: promptOf(word),
+      said: round.answer,
     };
-  });
-  $effect(() => tts.setRate(speechRate));
-  $effect(() => tts.setVoiceUri(ttsVoiceUri));
-
-  function speak(text?: string) {
-    tts.speak(text ?? currentWord?.word, speechLang);
   }
 
-  let currentWord = $derived(words[currentIndex]);
-  let isFinished = $derived(currentIndex >= words.length);
-
-  // The correct answer for the current mode
-  let correctAnswer = $derived.by(() => {
-    if (!currentWord) return '';
-    if (mode === 'opposites') return currentWord.opposite || '';
-    return currentWord.synonyms?.[0] || '';
+  const rounds = words
+    .map(roundOf)
+    .filter((round): round is ChoiceRound<string, Word> => round !== null);
+  const run = createChoiceSession({
+    exerciseType: EXERCISE_TYPE,
+    rounds,
+    language,
+    speechRate,
+    ttsVoiceUri,
+    speakButtonsEnabled,
+    oncomplete,
   });
 
-  // All valid answers (case-insensitive) — any synonym counts, not just the first
-  let validAnswers = $derived.by(() => {
-    if (!currentWord) return [];
-    if (mode === 'opposites') {
-      return currentWord.opposite ? [currentWord.opposite.toLowerCase()] : [];
-    }
-    return (currentWord.synonyms || []).map((s) => s.toLowerCase());
-  });
-
-  let promptText = $derived.by(() => {
-    if (!currentWord) return '';
-    if (mode === 'opposites') {
-      return `${$t('exercises.opposites_synonyms.opposite_of')} '${currentWord.word}'?`;
-    }
-    return `${$t('exercises.opposites_synonyms.synonym_of')} '${currentWord.word}'?`;
-  });
-
-  // Build multiple-choice options. Distractors come from other words'
-  // opposites/synonyms in the session, padded from the full word bank so we
-  // never emit placeholder ("---") tappable answers.
-  function buildOptions() {
-    if (!currentWord || !correctAnswer) return;
-
-    const distractorPool: string[] = [];
-    const pool = [...rawWords, ...allWords];
-
-    for (const w of pool) {
-      if (w.id === currentWord.id) continue;
-      if (mode === 'opposites' && w.opposite) {
-        distractorPool.push(w.opposite);
-      } else if (mode === 'synonyms' && w.synonyms?.length) {
-        distractorPool.push(w.synonyms[0]);
-      }
-      distractorPool.push(w.word);
-    }
-
-    const shuffled = shuffleArray([...new Set(distractorPool)]);
-    const distractors = shuffled
-      .filter((d) => d.toLowerCase() !== correctAnswer.toLowerCase() && !validAnswers.includes(d.toLowerCase()))
-      .slice(0, 3);
-
-    options = shuffleArray([correctAnswer, ...distractors]);
-  }
-
-  // Reset per-word state when the current word changes.
+  let word = $derived(run.round?.item as Word | undefined);
+  let nextEl = $state<HTMLElement>();
   $effect(() => {
-    if (!currentWord) return;
-    advanceTimer.clear();
-    selectedIndex = null;
-    feedbackState = 'none';
-    startTime = Date.now();
-    buildOptions();
+    if (run.revealed) nextEl?.scrollIntoView({ block: 'nearest' });
   });
-
-  let correctIndex = $derived(options.findIndex((o) => o.toLowerCase() === correctAnswer.toLowerCase()));
-
-  // Pending feedback→advance timer (reveal mode: one tap per word).
-  const advanceTimer = createCancellableTimer();
-
-  function handleSelect(index: number) {
-    if (feedbackState !== 'none' || !currentWord) return;
-    selectedIndex = index;
-
-    // Any valid synonym/opposite scores correct, not just the primary.
-    const isCorrect = validAnswers.includes(options[index]?.toLowerCase() ?? '');
-    const word = currentWord;
-
-    feedbackState = isCorrect ? 'correct' : 'incorrect';
-    playFeedback(isCorrect);
-
-    results.push({ word, correct: isCorrect });
-    recordTrial({
-      wordId: word.id,
-      exerciseType: EXERCISE_TYPE,
-      language,
-      correct: isCorrect,
-      response: options[index] ?? '',
-      responseTimeMs: Date.now() - startTime,
-    });
-
-    advanceTimer.schedule(
-      nextWord,
-      isCorrect ? FEEDBACK_TIMINGS.correctAdvance : FEEDBACK_TIMINGS.incorrectRevealAdvance,
-    );
-  }
-
-  function skipWord() {
-    if (!currentWord || feedbackState !== 'none') return;
-    const word = currentWord;
-    results.push({ word, correct: false });
-    recordTrial({
-      wordId: word.id,
-      exerciseType: EXERCISE_TYPE,
-      language,
-      correct: false,
-      response: '',
-      responseTimeMs: Date.now() - startTime,
-    });
-    nextWord();
-  }
-
-  function nextWord() {
-    advanceTimer.clear();
-    currentIndex++;
-    if (currentIndex >= words.length) {
-      oncomplete?.({ score, total: words.length, details: results });
-    }
-  }
-
-  let keyboardNavParams = $derived<KeyboardNavParams>({
-    getFeedbackState: () => feedbackState,
-    optionCount: Math.min(options.length, 4),
-    onSelectOption: (index) => handleSelect(index),
-    onConfirm: () => {
-      if (feedbackState !== 'none') nextWord();
-    },
-    onSkip: skipWord,
-    isActive: !isFinished && !!currentWord,
+  let promptText = $derived(word ? promptOf(word) : '');
+  let announcement = $derived.by(() => {
+    if (!run.round || !run.trial) return '';
+    if (run.revealed || run.answerShown) return `${$t('exercises.choice.tap_answer')}. ${run.round.said}`;
+    return promptText;
   });
 </script>
 
@@ -216,155 +91,109 @@
   <div class="exercise-error">
     <p class="error-text">{$t('common.no_words')}</p>
   </div>
-{:else if !isFinished && currentWord}
+{:else if run.trial && run.round && word}
+  {@const state = run.trial}
   <ExerciseShell
-    current={currentIndex}
-    total={words.length}
+    current={run.index}
+    total={run.total}
     ariaLabel={promptText}
-    {keyboardNavParams}
+    keyboardNavParams={run.keyboard}
     tabletColumns="1fr 1fr"
-    active={!isFinished}
   >
-    <!-- Mode badge -->
-    <div class="mode-badge">
-      {#if mode === 'opposites'}
-        <span class="badge-icon">↔️</span>
-        <span class="badge-text">{$t('exercises.opposites_synonyms.opposites')}</span>
-      {:else}
-        <span class="badge-icon">≡</span>
-        <span class="badge-text">{$t('exercises.opposites_synonyms.synonyms')}</span>
-      {/if}
-    </div>
+    <p class="sr-only" aria-live="polite" aria-atomic="true">{announcement}</p>
 
     <!-- Prompt -->
     <div class="prompt-area">
-      <p class="prompt-text">{promptText}</p>
-      {#if speakButtonsEnabled}
-        <SpeakButton isSpeaking={tts.isSpeaking} onclick={() => speak(currentWord.word)} />
-      {/if}
-    </div>
-
-    <!-- Feedback -->
-    <div class="feedback-slot">
-      {#if feedbackState === 'correct'}
-        <FeedbackBanner
-          state="correct"
-          text={$t('feedback.the_answer_was', { answer: correctAnswer })}
-          speakEnabled={speakButtonsEnabled}
-          isSpeaking={tts.isSpeaking}
-          onSpeak={() => speak(correctAnswer)}
-        />
-      {:else if feedbackState === 'incorrect'}
-        <FeedbackBanner
-          state="incorrect"
-          text={$t('feedback.the_answer_was', { answer: correctAnswer })}
-          speakEnabled={speakButtonsEnabled}
-          isSpeaking={tts.isSpeaking}
-          onSpeak={() => speak(correctAnswer)}
-        />
-      {/if}
+      <p class="prompt-text fitted" style:--longest-word={longestWord(promptText)}>{promptText}</p>
+      <SpeakButton isSpeaking={run.isSpeaking} onclick={() => run.listen(promptText)} />
     </div>
 
     <!-- Options -->
     <div class="options-slot">
+      <p class="lead" class:waiting={!run.answerShown || run.revealed}>{$t('exercises.choice.tap_answer')}</p>
       <OptionGrid
-        {options}
-        {feedbackState}
-        {selectedIndex}
-        {correctIndex}
-        disabled={feedbackState !== 'none'}
+        options={run.round.options}
+        states={run.cards}
+        disabled={run.revealed}
         speakEnabled={speakButtonsEnabled}
-        isSpeaking={tts.isSpeaking}
-        onselect={handleSelect}
-        onspeak={speak}
+        isSpeaking={run.isSpeaking}
+        onselect={(index) => run.tap(index)}
+        onspeak={(text) => run.listen(text)}
       />
     </div>
 
-    <!-- Skip -->
-    <button
-      type="button"
-      class="skip-button"
-      onclick={skipWord}
-      disabled={feedbackState !== 'none'}
-      aria-label={$t('common.skip')}
-    >
-      ⏭️ {$t('common.skip')}
-    </button>
+    {#if run.revealed}
+      <div class="next-slot" bind:this={nextEl}>
+        <Button size="xl" fullWidth onclick={run.tapNext}>{$t('common.next')}</Button>
+      </div>
+    {/if}
   </ExerciseShell>
 {/if}
 
 <style>
-  .mode-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm, 8px);
-    padding: var(--space-xs, 4px) var(--space-md, 16px);
-    background: var(--surface-2, #f3f4f6);
-    border-radius: var(--radius-full, 999px);
-    font-size: var(--font-size-base, 16px);
-    font-weight: 600;
-    color: var(--text-muted, #6b7280);
-  }
-
-  .badge-icon {
-    font-size: 20px;
+  .fitted {
+    font-size: var(--size);
+    font-size: min(var(--size), (100cqi - var(--beside, calc(56px + var(--space-sm)))) / (0.7 * var(--longest-word)));
   }
 
   .prompt-area {
+    container-type: inline-size;
     width: 100%;
-    padding: var(--space-lg, 24px);
-    background: var(--surface, #f9fafb);
-    border-radius: var(--radius-lg, 16px);
-    border: 2px solid var(--border, #e5e7eb);
+    padding: var(--space-md) var(--space-sm);
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--border);
     text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-sm, 8px);
+    gap: var(--space-xs);
   }
 
   .prompt-text {
-    font-size: var(--font-size-xl, 24px);
+    --size: var(--font-size-xl);
     font-weight: 800;
-    color: var(--text, #1f2937);
+    color: var(--text);
     margin: 0;
-    line-height: 1.4;
+    line-height: 1.35;
+    text-wrap: balance;
+    min-width: 0;
   }
 
-  .skip-button {
-    min-height: 56px;
-    padding: var(--space-sm, 8px) var(--space-md, 16px);
-    font-size: var(--font-size-md, 16px);
+  .options-slot {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  /* Says what to do once a mistake has shown the answer; its room is kept when hidden. */
+  .lead {
+    margin: 0;
+    text-align: center;
+    font-size: var(--font-size-base);
     font-weight: 600;
-    font-family: var(--font-family, sans-serif);
-    background: transparent;
-    color: var(--text-muted, #6b7280);
-    border: 2px solid var(--border, #e5e7eb);
-    border-radius: var(--radius-md, 12px);
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
+    color: var(--text-dim);
+    min-height: 1.4em;
   }
 
-  .skip-button:hover:not(:disabled) {
-    background: var(--surface-2, #f3f4f6);
+  .waiting {
+    visibility: hidden;
   }
 
-  .skip-button:focus-visible {
-    outline: 3px solid var(--primary-light, #93c5fd);
-    outline-offset: 2px;
+  .next-slot {
+    width: 100%;
+    grid-column: 1 / -1;
   }
 
-  /* Tablet: prompt left, options right (grid provided by ExerciseShell) */
   @media (min-width: 768px) {
-    .mode-badge,
-    .feedback-slot,
-    .skip-button {
-      grid-column: 1 / -1;
-    }
-
     .prompt-area {
       grid-column: 1;
+      align-self: start;
+    }
+
+    .prompt-text {
+      --size: var(--font-size-2xl);
     }
 
     .options-slot {

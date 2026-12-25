@@ -7,7 +7,7 @@ import type { Word } from '$lib/types';
  * changes, so existing installs pick up changes to this file. See
  * src/lib/db/words.ts seedWords().
  */
-export const WORDS_ES_VERSION = 3;
+export const WORDS_ES_VERSION = 8;
 
 export const WORDS_ES: Word[] = [
   // ==========================================
@@ -38,6 +38,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-animal-002',
     word: 'gato',
     categories: ['animals'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/gato.webp',
     definition: 'Animal doméstico felino, independiente y ágil.',
@@ -74,7 +75,8 @@ export const WORDS_ES: Word[] = [
     tags: ['salvaje', 'ave', 'común'],
     sentence: 'El _____ canta en la rama del árbol por la mañana.',
     opposite: '',
-    synonyms: ['ave', 'pajarillo']
+    synonyms: ['ave', 'pajarillo'],
+    accepted_names: ['loro', 'águila']
   },
   {
     id: 'es-animal-004',
@@ -95,7 +97,8 @@ export const WORDS_ES: Word[] = [
     tags: ['acuático', 'común'],
     sentence: 'El _____ nada rápidamente en el acuario.',
     opposite: '',
-    synonyms: ['pescado']
+    synonyms: ['pescado'],
+    accepted_names: ['tiburón', 'atún', 'salmón']
   },
   {
     id: 'es-animal-005',
@@ -122,6 +125,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-animal-006',
     word: 'vaca',
     categories: ['animals'],
+    borderline: ['food'],
     language: 'es',
     image_url: '/images/words/vaca.webp',
     definition: 'Animal mamífero doméstico que produce leche.',
@@ -143,6 +147,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-animal-007',
     word: 'cerdo',
     categories: ['animals'],
+    borderline: ['food'],
     language: 'es',
     image_url: '/images/words/cerdo.webp',
     definition: 'Animal mamífero de granja con hocico ancho.',
@@ -185,6 +190,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-animal-009',
     word: 'gallina',
     categories: ['animals'],
+    borderline: ['food'],
     language: 'es',
     image_url: '/images/words/gallina.webp',
     definition: 'Ave doméstica que pone huevos.',
@@ -206,6 +212,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-animal-010',
     word: 'conejo',
     categories: ['animals'],
+    borderline: ['food'],
     language: 'es',
     image_url: '/images/words/conejo.webp',
     definition: 'Animal mamífero con orejas largas y cola corta.',
@@ -353,6 +360,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-animal-017',
     word: 'mono',
     categories: ['animals'],
+    borderline: ['clothing'],
     language: 'es',
     image_url: '/images/words/mono.webp',
     definition: 'Animal mamífero parecido al humano, ágil y trepador.',
@@ -645,7 +653,8 @@ export const WORDS_ES: Word[] = [
     tags: ['básico', 'horneado', 'común'],
     sentence: 'Compré _____ fresco en la panadería de la esquina.',
     opposite: '',
-    synonyms: ['barrita', 'hogaza']
+    synonyms: ['barrita', 'hogaza'],
+    accepted_names: ['pan tostado']
   },
   {
     id: 'es-food-002',
@@ -666,7 +675,8 @@ export const WORDS_ES: Word[] = [
     tags: ['lácteo', 'bebida', 'común'],
     sentence: 'Me tomo un vaso de _____ todas las mañanas.',
     opposite: '',
-    synonyms: ['lácteo']
+    synonyms: ['lácteo'],
+    accepted_names: ['vaso']
   },
   {
     id: 'es-food-003',
@@ -687,7 +697,8 @@ export const WORDS_ES: Word[] = [
     tags: ['bebida', 'esencial', 'común'],
     sentence: 'Es importante beber ocho vasos de _____ al día.',
     opposite: '',
-    synonyms: ['líquido', 'H₂O']
+    synonyms: ['líquido', 'H₂O'],
+    accepted_names: ['mar', 'río', 'lago', 'cascada', 'grifo']
   },
   {
     id: 'es-food-004',
@@ -797,7 +808,7 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-food-009',
     word: 'huevo',
-    categories: ['food', 'animals'],
+    categories: ['food'],
     language: 'es',
     image_url: '/images/words/huevo.webp',
     definition: 'Cuerpo ovalado puesto por las aves, muy nutritivo.',
@@ -897,7 +908,8 @@ export const WORDS_ES: Word[] = [
     tags: ['plato', 'saludable', 'común'],
     sentence: 'Preparé una _____ con lechuga, tomate y pepino.',
     opposite: '',
-    synonyms: ['mixto', 'salpicón']
+    synonyms: ['mixto', 'salpicón'],
+    accepted_names: ['lechuga']
   },
   {
     id: 'es-food-014',
@@ -918,7 +930,8 @@ export const WORDS_ES: Word[] = [
     tags: ['plato', 'caliente', 'común'],
     sentence: 'Cuando hace frío me gusta tomar _____ caliente.',
     opposite: '',
-    synonyms: ['caldo', 'consomé']
+    synonyms: ['caldo', 'consomé'],
+    accepted_names: ['gazpacho']
   },
   {
     id: 'es-food-015',
@@ -1107,7 +1120,8 @@ export const WORDS_ES: Word[] = [
     tags: ['bebida', 'estimulante', 'común'],
     sentence: 'Me tomo un _____ con leche cada mañana.',
     opposite: '',
-    synonyms: ['expreso', 'tinto']
+    synonyms: ['expreso', 'tinto'],
+    accepted_names: ['taza']
   },
   {
     id: 'es-food-024',
@@ -1304,7 +1318,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/esparrago.webp',
-    definition: 'Brote tierno de la planta del espárrago, largo y delgado, de color verde o blanco.',
+    definition: 'Brote tierno, largo y delgado, verde o blanco, de una planta de huerta.',
     features: {
       category: 'food',
       function: 'alimentar, guarnición',
@@ -1388,7 +1402,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/judia.webp',
-    definition: 'Legumbre de vaina verde alargada, también llamada judía verde.',
+    definition: 'Legumbre de vaina verde, larga y estrecha, que se come cocida.',
     features: {
       category: 'food',
       function: 'alimentar, guarnición',
@@ -1640,7 +1654,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/mandarina.webp',
-    definition: 'Fruta cítrica pequeña de piel anaranjada fácil de pelar, similar a la naranja.',
+    definition: 'Fruta cítrica pequeña, de piel anaranjada y fácil de pelar.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1653,7 +1667,8 @@ export const WORDS_ES: Word[] = [
     tags: ['fruta', 'cítrico'],
     sentence: 'La _____ es más fácil de pelar que la naranja.',
     opposite: '',
-    synonyms: ['tangerina']
+    synonyms: ['tangerina'],
+    accepted_names: ['naranja']
   },
   {
     id: 'es-food-050',
@@ -1674,7 +1689,8 @@ export const WORDS_ES: Word[] = [
     tags: ['fruta', 'cítrico'],
     sentence: 'El _____ rosa tiene un sabor entre dulce y amargo.',
     opposite: '',
-    synonyms: ['toronja', 'grapefruit']
+    synonyms: ['toronja', 'grapefruit'],
+    accepted_names: ['naranja']
   },
   {
     id: 'es-food-051',
@@ -1682,7 +1698,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/pasta.webp',
-    definition: 'Alimento hecho de harina y agua, con diversas formas, muy popular en la cocina italiana.',
+    definition: 'Alimento de harina y agua con diversas formas, típico de Italia.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1703,7 +1719,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/aceite.webp',
-    definition: 'Líquido graso que se obtiene de las aceitunas o semillas, usado para cocinar.',
+    definition: 'Líquido graso que se obtiene de las olivas o semillas, usado para cocinar.',
     features: {
       category: 'food',
       function: 'cocinar, aliñar',
@@ -1716,7 +1732,8 @@ export const WORDS_ES: Word[] = [
     tags: ['básico', 'cocina'],
     sentence: 'El _____ de oliva virgen extra es el mejor para aliñar.',
     opposite: '',
-    synonyms: ['óleo']
+    synonyms: ['óleo'],
+    accepted_names: ['botella']
   },
   {
     id: 'es-food-053',
@@ -1737,7 +1754,8 @@ export const WORDS_ES: Word[] = [
     tags: ['condimento', 'básico'],
     sentence: 'Echa un chorrito de _____ en la ensalada.',
     opposite: '',
-    synonyms: []
+    synonyms: [],
+    accepted_names: ['botella']
   },
   {
     id: 'es-food-054',
@@ -1766,7 +1784,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/yogur.webp',
-    definition: 'Producto lácteo fermentado de textura cremosa, generalmente de sabor dulce o natural.',
+    definition: 'Producto lácteo fermentado, cremoso, de sabor dulce o ácido.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1884,7 +1902,8 @@ export const WORDS_ES: Word[] = [
     tags: ['repostería', 'celebración'],
     sentence: 'El _____ de chocolate tiene tres capas.',
     opposite: '',
-    synonyms: ['tarta', 'bizcocho']
+    synonyms: ['tarta', 'bizcocho'],
+    accepted_names: ['magdalena']
   },
   {
     id: 'es-food-061',
@@ -1892,7 +1911,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/pan-tostado.webp',
-    definition: 'Rebanada de pan que se ha tostado hasta quedar crujiente.',
+    definition: 'Rebanada dorada y crujiente que se come en el desayuno.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -1977,7 +1996,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/cereales.webp',
-    definition: 'Alimentos elaborados a partir de granos como trigo, avena o maíz, consumidos en el desayuno.',
+    definition: 'Alimentos hechos con granos como trigo, avena o maíz, típicos del desayuno.',
     features: {
       category: 'food',
       function: 'alimentar',
@@ -2011,7 +2030,8 @@ export const WORDS_ES: Word[] = [
     tags: ['carne', 'fiambre'],
     sentence: 'El _____ se corta en lonchas finas.',
     opposite: '',
-    synonyms: ['fiambre', 'salchicha']
+    synonyms: ['fiambre', 'salchicha'],
+    accepted_names: ['jamón']
   },
   {
     id: 'es-food-068',
@@ -2038,6 +2058,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-food-069',
     word: 'salmón',
     categories: ['food', 'animals'],
+    borderline: ['colors'],
     language: 'es',
     image_url: '/images/words/salmon.webp',
     definition: 'Pescado de carne rosada y rica en omega-3, muy apreciado.',
@@ -2166,7 +2187,7 @@ export const WORDS_ES: Word[] = [
     categories: ['food'],
     language: 'es',
     image_url: '/images/words/paella.webp',
-    definition: 'Plato de arroz con azafrán, marisco o carne, típico de Valencia.',
+    definition: 'Guiso de granos con azafrán, marisco o carne, típico de Valencia.',
     features: {
       category: 'food',
       function: 'alimentar como plato fuerte',
@@ -2179,7 +2200,8 @@ export const WORDS_ES: Word[] = [
     tags: ['arroz', 'español'],
     sentence: 'La _____ de marisco estaba riquísima.',
     opposite: '',
-    synonyms: ['arroz a la valenciana']
+    synonyms: ['arroz a la valenciana'],
+    accepted_names: ['arroz']
   },
   {
     id: 'es-food-076',
@@ -2252,6 +2274,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-001',
     word: 'mesa',
     categories: ['household'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/mesa.webp',
     definition: 'Mueble con superficie plana sostenida por patas.',
@@ -2273,6 +2296,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-002',
     word: 'silla',
     categories: ['household'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/silla.webp',
     definition: 'Asiento con respaldo para una persona.',
@@ -2393,7 +2417,8 @@ export const WORDS_ES: Word[] = [
     tags: ['habitación', 'común'],
     sentence: 'El _____ está al fondo del pasillo.',
     opposite: '',
-    synonyms: ['aseo', 'lavabo']
+    synonyms: ['aseo', 'lavabo'],
+    accepted_names: ['inodoro']
   },
   {
     id: 'es-household-008',
@@ -2498,12 +2523,14 @@ export const WORDS_ES: Word[] = [
     tags: ['mueble', 'almacenaje'],
     sentence: 'Los libros están ordenados en la _____ del salón.',
     opposite: '',
-    synonyms: ['baldas', 'librero']
+    synonyms: ['baldas', 'librero'],
+    accepted_names: ['biblioteca']
   },
   {
     id: 'es-household-013',
     word: 'nevera',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/nevera.webp',
     definition: 'Electrodoméstico que mantiene los alimentos fríos.',
@@ -2525,9 +2552,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-014',
     word: 'lavadora',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/lavadora.webp',
-    definition: 'Electrodoméstico para lavar la ropa.',
+    definition: 'Electrodoméstico que limpia la ropa con agua y jabón.',
     features: {
       category: 'household',
       function: 'lavar ropa',
@@ -2546,6 +2574,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-015',
     word: 'microondas',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/microondas.webp',
     definition: 'Electrodoméstico que calienta la comida rápidamente.',
@@ -2569,7 +2598,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/lavabo.webp',
-    definition: 'Receptáculo con agua corriente para lavarse las manos y la cara.',
+    definition: 'Pila de porcelana con grifo para asearse las manos y la cara.',
     features: {
       category: 'household',
       function: 'lavarse las manos, la cara',
@@ -2632,7 +2661,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/cortina.webp',
-    definition: 'Tela colgada que cubre ventanas o separa espacios, como en la ducha.',
+    definition: 'Tela colgada que oculta el cristal o separa espacios, como en la ducha.',
     features: {
       category: 'household',
       function: 'cubrir, separar, decorar',
@@ -2645,7 +2674,8 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'decoración'],
     sentence: 'Cierra la _____ de la ducha para no mojar el suelo.',
     opposite: '',
-    synonyms: ['visillo', 'estor']
+    synonyms: ['visillo', 'estor'],
+    accepted_names: ['ventana']
   },
   {
     id: 'es-household-020',
@@ -2687,12 +2717,13 @@ export const WORDS_ES: Word[] = [
     tags: ['medición', 'hogar'],
     sentence: 'El _____ de pared marca las tres en punto.',
     opposite: '',
-    synonyms: ['cronómetro', 'horólogo']
+    synonyms: ['cronómetro', 'horólogo'],
+    accepted_names: ['smartwatch', 'alarma']
   },
   {
     id: 'es-household-022',
     word: 'televisión',
-    categories: ['household'],
+    categories: ['household', 'technology'],
     language: 'es',
     image_url: '/images/words/television.webp',
     definition: 'Aparato electrónico que recibe y muestra imágenes en movimiento con sonido.',
@@ -2713,7 +2744,7 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-household-023',
     word: 'teléfono',
-    categories: ['household'],
+    categories: ['household', 'technology'],
     language: 'es',
     image_url: '/images/words/telefono.webp',
     definition: 'Dispositivo de comunicación que permite hablar a distancia.',
@@ -2756,6 +2787,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-025',
     word: 'ventilador',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/ventilador.webp',
     definition: 'Aparato con aspas giratorias que mueve el aire para refrescar.',
@@ -2777,9 +2809,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-026',
     word: 'aspiradora',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/aspiradora.webp',
-    definition: 'Máquina eléctrica que aspira el polvo y la suciedad del suelo.',
+    definition: 'Máquina eléctrica que recoge el polvo y la suciedad del suelo.',
     features: {
       category: 'household',
       function: 'limpiar, aspirar',
@@ -2798,6 +2831,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-027',
     word: 'escoba',
     categories: ['household'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/escoba.webp',
     definition: 'Instrumento de limpieza formado por un palo y cerdas para barrer.',
@@ -2819,9 +2853,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-028',
     word: 'fregona',
     categories: ['household'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/fregona.webp',
-    definition: 'Instrumento de limpieza con un palo y una tela para fregar suelos.',
+    definition: 'Instrumento de limpieza con un palo y una tela húmeda para el suelo.',
     features: {
       category: 'household',
       function: 'fregar, limpiar suelos',
@@ -2840,6 +2875,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-029',
     word: 'cubo',
     categories: ['household'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/cubo.webp',
     definition: 'Recipiente con asa usado para contener agua u otros líquidos.',
@@ -2863,7 +2899,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/contenedor.webp',
-    definition: 'Contenedor grande de basura situado en la calle o en espacios exteriores.',
+    definition: 'Recipiente grande de la calle para tirar la basura.',
     features: {
       category: 'household',
       function: 'recoger basura a gran escala',
@@ -2876,12 +2912,14 @@ export const WORDS_ES: Word[] = [
     tags: ['recipiente', 'exterior'],
     sentence: 'Saca la bolsa de basura al _____ de la calle.',
     opposite: '',
-    synonyms: ['contenedor de basura', 'papelera']
+    synonyms: ['contenedor de basura', 'papelera'],
+    accepted_names: ['cubo']
   },
   {
     id: 'es-household-031',
     word: 'toalla',
     categories: ['household'],
+    borderline: ['clothing'],
     language: 'es',
     image_url: '/images/words/toalla.webp',
     definition: 'Pieza de tela absorbente para secarse el cuerpo.',
@@ -2905,7 +2943,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/almohada.webp',
-    definition: 'Cojín blando que se pone en la cama para apoyar la cabeza al dormir.',
+    definition: 'Cojín blando para apoyar la cabeza al dormir.',
     features: {
       category: 'household',
       function: 'apoyar la cabeza',
@@ -2918,12 +2956,14 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'dormitorio'],
     sentence: 'Esta _____ es demasiado baja para mí.',
     opposite: '',
-    synonyms: ['cojín', 'almohadilla']
+    synonyms: ['cojín', 'almohadilla'],
+    accepted_names: ['cama']
   },
   {
     id: 'es-household-033',
     word: 'manta',
     categories: ['household'],
+    borderline: ['clothing'],
     language: 'es',
     image_url: '/images/words/manta.webp',
     definition: 'Pieza de tela gruesa y abrigada que se usa para cubrirse.',
@@ -2939,12 +2979,14 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'dormitorio'],
     sentence: 'Ponte la _____ que esta noche hace frío.',
     opposite: '',
-    synonyms: ['cobija', 'frazada']
+    synonyms: ['cobija', 'frazada'],
+    accepted_names: ['almohada']
   },
   {
     id: 'es-household-034',
     word: 'sábana',
     categories: ['household'],
+    borderline: ['clothing'],
     language: 'es',
     image_url: '/images/words/sabana.webp',
     definition: 'Tela grande que cubre el colchón de la cama.',
@@ -2960,7 +3002,8 @@ export const WORDS_ES: Word[] = [
     tags: ['textil', 'dormitorio'],
     sentence: 'Hay que cambiar las _____s de la cama.',
     opposite: '',
-    synonyms: []
+    synonyms: [],
+    accepted_names: ['manta', 'toalla']
   },
   {
     id: 'es-household-035',
@@ -3008,6 +3051,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-037',
     word: 'estufa',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/estufa.webp',
     definition: 'Aparato que produce calor para calentar una habitación o cocinar.',
@@ -3029,9 +3073,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-038',
     word: 'horno',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/horno.webp',
-    definition: 'Aparato cerrado que genera calor para cocinar alimentos.',
+    definition: 'Aparato cerrado que genera calor para asar o gratinar alimentos.',
     features: {
       category: 'household',
       function: 'cocinar, hornear',
@@ -3044,12 +3089,14 @@ export const WORDS_ES: Word[] = [
     tags: ['electrodoméstico', 'cocina'],
     sentence: 'Precalienta el _____ a 180 grados.',
     opposite: '',
-    synonyms: []
+    synonyms: [],
+    accepted_names: ['cocina']
   },
   {
     id: 'es-household-039',
     word: 'batidora',
     categories: ['household'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/batidora.webp',
     definition: 'Electrodoméstico que mezcla y bate alimentos.',
@@ -3197,6 +3244,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-household-046',
     word: 'llaves',
     categories: ['household'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/llaves.webp',
     definition: 'Objetos metálicos usados para abrir y cerrar las puertas de una casa.',
@@ -3241,7 +3289,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/timbre.webp',
-    definition: 'Dispositivo que produce un sonido para avisar cuando alguien llama a la puerta.',
+    definition: 'Dispositivo que suena para avisar de que alguien llama.',
     features: {
       category: 'household',
       function: 'avisar, llamar',
@@ -3254,7 +3302,8 @@ export const WORDS_ES: Word[] = [
     tags: ['comunicación', 'puerta'],
     sentence: 'Ha sonado el _____ , ve a abrir la puerta.',
     opposite: '',
-    synonyms: ['campanilla']
+    synonyms: ['campanilla'],
+    accepted_names: ['puerta']
   },
   {
     id: 'es-household-049',
@@ -3275,7 +3324,8 @@ export const WORDS_ES: Word[] = [
     tags: ['comunicación', 'portal'],
     sentence: 'Mira si hay cartas en el _____ de la comunidad.',
     opposite: '',
-    synonyms: ['casilla', 'apartado']
+    synonyms: ['casilla', 'apartado'],
+    accepted_names: ['león']
   },
   {
     id: 'es-household-050',
@@ -3338,7 +3388,8 @@ export const WORDS_ES: Word[] = [
     tags: ['fontanería', 'baño'],
     sentence: 'El _____ del fregadero está atascado.',
     opposite: '',
-    synonyms: ['sumidero', 'desfogue']
+    synonyms: ['sumidero', 'desfogue'],
+    accepted_names: ['inodoro', 'baldosa']
   },
   {
     id: 'es-household-053',
@@ -3367,7 +3418,7 @@ export const WORDS_ES: Word[] = [
     categories: ['household'],
     language: 'es',
     image_url: '/images/words/persiana.webp',
-    definition: 'Láminas de madera o metal que cubren la ventana.',
+    definition: 'Láminas de madera o metal que se enrollan y tapan la luz del exterior.',
     features: {
       category: 'household',
       function: 'bloquear la luz, dar privacidad',
@@ -3380,7 +3431,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ventana', 'cubierta'],
     sentence: 'Bajó la _____ para que no entrara el sol.',
     opposite: '',
-    synonyms: ['estor', 'veneciana']
+    synonyms: ['estor', 'veneciana'],
+    accepted_names: ['ventana']
   },
   {
     id: 'es-household-056',
@@ -3426,7 +3478,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Me duele la _____ después de estudiar tanto.',
     opposite: '',
-    synonyms: ['cabeza', 'cráneo']
+    synonyms: ['cabeza', 'cráneo'],
+    accepted_names: ['cabello']
   },
   {
     id: 'es-body-002',
@@ -3434,7 +3487,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/mano.webp',
-    definition: 'Extremidad del brazo con cinco dedos.',
+    definition: 'Parte final del brazo con la que se agarra y se saluda.',
     features: {
       category: 'body-parts',
       function: 'agarrar, tocar, escribir',
@@ -3447,7 +3500,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Me lavé las _____ antes de comer.',
     opposite: '',
-    synonyms: ['extremidad', 'garra']
+    synonyms: ['extremidad', 'garra'],
+    accepted_names: ['dedo', 'muñeca']
   },
   {
     id: 'es-body-003',
@@ -3455,7 +3509,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/pie.webp',
-    definition: 'Parte final de la pierna que sirve para caminar.',
+    definition: 'Extremidad inferior que sirve para caminar y mantener el equilibrio.',
     features: {
       category: 'body-parts',
       function: 'caminar, mantener el equilibrio',
@@ -3468,7 +3522,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Me quité los zapatos porque me dolía el _____.',
     opposite: '',
-    synonyms: ['extremidad', 'planta']
+    synonyms: ['extremidad', 'planta'],
+    accepted_names: ['tobillo']
   },
   {
     id: 'es-body-004',
@@ -3489,7 +3544,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'sentido', 'común'],
     sentence: 'Se frotó el _____ porque le picaba.',
     opposite: '',
-    synonyms: ['globo ocular', 'pupila']
+    synonyms: ['globo ocular', 'pupila'],
+    accepted_names: ['ceja', 'pestaña']
   },
   {
     id: 'es-body-005',
@@ -3510,7 +3566,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Abre la _____ para decir "ah".',
     opposite: '',
-    synonyms: ['labio', 'fauces']
+    synonyms: ['labio', 'fauces'],
+    accepted_names: ['lengua', 'diente']
   },
   {
     id: 'es-body-006',
@@ -3581,7 +3638,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/brazo.webp',
-    definition: 'Extremidad superior del cuerpo desde el hombro a la mano.',
+    definition: 'Extremidad superior del cuerpo que une el tronco con la mano.',
     features: {
       category: 'body-parts',
       function: 'mover, agarrar, abrazar',
@@ -3594,7 +3651,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Le dolía el _____ después de levantar las cajas.',
     opposite: '',
-    synonyms: ['extremidad superior']
+    synonyms: ['extremidad superior'],
+    accepted_names: ['muñeca', 'codo', 'hombro']
   },
   {
     id: 'es-body-010',
@@ -3615,7 +3673,8 @@ export const WORDS_ES: Word[] = [
     tags: ['cuerpo', 'común'],
     sentence: 'Se fracturó la _____ esquiando.',
     opposite: '',
-    synonyms: ['extremidad inferior']
+    synonyms: ['extremidad inferior'],
+    accepted_names: ['rodilla', 'tobillo']
   },
   {
     id: 'es-body-011',
@@ -3873,6 +3932,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-body-023',
     word: 'muñeca',
     categories: ['body-parts'],
+    borderline: ['toys'],
     language: 'es',
     image_url: '/images/words/muneca.webp',
     definition: 'Articulación que une la mano con el antebrazo.',
@@ -3917,7 +3977,7 @@ export const WORDS_ES: Word[] = [
     categories: ['body-parts'],
     language: 'es',
     image_url: '/images/words/cabello.webp',
-    definition: 'Conjunto de pelos que crecen en la cabeza humana.',
+    definition: 'Conjunto de pelos que crecen sobre el cráneo.',
     features: {
       category: 'body-parts',
       function: 'proteger, adornar',
@@ -3984,7 +4044,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/vestido.webp',
-    definition: 'Prenda de vestir de una sola pieza que cubre el cuerpo.',
+    definition: 'Ropa de una sola pieza que cubre el tronco y las piernas.',
     features: {
       category: 'clothing',
       function: 'vestir, elegante',
@@ -4018,7 +4078,8 @@ export const WORDS_ES: Word[] = [
     tags: ['calzado', 'común'],
     sentence: 'Me compré un _____ nuevo de cuero.',
     opposite: '',
-    synonyms: ['calzado', 'zapatilla']
+    synonyms: ['calzado', 'zapatilla'],
+    accepted_names: ['zapatillas']
   },
   {
     id: 'es-clothing-005',
@@ -4060,7 +4121,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ropa', 'abrigo'],
     sentence: 'Lleva una _____ de cuero muy elegante.',
     opposite: '',
-    synonyms: ['americana', 'saco']
+    synonyms: ['americana', 'saco'],
+    accepted_names: ['abrigo', 'chubasquero']
   },
   {
     id: 'es-clothing-007',
@@ -4102,7 +4164,8 @@ export const WORDS_ES: Word[] = [
     tags: ['accesorio', 'invierno'],
     sentence: 'Se enrolló la _____ alrededor del cuello.',
     opposite: '',
-    synonyms: ['chal', 'pañoleta']
+    synonyms: ['chal', 'pañoleta'],
+    accepted_names: ['pashmina', 'pañuelo']
   },
   {
     id: 'es-clothing-009',
@@ -4131,7 +4194,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/cinturon.webp',
-    definition: 'Banda de cuero o tela que se usa en la cintura.',
+    definition: 'Banda de cuero o tela con hebilla que sujeta el pantalón.',
     features: {
       category: 'clothing',
       function: 'ajustar la ropa, sostener pantalón',
@@ -4186,7 +4249,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ropa', 'invierno'],
     sentence: 'Sal con el _____ que hoy hace mucho frío.',
     opposite: '',
-    synonyms: ['gabán', 'tapado']
+    synonyms: ['gabán', 'tapado'],
+    accepted_names: ['chubasquero']
   },
   {
     id: 'es-clothing-013',
@@ -4234,6 +4298,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-clothing-015',
     word: 'bañador',
     categories: ['clothing'],
+    borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/banador.webp',
     definition: 'Prenda de vestir para nadar o estar en la playa o piscina.',
@@ -4299,7 +4364,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/gafas.webp',
-    definition: 'Accesorio con cristales que se colocan sobre los ojos para ver mejor o protegerse del sol.',
+    definition: 'Accesorio con dos cristales que se apoya en la nariz para ver mejor.',
     features: {
       category: 'clothing',
       function: 'ver, proteger del sol',
@@ -4312,7 +4377,8 @@ export const WORDS_ES: Word[] = [
     tags: ['accesorio', 'vista'],
     sentence: 'No encuentro las _____ de sol en ningún sitio.',
     opposite: '',
-    synonyms: ['anteojos', 'lentes']
+    synonyms: ['anteojos', 'lentes'],
+    accepted_names: ['gafas de sol']
   },
   {
     id: 'es-clothing-019',
@@ -4320,7 +4386,7 @@ export const WORDS_ES: Word[] = [
     categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/reloj-de-pulsera.webp',
-    definition: 'Reloj pequeño que se lleva atado a la muñeca.',
+    definition: 'Aparato pequeño con correa que se ata a la muñeca y marca las horas.',
     features: {
       category: 'clothing',
       function: 'medir el tiempo',
@@ -4333,7 +4399,8 @@ export const WORDS_ES: Word[] = [
     tags: ['accesorio', 'tiempo'],
     sentence: 'El _____ se paró porque se acabó la pila.',
     opposite: '',
-    synonyms: ['reloj']
+    synonyms: ['reloj'],
+    accepted_names: ['smartwatch']
   },
   {
     id: 'es-clothing-020',
@@ -4379,12 +4446,13 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'común'],
     sentence: 'Aparqué el _____ en el garaje del edificio.',
     opposite: '',
-    synonyms: ['automóvil', 'carro', 'auto']
+    synonyms: ['automóvil', 'carro', 'auto'],
+    accepted_names: ['taxi']
   },
   {
     id: 'es-vehicle-002',
     word: 'bicicleta',
-    categories: ['vehicles'],
+    categories: ['vehicles', 'sports'],
     language: 'es',
     image_url: '/images/words/bicicleta.webp',
     definition: 'Vehículo de dos ruedas impulsado por pedales.',
@@ -4421,7 +4489,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'público'],
     sentence: 'El _____ llega a las tres de la tarde.',
     opposite: '',
-    synonyms: ['ferrocarril', 'locomotora']
+    synonyms: ['ferrocarril', 'locomotora'],
+    accepted_names: ['metro', 'tranvía']
   },
   {
     id: 'es-vehicle-004',
@@ -4463,7 +4532,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'marítimo'],
     sentence: 'El _____ zarpa del puerto rumbo a la isla.',
     opposite: '',
-    synonyms: ['embarcación', 'nave']
+    synonyms: ['embarcación', 'nave'],
+    accepted_names: ['velero', 'catamarán', 'vela']
   },
   {
     id: 'es-vehicle-006',
@@ -4484,7 +4554,8 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'público'],
     sentence: 'Espero el _____ en la parada cada mañana.',
     opposite: '',
-    synonyms: ['bus', 'ómnibus']
+    synonyms: ['bus', 'ómnibus'],
+    accepted_names: ['autobús escolar']
   },
   {
     id: 'es-vehicle-007',
@@ -4492,7 +4563,7 @@ export const WORDS_ES: Word[] = [
     categories: ['vehicles'],
     language: 'es',
     image_url: '/images/words/moto.webp',
-    definition: 'Vehículo de dos ruedas con motor.',
+    definition: 'Vehículo de dos ruedas con manillar y sillín.',
     features: {
       category: 'vehicles',
       function: 'transporte',
@@ -4576,7 +4647,7 @@ export const WORDS_ES: Word[] = [
     categories: ['vehicles'],
     language: 'es',
     image_url: '/images/words/helicoptero.webp',
-    definition: 'Aeronave que se sostiene mediante hélices giratorias.',
+    definition: 'Aeronave que se sostiene en el aire gracias a un rotor giratorio.',
     features: {
       category: 'vehicles',
       function: 'volar verticalmente, rescate',
@@ -4595,6 +4666,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-vehicle-012',
     word: 'metro',
     categories: ['vehicles'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/metro.webp',
     definition: 'Sistema de tren urbano subterráneo.',
@@ -4610,12 +4682,14 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'público', 'urbano'],
     sentence: 'Tomo el _____ todos los días para ir al trabajo.',
     opposite: '',
-    synonyms: ['ferrocarril subterráneo', 'subterráneo']
+    synonyms: ['ferrocarril subterráneo', 'subterráneo'],
+    accepted_names: ['tranvía']
   },
   {
     id: 'es-vehicle-013',
     word: 'patinete',
     categories: ['vehicles'],
+    borderline: ['toys', 'sports'],
     language: 'es',
     image_url: '/images/words/patinete.webp',
     definition: 'Tabla con ruedas que se mueve empujando con un pie.',
@@ -4636,7 +4710,8 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-vehicle-014',
     word: 'tractor',
-    categories: ['vehicles', 'tools'],
+    categories: ['vehicles'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/tractor.webp',
     definition: 'Vehículo grande usado en el campo para trabajar la tierra.',
@@ -4658,6 +4733,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-vehicle-015',
     word: 'globo',
     categories: ['vehicles'],
+    borderline: ['toys'],
     language: 'es',
     image_url: '/images/words/globo.webp',
     definition: 'Esfera grande llena de aire caliente que vuela por el cielo.',
@@ -4720,10 +4796,10 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-vehicle-018',
     word: 'canoa',
-    categories: ['vehicles'],
+    categories: ['vehicles', 'sports'],
     language: 'es',
     image_url: '/images/words/canoa.webp',
-    definition: 'Barca pequeña y estrecha que se mueve con remos.',
+    definition: 'Barca pequeña y estrecha que se impulsa con una pala.',
     features: {
       category: 'vehicles',
       function: 'navegar en ríos y lagos',
@@ -4736,15 +4812,17 @@ export const WORDS_ES: Word[] = [
     tags: ['acuático', 'recreativo'],
     sentence: 'Remamos la _____ por el río.',
     opposite: '',
-    synonyms: ['piragua', 'barca']
+    synonyms: ['piragua', 'barca'],
+    accepted_names: ['kayak', 'remo']
   },
   {
     id: 'es-vehicle-019',
     word: 'velero',
     categories: ['vehicles'],
+    borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/velero.webp',
-    definition: 'Barco que se mueve con el viento usando velas.',
+    definition: 'Barco que navega impulsado por el viento con una lona grande.',
     features: {
       category: 'vehicles',
       function: 'navegar con el viento',
@@ -4757,7 +4835,8 @@ export const WORDS_ES: Word[] = [
     tags: ['marítimo', 'deporte'],
     sentence: 'El _____ cruzó el mar gracias al viento.',
     opposite: '',
-    synonyms: ['barco de vela', 'yate']
+    synonyms: ['barco de vela', 'yate'],
+    accepted_names: ['catamarán', 'vela']
   },
   {
     id: 'es-vehicle-020',
@@ -4809,6 +4888,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tool-002',
     word: 'clavo',
     categories: ['tools'],
+    borderline: ['food'],
     language: 'es',
     image_url: '/images/words/clavo.webp',
     definition: 'Pieza metálica puntiaguda para fijar cosas.',
@@ -4872,6 +4952,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tool-005',
     word: 'tijeras',
     categories: ['tools', 'household'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/tijeras.webp',
     definition: 'Herramienta con dos hojas afiladas que cortan al juntarse.',
@@ -4914,6 +4995,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tool-007',
     word: 'sierra',
     categories: ['tools'],
+    borderline: ['nature'],
     language: 'es',
     image_url: '/images/words/sierra.webp',
     definition: 'Herramienta con borde dentado para cortar madera.',
@@ -4977,6 +5059,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tool-010',
     word: 'pincel',
     categories: ['tools'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/pincel.webp',
     definition: 'Instrumento con cerdas para pintar con precisión.',
@@ -4992,7 +5075,8 @@ export const WORDS_ES: Word[] = [
     tags: ['herramienta', 'pintura', 'arte'],
     sentence: 'El artista mojó el _____ en la pintura azul.',
     opposite: '',
-    synonyms: ['brocha fina']
+    synonyms: ['brocha fina'],
+    accepted_names: ['brocha']
   },
   {
     id: 'es-tool-011',
@@ -5018,7 +5102,7 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-tool-012',
     word: 'cepillo',
-    categories: ['tools'],
+    categories: ['tools', 'household'],
     language: 'es',
     image_url: '/images/words/cepillo.webp',
     definition: 'Utensilio con cerdas para limpiar o peinar.',
@@ -5059,15 +5143,16 @@ export const WORDS_ES: Word[] = [
     tags: ['sanidad', 'profesión'],
     sentence: 'El _____ me recetó medicina para la tos.',
     opposite: '',
-    synonyms: ['doctor', 'galeno']
+    synonyms: ['doctor', 'galeno'],
+    accepted_names: ['enfermero']
   },
   {
     id: 'es-profession-002',
     word: 'profesor',
-    categories: ['professions'],
+    categories: ['professions', 'school'],
     language: 'es',
     image_url: '/images/words/profesor.webp',
-    definition: 'Profesional que enseña y educa a los alumnos.',
+    definition: 'Persona que enseña en una escuela a los alumnos.',
     features: {
       category: 'professions',
       function: 'enseñar, educar',
@@ -5214,7 +5299,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/electricista.webp',
-    definition: 'Profesional que instala y repara instalaciones eléctricas.',
+    definition: 'Persona que instala y repara cables, enchufes y luces.',
     features: {
       category: 'professions',
       function: 'instalar y reparar electricidad',
@@ -5256,7 +5341,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/pintor.webp',
-    definition: 'Profesional que pinta edificios o crea obras de arte.',
+    definition: 'Persona que decora paredes con brochas o hace cuadros.',
     features: {
       category: 'professions',
       function: 'pintar, decorar',
@@ -5274,10 +5359,10 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-profession-012',
     word: 'músico',
-    categories: ['professions'],
+    categories: ['professions', 'music'],
     language: 'es',
     image_url: '/images/words/musico.webp',
-    definition: 'Profesional que toca instrumentos o compone música.',
+    definition: 'Persona que toca un instrumento o compone canciones.',
     features: {
       category: 'professions',
       function: 'tocar música, componer',
@@ -5290,7 +5375,8 @@ export const WORDS_ES: Word[] = [
     tags: ['arte', 'profesión'],
     sentence: 'El _____ tocó la guitarra en el concierto.',
     opposite: '',
-    synonyms: ['intérprete', 'artista']
+    synonyms: ['intérprete', 'artista'],
+    accepted_names: ['cantante']
   },
   {
     id: 'es-profession-013',
@@ -5298,7 +5384,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/granjero.webp',
-    definition: 'Profesional que trabaja en una granja cultivando o criando animales.',
+    definition: 'Persona que vive en el campo y cuida cultivos y animales.',
     features: {
       category: 'professions',
       function: 'cultivar, criar animales',
@@ -5311,7 +5397,8 @@ export const WORDS_ES: Word[] = [
     tags: ['agricultura', 'profesión'],
     sentence: 'El _____ ordeñó las vacas al amanecer.',
     opposite: '',
-    synonyms: ['agricultor', 'campesino']
+    synonyms: ['agricultor', 'campesino'],
+    accepted_names: ['jardinero']
   },
   {
     id: 'es-profession-014',
@@ -5340,7 +5427,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/carnicero.webp',
-    definition: 'Persona que vende carne en la tienda.',
+    definition: 'Persona que corta y vende trozos de res, cerdo o pollo.',
     features: {
       category: 'professions',
       function: 'cortar y vender carne',
@@ -5361,7 +5448,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/jardinero.webp',
-    definition: 'Persona que cuida y mantiene los jardines.',
+    definition: 'Persona que cuida las plantas y el césped de un parque.',
     features: {
       category: 'professions',
       function: 'cuidar plantas y jardines',
@@ -5382,7 +5469,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/taxista.webp',
-    definition: 'Persona que conduce un taxi para transportar pasajeros.',
+    definition: 'Persona que conduce un automóvil con tarifa para llevar pasajeros.',
     features: {
       category: 'professions',
       function: 'transportar personas en taxi',
@@ -5395,15 +5482,16 @@ export const WORDS_ES: Word[] = [
     tags: ['transporte', 'profesión'],
     sentence: 'El _____ me llevó al aeropuerto.',
     opposite: '',
-    synonyms: ['conductor de taxi', 'chofer']
+    synonyms: ['conductor de taxi', 'chofer'],
+    accepted_names: ['taxi', 'coche']
   },
   {
     id: 'es-profession-018',
     word: 'cantante',
-    categories: ['professions'],
+    categories: ['professions', 'music'],
     language: 'es',
     image_url: '/images/words/cantante.webp',
-    definition: 'Persona que canta canciones como profesión.',
+    definition: 'Artista que interpreta canciones con su voz.',
     features: {
       category: 'professions',
       function: 'cantar, entretener con música',
@@ -5487,7 +5575,7 @@ export const WORDS_ES: Word[] = [
     categories: ['professions'],
     language: 'es',
     image_url: '/images/words/veterinario.webp',
-    definition: 'Médico que cura a los animales.',
+    definition: 'Persona que cura y cuida a los animales enfermos.',
     features: {
       category: 'professions',
       function: 'curar animales, cuidar su salud',
@@ -5500,7 +5588,8 @@ export const WORDS_ES: Word[] = [
     tags: ['sanidad', 'animales'],
     sentence: 'El _____ curó a mi perro de la herida.',
     opposite: '',
-    synonyms: ['médico veterinario']
+    synonyms: ['médico veterinario'],
+    accepted_names: ['médico']
   },
 
   // ==========================================
@@ -5525,7 +5614,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'primario', 'común'],
     sentence: 'La señal de stop es de color _____.',
     opposite: '',
-    synonyms: ['bermejo', 'colorado']
+    synonyms: ['bermejo', 'colorado'],
+    accepted_names: ['fresa']
   },
   {
     id: 'es-color-002',
@@ -5554,7 +5644,7 @@ export const WORDS_ES: Word[] = [
     categories: ['colors'],
     language: 'es',
     image_url: '/images/words/verde.webp',
-    definition: 'Color de la hierba y las hojas de los árboles.',
+    definition: 'Color de las hojas en primavera.',
     features: {
       category: 'colors',
       function: 'describir objetos',
@@ -5567,7 +5657,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'Las hojas de los árboles son de color _____.',
     opposite: '',
-    synonyms: ['esmeralda']
+    synonyms: ['esmeralda'],
+    accepted_names: ['césped', 'hierba']
   },
   {
     id: 'es-color-004',
@@ -5588,7 +5679,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'primario', 'común'],
     sentence: 'El sol brilla con un color _____ intenso.',
     opposite: '',
-    synonyms: ['gualdo', 'amarillo canario']
+    synonyms: ['gualdo', 'amarillo canario'],
+    accepted_names: ['flor']
   },
   {
     id: 'es-color-005',
@@ -5609,7 +5701,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'El gato negro es de color _____.',
     opposite: 'blanco',
-    synonyms: ['oscuro', 'negrura']
+    synonyms: ['oscuro', 'negrura'],
+    accepted_names: ['gato']
   },
   {
     id: 'es-color-006',
@@ -5630,12 +5723,14 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'La nieve cae _____ del cielo.',
     opposite: 'negro',
-    synonyms: ['pálido']
+    synonyms: ['pálido'],
+    accepted_names: ['ballena', 'delfín']
   },
   {
     id: 'es-color-007',
     word: 'naranja',
     categories: ['colors'],
+    borderline: ['nature'],
     language: 'es',
     image_url: '/images/words/naranja_color.webp',
     definition: 'Color entre amarillo y rojo, como la fruta del mismo nombre.',
@@ -5672,12 +5767,14 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'La berenjena tiene un color _____ oscuro.',
     opposite: '',
-    synonyms: ['violeta', 'púrpura']
+    synonyms: ['violeta', 'púrpura'],
+    accepted_names: ['flor']
   },
   {
     id: 'es-color-009',
     word: 'rosa',
     categories: ['colors'],
+    borderline: ['nature'],
     language: 'es',
     image_url: '/images/words/rosa.webp',
     definition: 'Color suave mezcla de rojo y blanco.',
@@ -5714,7 +5811,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'El tronco del árbol es de color _____.',
     opposite: '',
-    synonyms: ['castaño']
+    synonyms: ['castaño'],
+    accepted_names: ['café']
   },
   {
     id: 'es-color-011',
@@ -5735,7 +5833,8 @@ export const WORDS_ES: Word[] = [
     tags: ['color', 'común'],
     sentence: 'El cielo está _____ hoy, parece que va a llover.',
     opposite: '',
-    synonyms: ['grisáceo']
+    synonyms: ['grisáceo'],
+    accepted_names: ['perro']
   },
 
   // ==========================================
@@ -5759,6 +5858,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica', 'común'],
     sentence: 'Vamos a _____ en el restaurante nuevo.',
+    action: { who: 'El niño', what: 'una manzana', avoid: ['es-action-028', 'es-action-018'] },
     opposite: '',
     synonyms: ['ingerir', 'alimentarse']
   },
@@ -5780,6 +5880,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica', 'común'],
     sentence: 'Tengo sed, quiero _____ un vaso de agua.',
+    action: { who: 'La mujer', what: 'un vaso de agua' },
     opposite: '',
     synonyms: ['tomar', 'ingerir']
   },
@@ -5801,6 +5902,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica', 'común'],
     sentence: 'Necesito _____ ocho horas para descansar bien.',
+    action: { who: 'El hombre', what: 'ocho horas' },
     opposite: 'despertar',
     synonyms: ['descansar', 'dormitar']
   },
@@ -5822,6 +5924,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'deporte'],
     sentence: 'Me gusta _____ por el parque por las mañanas.',
+    action: { who: 'El atleta', what: 'una maratón' },
     opposite: '',
     synonyms: ['trotar', 'sprintar']
   },
@@ -5843,6 +5946,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'básica'],
     sentence: 'Me gusta _____ por la playa al atardecer.',
+    action: { who: 'La pareja', what: 'por el parque', avoid: ['es-action-004'] },
     opposite: '',
     synonyms: ['pasear', 'andar']
   },
@@ -5864,8 +5968,10 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'comunicación', 'común'],
     sentence: 'Necesito _____ contigo sobre un asunto importante.',
+    action: { who: 'Dos amigos', what: 'por teléfono' },
     opposite: 'callar',
-    synonyms: ['decir', 'conversar']
+    synonyms: ['decir', 'conversar'],
+    accepted_names: ['cantar']
   },
   {
     id: 'es-action-007',
@@ -5885,6 +5991,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'intelectual', 'común'],
     sentence: 'Me gusta _____ antes de ir a dormir.',
+    action: { who: 'La estudiante', what: 'un libro' },
     opposite: '',
     synonyms: ['ojear', 'devorar']
   },
@@ -5894,7 +6001,7 @@ export const WORDS_ES: Word[] = [
     categories: ['actions'],
     language: 'es',
     image_url: '/images/words/escribir.webp',
-    definition: 'Acción de plasmar ideas en un medio escrito.',
+    definition: 'Acción de trazar letras con lápiz o bolígrafo.',
     features: {
       category: 'actions',
       function: 'plasmar ideas por escrito',
@@ -5906,6 +6013,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ['acción', 'intelectual', 'común'],
     sentence: 'Tengo que _____ una carta para mi abuela.',
+    action: { who: 'El hombre', what: 'una carta', avoid: ['es-action-007'] },
     opposite: '',
     synonyms: ['redactar', 'anotar']
   },
@@ -5927,6 +6035,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ['acción', 'doméstica'],
     sentence: 'Voy a _____ una sopa de verduras para la cena.',
+    action: { who: 'La cocinera', what: 'una sopa', avoid: ['es-action-001'] },
     opposite: '',
     synonyms: ['guisar', 'preparar']
   },
@@ -5948,6 +6057,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ['acción', 'doméstica', 'común'],
     sentence: 'Tengo que _____ la casa antes de que lleguen los invitados.',
+    action: { who: 'El señor', what: 'el suelo' },
     opposite: 'ensuciar',
     synonyms: ['fregar', 'asear']
   },
@@ -5969,6 +6079,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'arte'],
     sentence: 'Le gusta _____ en la ducha cada mañana.',
+    action: { who: 'La cantante', what: 'una canción' },
     opposite: '',
     synonyms: ['entonar', 'vocalizar']
   },
@@ -5990,6 +6101,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'arte'],
     sentence: 'Me encanta _____ salsa los sábados por la noche.',
+    action: { who: 'La pareja', what: 'un vals' },
     opposite: '',
     synonyms: ['danzar']
   },
@@ -6011,6 +6123,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'deporte'],
     sentence: 'Aprendí a _____ cuando tenía cinco años.',
+    action: { who: 'El nadador', what: 'en la piscina' },
     opposite: '',
     synonyms: ['flotar', 'bañarse']
   },
@@ -6032,6 +6145,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'movimiento'],
     sentence: 'Los pájaros _____ sobre los árboles.',
+    action: { who: 'El pájaro', what: 'sobre el mar' },
     opposite: '',
     synonyms: ['planear', 'surcar']
   },
@@ -6053,6 +6167,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ['acción', 'creación'],
     sentence: 'Van a _____ un nuevo edificio en la esquina.',
+    action: { who: 'El albañil', what: 'una pared' },
     opposite: 'destruir',
     synonyms: ['edificar', 'fabricar']
   },
@@ -6074,6 +6189,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'arte'],
     sentence: 'Va a _____ las paredes del dormitorio de azul.',
+    action: { who: 'El pintor', what: 'una pared' },
     opposite: '',
     synonyms: ['colorear', 'decorar']
   },
@@ -6095,6 +6211,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'sensorial', 'común'],
     sentence: 'Aprende a _____ la guitarra con paciencia.',
+    action: { who: 'El músico', what: 'la guitarra' },
     opposite: '',
     synonyms: ['palpar', 'interpretar']
   },
@@ -6116,6 +6233,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'común'],
     sentence: 'Voy a _____ el pastel en ocho trozos.',
+    action: { who: 'La abuela', what: 'el pan', avoid: ['es-action-001'] },
     opposite: 'unir',
     synonyms: ['dividir', 'seccionar']
   },
@@ -6137,6 +6255,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'afecto'],
     sentence: 'La madre _____ a su hijo cuando llega a casa.',
+    action: { who: 'La madre', what: 'a su hijo', avoid: ['es-action-020'] },
     opposite: '',
     synonyms: ['estrechar', 'ceñir']
   },
@@ -6158,8 +6277,10 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'afecto'],
     sentence: 'El padre _____ a su hija en la frente.',
+    action: { who: 'Los novios', what: 'en los labios' },
     opposite: '',
-    synonyms: ['dar un beso']
+    synonyms: ['dar un beso'],
+    accepted_names: ['abrazar']
   },
   {
     id: 'es-action-021',
@@ -6179,6 +6300,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'emoción'],
     sentence: 'El niño empezó a _____ cuando se cayó.',
+    action: { who: 'La mujer', what: 'de tristeza' },
     opposite: '',
     synonyms: ['sollozar', 'lamentar']
   },
@@ -6200,6 +6322,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'emoción'],
     sentence: 'Los amigos se _____n con las anécdotas del viaje.',
+    action: { who: 'La mujer', what: 'de una broma', avoid: ['es-action-006'] },
     opposite: '',
     synonyms: ['carcajearse', 'reírse']
   },
@@ -6221,8 +6344,10 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'mental'],
     sentence: 'Necesito un momento para _____ antes de decidir.',
+    action: { who: 'La mujer', what: 'en una solución' },
     opposite: '',
-    synonyms: ['reflexionar', 'cavilar']
+    synonyms: ['reflexionar', 'cavilar'],
+    accepted_names: ['recordar']
   },
   {
     id: 'es-action-024',
@@ -6242,8 +6367,10 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'mental'],
     sentence: 'No puedo _____ dónde dejé las llaves.',
+    action: { who: 'La mujer', what: 'un álbum de fotos', avoid: ['es-action-007'] },
     opposite: '',
-    synonyms: ['memorizar', 'evocar']
+    synonyms: ['memorizar', 'evocar'],
+    accepted_names: ['leer']
   },
 
   {
@@ -6264,8 +6391,10 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'educación'],
     sentence: 'Los niños _____n nuevos vocablos cada día.',
+    action: { who: 'La estudiante', what: 'una lección', avoid: ['es-action-027'] },
     opposite: '',
-    synonyms: ['estudiar', 'asimilar']
+    synonyms: ['estudiar', 'asimilar'],
+    accepted_names: ['leer', 'escribir', 'enseñar']
   },
   {
     id: 'es-action-027',
@@ -6285,8 +6414,10 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'educación'],
     sentence: 'La profesora _____ matemáticas con mucha paciencia.',
+    action: { who: 'La profesora', what: 'matemáticas', avoid: ['es-action-026'] },
     opposite: '',
-    synonyms: ['instruir', 'educar']
+    synonyms: ['instruir', 'educar'],
+    accepted_names: ['leer']
   },
   {
     id: 'es-action-028',
@@ -6306,6 +6437,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'comercio'],
     sentence: 'Voy a _____ pan en la panadería.',
+    action: { who: 'La clienta', what: 'una camisa' },
     opposite: '',
     synonyms: ['adquirir', 'procurar']
   },
@@ -6329,6 +6461,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'movimiento'],
     sentence: 'No olvides _____ la puerta con llave al salir.',
+    action: { who: 'La mujer', what: 'la puerta' },
     opposite: 'abrir',
     synonyms: ['clausurar', 'asegurar']
   },
@@ -6350,6 +6483,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ['acción', 'tecnología'],
     sentence: '_____ la luz del salón que está oscuro.',
+    action: { who: 'El hombre', what: 'la luz' },
     opposite: 'apagar',
     synonyms: ['activar', 'conectar']
   },
@@ -6361,7 +6495,7 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-place-001',
     word: 'casa',
-    categories: ['places'],
+    categories: ['places', 'household'],
     language: 'es',
     image_url: '/images/words/casa.webp',
     definition: 'Edificio donde viven las personas.',
@@ -6404,6 +6538,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-place-004',
     word: 'parque',
     categories: ['places'],
+    borderline: ['nature'],
     language: 'es',
     image_url: '/images/words/parque.webp',
     definition: 'Espacio verde público para el recreo.',
@@ -6427,7 +6562,7 @@ export const WORDS_ES: Word[] = [
     categories: ['nature', 'places'],
     language: 'es',
     image_url: '/images/words/playa.webp',
-    definition: 'Orilla del mar cubierta de arena.',
+    definition: 'Franja de tierra junto a las olas donde la gente se baña.',
     features: {
       category: 'nature',
       function: 'recreo, bañarse',
@@ -6440,7 +6575,8 @@ export const WORDS_ES: Word[] = [
     tags: ['naturaleza', 'costa'],
     sentence: 'Pasamos el día en la _____ tomando el sol.',
     opposite: '',
-    synonyms: ['costa', 'litoral']
+    synonyms: ['costa', 'litoral'],
+    accepted_names: ['mar', 'arena']
   },
   {
     id: 'es-place-006',
@@ -6461,7 +6597,8 @@ export const WORDS_ES: Word[] = [
     tags: ['naturaleza', 'geografía'],
     sentence: 'Subimos a la _____ y disfrutamos de las vistas.',
     opposite: '',
-    synonyms: ['cerro', 'serra', 'pico']
+    synonyms: ['cerro', 'serra', 'pico'],
+    accepted_names: ['volcán']
   },
   {
     id: 'es-place-007',
@@ -6509,6 +6646,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-place-009',
     word: 'biblioteca',
     categories: ['places'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/biblioteca.webp',
     definition: 'Lugar donde se guardan libros para consulta o préstamo.',
@@ -6629,7 +6767,8 @@ export const WORDS_ES: Word[] = [
     tags: ['vía', 'común'],
     sentence: 'Camina por la _____ hasta llegar a la plaza.',
     opposite: '',
-    synonyms: ['avenida', 'bulevar']
+    synonyms: ['avenida', 'bulevar'],
+    accepted_names: ['pueblo']
   },
   {
     id: 'es-place-015',
@@ -6734,7 +6873,8 @@ export const WORDS_ES: Word[] = [
     tags: ['entretenimiento', 'cultura'],
     sentence: 'La obra de _____ empieza a las ocho.',
     opposite: '',
-    synonyms: ['auditorio', 'escenario']
+    synonyms: ['auditorio', 'escenario'],
+    accepted_names: ['cine']
   },
   {
     id: 'es-place-021',
@@ -6776,7 +6916,8 @@ export const WORDS_ES: Word[] = [
     tags: ['urbano', 'residencial'],
     sentence: 'Mi _____ es tranquilo y tiene muchos árboles.',
     opposite: '',
-    synonyms: ['zona', 'distrito']
+    synonyms: ['zona', 'distrito'],
+    accepted_names: ['pueblo', 'calle']
   },
   {
     id: 'es-place-023',
@@ -6797,7 +6938,8 @@ export const WORDS_ES: Word[] = [
     tags: ['rural', 'población'],
     sentence: 'Mis abuelos viven en un _____ pequeño.',
     opposite: '',
-    synonyms: ['aldea', 'villa']
+    synonyms: ['aldea', 'villa'],
+    accepted_names: ['casa']
   },
 
   // ==========================================
@@ -6885,7 +7027,8 @@ export const WORDS_ES: Word[] = [
     tags: ['emoción', 'negativa'],
     sentence: 'El niño estaba _____ por la tormenta.',
     opposite: '',
-    synonyms: ['atemorizado', 'asustadizo']
+    synonyms: ['atemorizado', 'asustadizo'],
+    accepted_names: ['temeroso', 'nervioso', 'sorprendido']
   },
   {
     id: 'es-emotion-005',
@@ -6927,7 +7070,8 @@ export const WORDS_ES: Word[] = [
     tags: ['estado', 'común'],
     sentence: 'Después de correr estoy muy _____.',
     opposite: 'descansado',
-    synonyms: ['agotado', 'fatigado']
+    synonyms: ['agotado', 'fatigado'],
+    accepted_names: ['aburrido']
   },
   {
     id: 'es-emotion-007',
@@ -6993,7 +7137,8 @@ export const WORDS_ES: Word[] = [
     tags: ['planta', 'común'],
     sentence: 'El _____ da sombra en el jardín durante el verano.',
     opposite: '',
-    synonyms: ['planta', 'arbusto']
+    synonyms: ['planta', 'arbusto'],
+    accepted_names: ['brisa', 'viento']
   },
   {
     id: 'es-nature-002',
@@ -7019,10 +7164,10 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-nature-003',
     word: 'sol',
-    categories: ['nature'],
+    categories: ['nature', 'weather'],
     language: 'es',
     image_url: '/images/words/sol.webp',
-    definition: 'Estrella que ilumina y calienta la Tierra.',
+    definition: 'Astro brillante que ilumina y da calor a la Tierra.',
     features: {
       category: 'nature',
       function: 'iluminar, calentar',
@@ -7035,7 +7180,8 @@ export const WORDS_ES: Word[] = [
     tags: ['astro', 'común'],
     sentence: 'El _____ brilla intensamente en verano.',
     opposite: '',
-    synonyms: ['astro rey']
+    synonyms: ['astro rey'],
+    accepted_names: ['estrella', 'crepúsculo', 'calima', 'niebla']
   },
   {
     id: 'es-nature-004',
@@ -7119,7 +7265,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'invierno'],
     sentence: 'La _____ cubre las montañas de blanco en invierno.',
     opposite: '',
-    synonyms: ['copo', 'mantillo']
+    synonyms: ['copo', 'mantillo'],
+    accepted_names: ['ventisca', 'escarcha', 'alud', 'frío', 'tren']
   },
   {
     id: 'es-nature-008',
@@ -7190,7 +7337,7 @@ export const WORDS_ES: Word[] = [
     categories: ['nature', 'places'],
     language: 'es',
     image_url: '/images/words/bosque.webp',
-    definition: 'Extensión de terreno cubierta de árboles.',
+    definition: 'Terreno extenso con muchos troncos y copas frondosas.',
     features: {
       category: 'nature',
       function: 'hábitat de animales, producir oxígeno',
@@ -7203,7 +7350,8 @@ export const WORDS_ES: Word[] = [
     tags: ['ecosistema', 'común'],
     sentence: 'Paseamos por el _____ disfrutando de la naturaleza.',
     opposite: '',
-    synonyms: ['selva', 'fronda']
+    synonyms: ['selva', 'fronda'],
+    accepted_names: ['árbol', 'humedad', 'llovizna']
   },
   {
     id: 'es-nature-012',
@@ -7224,7 +7372,8 @@ export const WORDS_ES: Word[] = [
     tags: ['mineral', 'común'],
     sentence: 'Encontré una _____ redonda y lisa en el río.',
     opposite: '',
-    synonyms: ['roca', 'guijarro']
+    synonyms: ['roca', 'guijarro'],
+    accepted_names: ['montaña']
   },
   {
     id: 'es-nature-013',
@@ -7266,7 +7415,8 @@ export const WORDS_ES: Word[] = [
     tags: ['planta', 'jardín'],
     sentence: 'El _____ del parque está muy verde y cuidado.',
     opposite: '',
-    synonyms: ['hierba', 'pasto']
+    synonyms: ['hierba', 'pasto'],
+    accepted_names: ['parque']
   },
   {
     id: 'es-nature-015',
@@ -7308,7 +7458,8 @@ export const WORDS_ES: Word[] = [
     tags: ['geología', 'fenómeno'],
     sentence: 'El _____ entró en erupción y cubrió el cielo de ceniza.',
     opposite: '',
-    synonyms: ['cráter', 'montaña de fuego']
+    synonyms: ['cráter', 'montaña de fuego'],
+    accepted_names: ['isla']
   },
   {
     id: 'es-nature-017',
@@ -7350,12 +7501,13 @@ export const WORDS_ES: Word[] = [
     tags: ['ecosistema', 'paisaje'],
     sentence: 'El _____ del Sahara es el más grande del mundo.',
     opposite: '',
-    synonyms: ['yermo', 'páramo']
+    synonyms: ['yermo', 'páramo'],
+    accepted_names: ['arena', 'sequía', 'calima']
   },
   {
     id: 'es-nature-019',
     word: 'isla',
-    categories: ['places'],
+    categories: ['places', 'nature'],
     language: 'es',
     image_url: '/images/words/isla.webp',
     definition: 'Porción de tierra rodeada de agua por todas partes.',
@@ -7397,10 +7549,10 @@ export const WORDS_ES: Word[] = [
   {
     id: 'es-nature-021',
     word: 'archipiélago',
-    categories: ['places'],
+    categories: ['places', 'nature'],
     language: 'es',
     image_url: '/images/words/archipielago.webp',
-    definition: 'Grupo de islas cercanas entre sí.',
+    definition: 'Conjunto de tierras rodeadas de agua y próximas entre sí.',
     features: {
       category: 'places',
       function: 'territorio natural',
@@ -7413,12 +7565,14 @@ export const WORDS_ES: Word[] = [
     tags: ['geografía', 'paisaje'],
     sentence: 'Las Baleares son un _____ en el Mediterráneo.',
     opposite: '',
-    synonyms: ['cadena de islas', 'grupo de islas']
+    synonyms: ['cadena de islas', 'grupo de islas'],
+    accepted_names: ['isla']
   },
   {
     id: 'es-nature-022',
     word: 'aurora',
     categories: ['nature'],
+    borderline: ['weather'],
     language: 'es',
     image_url: '/images/words/aurora.webp',
     definition: 'Luz brillante que aparece en el cielo cerca de los polos.',
@@ -7440,6 +7594,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-nature-023',
     word: 'cometa',
     categories: ['nature'],
+    borderline: ['toys', 'weather'],
     language: 'es',
     image_url: '/images/words/cometa.webp',
     definition: 'Cuerpo celeste que brilla y tiene una cola de luz.',
@@ -7461,9 +7616,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-nature-024',
     word: 'eclipse',
     categories: ['nature'],
+    borderline: ['weather'],
     language: 'es',
     image_url: '/images/words/eclipse.webp',
-    definition: 'Cuando la luna tapa el sol o la tierra tapa la luna.',
+    definition: 'Fenómeno en que un astro tapa la luz de otro.',
     features: {
       category: 'nature',
       function: 'evento natural',
@@ -7476,7 +7632,8 @@ export const WORDS_ES: Word[] = [
     tags: ['astronomía', 'fenómeno'],
     sentence: 'El _____ de sol oscureció el cielo a mediodía.',
     opposite: '',
-    synonyms: ['ocultación', 'sombra celestial']
+    synonyms: ['ocultación', 'sombra celestial'],
+    accepted_names: ['sol', 'luna']
   },
 
   // ==========================================
@@ -7501,7 +7658,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'Mi _____ cocina la mejor sopa del mundo.',
     opposite: '',
-    synonyms: ['mamá', 'progenitora']
+    synonyms: ['mamá', 'progenitora'],
+    accepted_names: ['esposa', 'bebé']
   },
   {
     id: 'es-family-002',
@@ -7522,7 +7680,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'Mi _____ me enseñó a montar en bicicleta.',
     opposite: '',
-    synonyms: ['papá', 'progenitor']
+    synonyms: ['papá', 'progenitor'],
+    accepted_names: ['esposo', 'bebé']
   },
   {
     id: 'es-family-003',
@@ -7543,7 +7702,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'El _____ mayor ayuda a cuidar a sus hermanos.',
     opposite: '',
-    synonyms: ['vástago', 'descendiente']
+    synonyms: ['vástago', 'descendiente'],
+    accepted_names: ['hermano', 'bebé']
   },
   {
     id: 'es-family-004',
@@ -7564,7 +7724,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'común'],
     sentence: 'Su _____ estudia medicina en la universidad.',
     opposite: '',
-    synonyms: ['vástaga', 'descendiente']
+    synonyms: ['vástaga', 'descendiente'],
+    accepted_names: ['hermana', 'bebé', 'madre', 'abuela']
   },
   {
     id: 'es-family-005',
@@ -7659,7 +7820,7 @@ export const WORDS_ES: Word[] = [
     categories: ['family'],
     language: 'es',
     image_url: '/images/words/esposo.webp',
-    definition: 'Hombre casado respecto de su esposa.',
+    definition: 'Hombre unido en matrimonio a una mujer.',
     features: {
       category: 'family',
       function: 'compañero de matrimonio',
@@ -7672,7 +7833,8 @@ export const WORDS_ES: Word[] = [
     tags: ['familia', 'pareja'],
     sentence: 'Su _____ trabaja como ingeniero.',
     opposite: '',
-    synonyms: ['marido', 'cónyuge']
+    synonyms: ['marido', 'cónyuge'],
+    accepted_names: ['esposa']
   },
   {
     id: 'es-family-013',
@@ -7680,7 +7842,7 @@ export const WORDS_ES: Word[] = [
     categories: ['family'],
     language: 'es',
     image_url: '/images/words/esposa.webp',
-    definition: 'Mujer casada respecto de su esposo.',
+    definition: 'Mujer unida en matrimonio a un hombre.',
     features: {
       category: 'family',
       function: 'compañera de matrimonio',
@@ -7726,7 +7888,7 @@ export const WORDS_ES: Word[] = [
     categories: ['weather'],
     language: 'es',
     image_url: '/images/words/tormenta.webp',
-    definition: 'Fenómeno atmosférico violento con lluvia, viento y rayos.',
+    definition: 'Fenómeno violento del cielo, con rayos, viento fuerte y agua.',
     features: {
       category: 'weather',
       function: 'descarga eléctrica, lluvia intensa',
@@ -7739,7 +7901,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'severo'],
     sentence: 'La _____ dejó sin luz a todo el barrio.',
     opposite: '',
-    synonyms: ['tempestad', 'borrasca']
+    synonyms: ['tempestad', 'borrasca'],
+    accepted_names: ['lluvia', 'chubasco', 'relámpago', 'trueno']
   },
   {
     id: 'es-weather-002',
@@ -7760,7 +7923,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología'],
     sentence: 'Esta mañana había mucha _____ y no se veía nada.',
     opposite: '',
-    synonyms: ['neblina', 'bruma']
+    synonyms: ['neblina', 'bruma'],
+    accepted_names: ['calima', 'humedad', 'llovizna']
   },
   {
     id: 'es-weather-003',
@@ -7768,7 +7932,7 @@ export const WORDS_ES: Word[] = [
     categories: ['weather'],
     language: 'es',
     image_url: '/images/words/arcoiris.webp',
-    definition: 'Arco de colores que aparece en el cielo tras la lluvia.',
+    definition: 'Franja curva de colores que aparece en el cielo después de la lluvia.',
     features: {
       category: 'weather',
       function: 'decoración del cielo',
@@ -7823,7 +7987,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'temperatura', 'común'],
     sentence: 'En invierno hace mucho _____ y necesitamos abrigo.',
     opposite: 'calor',
-    synonyms: ['gelidez', 'hielo']
+    synonyms: ['gelidez', 'hielo'],
+    accepted_names: ['escarcha']
   },
   {
     id: 'es-weather-006',
@@ -7844,7 +8009,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'severo'],
     sentence: 'Cayó _____ del tamaño de pelotas de golf.',
     opposite: '',
-    synonyms: ['pedrisco']
+    synonyms: ['pedrisco'],
+    accepted_names: ['lluvia']
   },
   {
     id: 'es-weather-007',
@@ -7886,7 +8052,8 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología', 'tormenta'],
     sentence: 'El _____ iluminó todo el cielo por un instante.',
     opposite: '',
-    synonyms: ['rayo', 'fulgor']
+    synonyms: ['rayo', 'fulgor'],
+    accepted_names: ['trueno']
   },
   {
     id: 'es-weather-009',
@@ -7928,37 +8095,10 @@ export const WORDS_ES: Word[] = [
     tags: ['meteorología'],
     sentence: 'Hoy hay mucha _____ y se siente pegajoso.',
     opposite: '',
-    synonyms: ['vapor', 'mojadura']
+    synonyms: ['vapor', 'mojadura'],
+    accepted_names: ['rocío']
   }
 ,
-
-{
-  id: 'es-emotions-010',
-    word: 'enfadado',
-    categories: ['emotions'],
-    language: 'es',
-    image_url: '/images/words/enfadado.webp',
-    has_image: true,
-    definition: 'Que siente enfado, furia o irritación ante algo.',
-  features: {
-    category: 'emotions',
-    function: 'Expresa enfado o molestia ante una situación injusta.',
-    location: 'Se siente en el cuerpo y la mente.',
-    properties: 'Es una emoción intensa, desagradable y activa.',
-    associations: 'furia, rabia, ira, gritar, puño',
-  },
-  phonetic: {
-    first_sound: '/e/',
-    syllables: 4,
-    rhyming_word: 'cruzado',
-    first_phonemes: '/eno/',
-  },
-  difficulty: 1,
-  tags: ['emociones', 'negativo', 'básico', 'estado de ánimo', 'frecuente'],
-  sentence: 'Está muy _____ porque lo criticaron sin razón.',
-  opposite: 'tranquilo',
-  synonyms: ['furioso', 'irritado', 'indignado'],
-},
 
 {
   id: 'es-emotions-018',
@@ -7986,6 +8126,7 @@ export const WORDS_ES: Word[] = [
   sentence: 'El niño está _____ porque no tiene nada que hacer.',
   opposite: 'divertido',
   synonyms: ['tedioso', 'fastidiado', 'hastiado'],
+  accepted_names: ['triste'],
 },
 
 {
@@ -8042,16 +8183,18 @@ export const WORDS_ES: Word[] = [
   sentence: 'El perro estaba _____ por la tormenta fuerte.',
   opposite: 'valiente',
   synonyms: ['asustadizo', 'miedoso', 'apocado'],
+  accepted_names: ['sorprendido', 'nervioso'],
 },
 
 {
     id: 'es-family-034',
     word: 'gemelo',
-    categories: ["family"],
+    categories: ['family'],
+    borderline: ['body-parts', 'clothing'],
     language: 'es',
     image_url: '/images/words/gemelo.webp',
     has_image: true,
-    definition: 'Hermano nacido del mismo parto que otro',
+    definition: 'Cada uno de dos niños nacidos en el mismo parto.',
     features: {
       category: 'family',
       function: 'Es un hermano del mismo parto',
@@ -8063,8 +8206,9 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["familia", "parientes", "nacimientos"],
     sentence: 'Mi _____ y yo somos exactamente iguales.',
-    opposite: 'gemela',
+    opposite: '',
     synonyms: ["mellizo"],
+    accepted_names: ['hermano', 'bebé'],
   },
 
 {
@@ -8094,10 +8238,11 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-015',
     word: 'lima',
     categories: ["tools"],
+    borderline: ['food'],
     language: 'es',
     image_url: '/images/words/lima.webp',
     has_image: true,
-    definition: 'Herramienta de metal con rugosidad para limar o pulir',
+    definition: 'Herramienta estrecha de metal áspero para desgastar superficies.',
     features: {
       category: 'tools',
       function: 'Pule, alisa o desgasta superficies duras',
@@ -8117,6 +8262,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-016',
     word: 'escuadra',
     categories: ["tools"],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/escuadra.webp',
     has_image: true,
@@ -8255,6 +8401,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-022',
     word: 'bisagra',
     categories: ["tools"],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/bisagra.webp',
     has_image: true,
@@ -8278,6 +8425,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-023',
     word: 'candado',
     categories: ["tools"],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/candado.webp',
     has_image: true,
@@ -8293,7 +8441,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["herramientas", "seguridad", "ferreter\u00eda"],
     sentence: 'Puse un _____ en la puerta del jardín para mayor seguridad.',
-    opposite: 'llave',
+    opposite: '',
     synonyms: ["cerradura port\u00e1til"],
   },
 
@@ -8301,10 +8449,11 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-026',
     word: 'cinta métrica',
     categories: ["tools"],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/cinta-metrica.webp',
     has_image: true,
-    definition: 'Cinta flexible con marcas de medición que se enrolla automáticamente',
+    definition: 'Tira flexible con marcas y números que se enrolla en su carcasa.',
     features: {
       category: 'tools',
       function: 'Mide longitudes de forma flexible',
@@ -8324,6 +8473,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-027',
     word: 'carretilla',
     categories: ["tools"],
+    borderline: ['vehicles'],
     language: 'es',
     image_url: '/images/words/carretilla.webp',
     has_image: true,
@@ -8393,6 +8543,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-tools-030',
     word: 'soldador',
     categories: ["tools"],
+    borderline: ['professions'],
     language: 'es',
     image_url: '/images/words/soldador.webp',
     has_image: true,
@@ -8454,8 +8605,9 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["clima", "fr\u00edo", "invierno"],
     sentence: 'Esta mañana había _____ en el parabrisas del coche.',
-    opposite: 'deshielo',
+    opposite: '',
     synonyms: ["hielo cristalino", "congelaci\u00f3n"],
+    accepted_names: ['rocío'],
   },
 
 {
@@ -8477,7 +8629,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["clima", "nieve", "tormenta"],
     sentence: 'La _____ de ayer dejó medio metro de nieve en la calle.',
-    opposite: 'brisa',
+    opposite: '',
     synonyms: ["tormenta de nieve", "nevasca"],
   },
 
@@ -8523,8 +8675,9 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["clima", "tiempo", "atardecer"],
     sentence: 'El _____ de hoy fue el más hermoso del año.',
-    opposite: 'alba',
+    opposite: '',
     synonyms: ["atardecer", "ocaso", "anochecer"],
+    accepted_names: ['cometa'],
   },
 
 {
@@ -8592,7 +8745,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["clima", "polvo", "desierto"],
     sentence: 'La _____ del Sahara cubrió la ciudad de polvo rojizo.',
-    opposite: 'claridad',
+    opposite: '',
     synonyms: ["polvo en suspensi\u00f3n"],
   },
 
@@ -8603,7 +8756,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/llovizna.webp',
     has_image: true,
-    definition: 'Lluvia muy fina y suave con gotas pequeñas',
+    definition: 'Agua que cae fina y suave, en gotas diminutas.',
     features: {
       category: 'weather',
       function: 'Es una precipitación de gotas muy finas y ligeras',
@@ -8615,14 +8768,16 @@ export const WORDS_ES: Word[] = [
     difficulty: 2,
     tags: ["clima", "lluvia", "naturaleza"],
     sentence: 'Está cayendo una _____ desde primera hora de la mañana.',
-    opposite: 'tormenta',
+    opposite: '',
     synonyms: ["lloviznilla", "gar\u00faa", "orvallo"],
+    accepted_names: ['lluvia', 'chubasco'],
   },
 
 {
     id: 'es-weather-030',
     word: 'termómetro',
     categories: ["weather"],
+    borderline: ['technology', 'household'],
     language: 'es',
     image_url: '/images/words/termometro.webp',
     has_image: true,
@@ -8646,9 +8801,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-places-021',
     word: 'estación',
     categories: ["places"],
+    borderline: ['weather'],
     language: 'es',
     image_url: '/images/words/estacion.webp',
-    definition: 'Lugar donde paran los trenes o autobuses para recoger pasajeros',
+    definition: 'Lugar con andenes donde suben y bajan los viajeros.',
     features: {
       category: 'places',
       function: 'Punto de partida y llegada de trenes y autobuses',
@@ -8662,6 +8818,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Llegué a la _____ justo a tiempo para coger el tren.',
     opposite: '',
     synonyms: ["terminal", "estaci\u00f3n de tren"],
+    accepted_names: ['tren'],
   },
 
 {
@@ -8757,7 +8914,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-clothing-021',
     word: 'bata',
-    categories: ["clothing", "professions"],
+    categories: ['clothing'],
     language: 'es',
     image_url: '/images/words/bata.webp',
     has_image: true,
@@ -8896,6 +9053,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-clothing-027',
     word: 'babero',
     categories: ["clothing"],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/babero.webp',
     has_image: true,
@@ -8919,6 +9077,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-clothing-028',
     word: 'delantal',
     categories: ["clothing"],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/delantal.webp',
     has_image: true,
@@ -8959,6 +9118,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Llevaba un _____ rojo alrededor del cuello que le quedaba genial.',
     opposite: '',
     synonyms: ["pa\u00f1uelo de cuello", "foulard"],
+    accepted_names: ['pashmina'],
   },
 
 {
@@ -9003,7 +9163,7 @@ export const WORDS_ES: Word[] = [
     difficulty: 3,
     tags: ["ropa", "calzado", "verano"],
     sentence: 'En verano me gusta llevar _____ porque son muy fresquitas.',
-    opposite: 'botas',
+    opposite: '',
     synonyms: ["esparte\u00f1as"],
   },
 
@@ -9026,8 +9186,9 @@ export const WORDS_ES: Word[] = [
     difficulty: 1,
     tags: ["ropa", "calzado", "deporte"],
     sentence: 'Me compré unas _____ nuevas para ir al gimnasio.',
-    opposite: 'tacones',
+    opposite: '',
     synonyms: ["deportivas", "zapatillas de deporte"],
+    accepted_names: ['alpargatas'],
   },
 
 {
@@ -9037,7 +9198,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/gafas-de-sol.webp',
     has_image: true,
-    definition: 'Gafas con cristales oscuros para proteger los ojos del sol',
+    definition: 'Lentes de cristal oscuro para proteger los ojos del brillo del día.',
     features: {
       category: 'clothing',
       function: 'Protegen los ojos de la luz solar intensa',
@@ -9056,7 +9217,8 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-vehicles-021',
     word: 'monopatín',
-    categories: ["vehicles", "sports"],
+    categories: ['vehicles', 'sports'],
+    borderline: ['toys'],
     language: 'es',
     image_url: '/images/words/monopatin.webp',
     has_image: true,
@@ -9080,6 +9242,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-vehicles-022',
     word: 'quad',
     categories: ["vehicles"],
+    borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/quad.webp',
     has_image: true,
@@ -9106,7 +9269,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/moto-de-agua.webp',
     has_image: true,
-    definition: 'Embarcación pequeña con motor que se conduce sobre el agua',
+    definition: 'Vehículo acuático ligero con manillar que surca las olas.',
     features: {
       category: 'vehicles',
       function: 'Se desliza a gran velocidad sobre el agua',
@@ -9120,12 +9283,14 @@ export const WORDS_ES: Word[] = [
     sentence: 'Nos divertimos mucho montando en _____ durante las vacaciones.',
     opposite: '',
     synonyms: ["moto acu\u00e1tica", "jet ski"],
+    accepted_names: ['moto'],
   },
 
 {
     id: 'es-vehicles-024',
     word: 'catamarán',
     categories: ["vehicles"],
+    borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/catamaran.webp',
     has_image: true,
@@ -9171,7 +9336,8 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-vehicles-028',
     word: 'carretilla elevadora',
-    categories: ["vehicles", "professions"],
+    categories: ['vehicles'],
+    borderline: ['tools'],
     language: 'es',
     image_url: '/images/words/carretilla-elevadora.webp',
     has_image: true,
@@ -9189,6 +9355,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El operario usa la _____ para mover los palets del almacén.',
     opposite: '',
     synonyms: ["elevadora"],
+    accepted_names: ['carretilla'],
   },
 
 {
@@ -9217,11 +9384,12 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-vehicles-030',
     word: 'autobús escolar',
-    categories: ["vehicles"],
+    categories: ['vehicles'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/autobus-escolar.webp',
     has_image: true,
-    definition: 'Autobús que transporta estudiantes de casa a la escuela',
+    definition: 'Vehículo largo y amarillo que lleva niños al colegio.',
     features: {
       category: 'vehicles',
       function: 'Transporta niños y estudiantes al colegio',
@@ -9258,6 +9426,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Tomamos el _____ para ir al centro de la ciudad.',
     opposite: '',
     synonyms: [],
+    accepted_names: ['funicular'],
   },
 
 {
@@ -9286,7 +9455,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-vehicles-034',
     word: 'triciclo',
-    categories: ["vehicles"],
+    categories: ["vehicles", 'toys'],
     language: 'es',
     image_url: '/images/words/triciclo.webp',
     has_image: true,
@@ -9304,6 +9473,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'La niña pedalea su _____ por el parque con mucha alegría.',
     opposite: '',
     synonyms: [],
+    accepted_names: ['bicicleta'],
   },
 
 {
@@ -9313,7 +9483,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/kayak.webp',
     has_image: true,
-    definition: 'Embarcación pequeña y estrecha que se impulsa con remo de doble pala',
+    definition: 'Embarcación estrecha que se impulsa con una pala de dos hojas.',
     features: {
       category: 'vehicles',
       function: 'Navega en aguas tranquilas o rápidos con remo de doble hoja',
@@ -9327,6 +9497,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Bajamos el río en _____ por los rápidos más emocionantes.',
     opposite: '',
     synonyms: ["kayak", "piragua"],
+    accepted_names: ['remo'],
   },
 
 {
@@ -9356,6 +9527,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-music-027',
     word: 'arco',
     categories: ['music'],
+    borderline: ['sports', 'tools'],
     language: 'es',
     image_url: '/images/words/arco.webp',
     has_image: true,
@@ -9448,6 +9620,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-music-031',
     word: 'órgano',
     categories: ['music'],
+    borderline: ['body-parts'],
     language: 'es',
     image_url: '/images/words/organo.webp',
     has_image: true,
@@ -9515,11 +9688,11 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-school-031',
     word: 'escritorio',
-    categories: ['school'],
+    categories: ['school', 'household'],
     language: 'es',
     image_url: '/images/words/escritorio.webp',
     has_image: true,
-    definition: 'Mueble con superficie plana para escribir.',
+    definition: 'Mesa de trabajo con cajones para estudiar o leer.',
     features: {
       category: 'school',
       function: 'Se usa en la escuela para aprender.',
@@ -9539,6 +9712,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-school-032',
     word: 'calendario',
     categories: ['school'],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/calendario.webp',
     has_image: true,
@@ -9611,7 +9785,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/carpeta.webp',
     has_image: true,
-    definition: 'Carpeta para guardar hojas y documentos.',
+    definition: 'Funda de cartón o plástico para guardar hojas y documentos.',
     features: {
       category: 'school',
       function: 'Se usa en la escuela para aprender.',
@@ -9630,11 +9804,11 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-school-036',
     word: 'calculadora',
-    categories: ['school'],
+    categories: ['school', 'technology'],
     language: 'es',
     image_url: '/images/words/calculadora.webp',
     has_image: true,
-    definition: 'Dispositivo para realizar cálculos matemáticos.',
+    definition: 'Aparato con teclas y pantalla para hacer operaciones con números.',
     features: {
       category: 'school',
       function: 'Se usa en la escuela para aprender.',
@@ -9654,6 +9828,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-sports-026',
     word: 'cronómetro',
     categories: ['sports'],
+    borderline: ['technology'],
     language: 'es',
     image_url: '/images/words/cronometro.webp',
     has_image: true,
@@ -9700,10 +9875,11 @@ export const WORDS_ES: Word[] = [
     id: 'es-sports-028',
     word: 'cuerda',
     categories: ['sports'],
+    borderline: ['toys', 'tools', 'music'],
     language: 'es',
     image_url: '/images/words/cuerda.webp',
     has_image: true,
-    definition: 'Cuerda para saltar o trepar en deportes.',
+    definition: 'Conjunto de hilos trenzados, largo y flexible, que sirve para atar, saltar o trepar.',
     features: {
       category: 'sports',
       function: 'Para practicar deporte.',
@@ -9795,7 +9971,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/balonmano.webp',
     has_image: true,
-    definition: 'Deporte de equipo en el que se lanza una pelota con la mano hacia la portería contraria',
+    definition: 'Deporte de equipo en el que se lanza una pelota con la mano a la portería.',
     features: { category: 'sports', function: 'se juega pasando y lanzando un balón con las manos', location: 'en un polideportivo o pista cubierta', properties: 'deporte de equipo con siete jugadores por bando', associations: 'portería, equipo, pelota, pista, lanzamiento' },
     phonetic: { first_sound: '/b/', syllables: 4, rhyming_word: 'hermano', first_phonemes: '/b/' },
     difficulty: 2,
@@ -9878,7 +10054,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/golf.webp',
     has_image: true,
-    definition: 'Deporte en el que se golpea una pequeña pelota para meterla en hoyos con el menor número de golpes',
+    definition: 'Deporte en el que se golpea una pelota con un palo para meterla en hoyos.',
     features: { category: 'sports', function: 'se juega golpeando una pelota con palos hasta meterla en un hoyo', location: 'en un campo de golf al aire libre con césped', properties: 'deporte de precisión con palos y pelota blanca pequeña', associations: 'palo, pelota, hoyo, césped, campo' },
     phonetic: { first_sound: '/ɡ/', syllables: 1, rhyming_word: 'golfo', first_phonemes: '/ɡ/' },
     difficulty: 1,
@@ -9926,10 +10102,11 @@ export const WORDS_ES: Word[] = [
     id: 'es-sports-039',
     word: 'remo',
     categories: ['sports'],
+    borderline: ['vehicles', 'tools'],
     language: 'es',
     image_url: '/images/words/remo.webp',
     has_image: true,
-    definition: 'Deporte acuático en el que se avanza en una barca moviendo remos con los brazos',
+    definition: 'Deporte acuático en una barca estrecha movida con palas.',
     features: { category: 'sports', function: 'se practica impulsando una embarcación con remos sobre el agua', location: 'en ríos, lagos o canales de remo', properties: 'deporte acuático que requiere fuerza en brazos y espalda', associations: 'barca, remo, agua, equipo, canale' },
     phonetic: { first_sound: '/r/', syllables: 2, rhyming_word: 'temo', first_phonemes: '/r/' },
     difficulty: 2,
@@ -9943,6 +10120,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-sports-040',
     word: 'vela',
     categories: ['sports'],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/vela.webp',
     has_image: true,
@@ -9977,6 +10155,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-sports-050',
     word: 'silbato',
     categories: ['sports'],
+    borderline: ['toys', 'music'],
     language: 'es',
     image_url: '/images/words/silbato.webp',
     has_image: true,
@@ -9994,10 +10173,11 @@ export const WORDS_ES: Word[] = [
     id: 'es-technology-044',
     word: 'proyector',
     categories: ['technology'],
+    borderline: ['school'],
     language: 'es',
     image_url: '/images/words/proyector.webp',
     has_image: true,
-    definition: 'Aparato que proyecta una imagen grande sobre una pared o pantalla blanca',
+    definition: 'Aparato que lanza una imagen grande sobre una pared o pantalla blanca.',
     features: { category: 'technology', function: 'proyecta vídeos e imágenes amplificadas sobre una superficie blanca', location: 'en aulas, salas de reuniones o en casa para cine', properties: 'aparato cuadrado con una lente que emite luz hacia una pared', associations: 'pantalla, luz, imagen, presentación, cine' },
     phonetic: { first_sound: '/p/', syllables: 3, rhyming_word: 'sector', first_phonemes: '/p/' },
     difficulty: 2,
@@ -10027,7 +10207,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-technology-046',
     word: 'mando',
-    categories: ['technology'],
+    categories: ['technology', 'household'],
     language: 'es',
     image_url: '/images/words/mando.webp',
     has_image: true,
@@ -10045,6 +10225,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-technology-048',
     word: 'alarma',
     categories: ['technology'],
+    borderline: ['household'],
     language: 'es',
     image_url: '/images/words/alarma.webp',
     has_image: true,
@@ -10065,7 +10246,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/pila.webp',
     has_image: true,
-    definition: 'Pequeño cilindro que proporciona energía eléctrica a aparatos como el mando o el reloj',
+    definition: 'Cilindro pequeño que da energía a aparatos como el mando o el reloj.',
     features: { category: 'technology', function: 'proporciona energía eléctrica a aparatos pequeños como el mando', location: 'dentro del mando, el reloj o el juguete', properties: 'cilindro pequeño de metal con polo positivo y negativo', associations: 'energía, mando, reloj, recarga, metal' },
     phonetic: { first_sound: '/p/', syllables: 2, rhyming_word: 'fila', first_phonemes: '/p/' },
     difficulty: 1,
@@ -10079,6 +10260,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-technology-052',
     word: 'altavoz',
     categories: ['technology'],
+    borderline: ['music', 'household'],
     language: 'es',
     image_url: '/images/words/altavoz.webp',
     has_image: true,
@@ -10130,6 +10312,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-technology-056',
     word: 'micrófono',
     categories: ['technology'],
+    borderline: ['music'],
     language: 'es',
     image_url: '/images/words/microfono.webp',
     has_image: true,
@@ -10180,7 +10363,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-technology-060',
     word: 'consola',
-    categories: ['technology'],
+    categories: ['technology', 'toys'],
     language: 'es',
     image_url: '/images/words/consola.webp',
     has_image: true,
@@ -10198,6 +10381,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-technology-061',
     word: 'linterna',
     categories: ['technology'],
+    borderline: ['household', 'tools'],
     language: 'es',
     image_url: '/images/words/linterna.webp',
     has_image: true,
@@ -10218,7 +10402,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/balancin.webp',
     has_image: true,
-    definition: 'Juguete con forma de caballo montado sobre una base curva que se balancea',
+    definition: 'Juguete con forma de animal sobre una base curva que sube y baja.',
     features: { category: 'toys', function: 'se balancea hacia adelante y atrás montado sobre una base curva', location: 'en la habitación de los niños o en el cuarto de juegos', properties: 'figura de caballo de madera o plástico sobre una base curva', associations: 'caballo, madera, balanceo, niños, juego' },
     phonetic: { first_sound: '/b/', syllables: 3, rhyming_word: 'jardín', first_phonemes: '/b/' },
     difficulty: 1,
@@ -10226,6 +10410,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El niño se divertía subido en el _____ que parecía un caballo.',
     opposite: '',
     synonyms: ['caballo de madera'],
+    accepted_names: ['caballo'],
   },
 
 {
@@ -10235,7 +10420,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/castillo-de-arena.webp',
     has_image: true,
-    definition: 'Construcción hecha con arena húmeda en la playa con forma de fortaleza',
+    definition: 'Fortaleza de torres y muros hecha con granos húmedos en la orilla.',
     features: { category: 'toys', function: 'se construye con arena mojada y un cubo para formar torres', location: 'en la playa junto al mar', properties: 'estructura de arena con torres y muros que se deshace con el agua', associations: 'playa, arena, cubo, torres, mar' },
     phonetic: { first_sound: '/k/', syllables: 6, rhyming_word: 'faena', first_phonemes: '/k/' },
     difficulty: 1,
@@ -10243,6 +10428,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Los niños hicieron un _____ enorme con cubos y palas en la playa.',
     opposite: '',
     synonyms: ['fortaleza de arena'],
+    accepted_names: ['castillo'],
   },
 
 {
@@ -10265,6 +10451,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-toys-027',
     word: 'sonajero',
     categories: ['toys'],
+    borderline: ['music'],
     language: 'es',
     image_url: '/images/words/sonajero.webp',
     has_image: true,
@@ -10282,6 +10469,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-toys-028',
     word: 'diábolo',
     categories: ['toys'],
+    borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/diabolo.webp',
     has_image: true,
@@ -10299,6 +10487,7 @@ export const WORDS_ES: Word[] = [
     id: 'es-toys-029',
     word: 'hula-hula',
     categories: ['toys'],
+    borderline: ['sports'],
     language: 'es',
     image_url: '/images/words/hula-hula.webp',
     has_image: true,
@@ -10349,7 +10538,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-toys-033',
     word: 'disfraz',
-    categories: ['toys'],
+    categories: ['toys', 'clothing'],
     language: 'es',
     image_url: '/images/words/disfraz.webp',
     has_image: true,
@@ -10378,6 +10567,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'La niña llevaba una _____ de mariposa con colores brillantes.',
     opposite: '',
     synonyms: ['antifaz'],
+    accepted_names: ['disfraz'],
   },
 
 {
@@ -10400,11 +10590,11 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-toys-038',
     word: 'palo de lluvia',
-    categories: ['toys'],
+    categories: ['toys', 'music'],
     language: 'es',
     image_url: '/images/words/palo-de-lluvia.webp',
     has_image: true,
-    definition: 'Tubo de madera largo que produce un sonido de lluvia al girarlo',
+    definition: 'Tubo de madera con semillas dentro que suena a agua al girarlo.',
     features: { category: 'toys', function: 'produce un sonido similar a la lluvia cuando se voltea lentamente', location: 'en el cuarto de juegos o en la clase de música', properties: 'tubo largo de madera o plástico lleno de semillas o piedritas', associations: 'lluvia, sonido, madera, instrumento, giro' },
     phonetic: { first_sound: '/p/', syllables: 5, rhyming_word: 'curia', first_phonemes: '/p/' },
     difficulty: 3,
@@ -10417,7 +10607,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-toys-039',
     word: 'xilófono',
-    categories: ['toys'],
+    categories: ['toys', 'music'],
     language: 'es',
     image_url: '/images/words/xilofono.webp',
     has_image: true,
@@ -10434,7 +10624,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-toys-040',
     word: 'tambor',
-    categories: ['toys'],
+    categories: ['toys', 'music'],
     language: 'es',
     image_url: '/images/words/tambor.webp',
     has_image: true,
@@ -10574,7 +10764,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/bongo.webp',
     has_image: true,
-    definition: 'Tambor pequeño formado por dos tambores unidos.',
+    definition: 'Instrumento de percusión con dos cuerpos huecos de madera unidos.',
     features: { category: 'music', function: 'Marcar el ritmo en música caribeña.', location: 'En agrupaciones musicales.', properties: 'Dos pequeños tambores unidos de diferentes tamaños.', associations: 'salsa, cuba, ritmo, percusión, mano' },
     phonetic: { first_sound: '/b/', syllables: 2, rhyming_word: 'mongó', first_phonemes: '/bo/' },
     difficulty: 1,
@@ -10582,6 +10772,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El _____ marca el ritmo en la música latina.',
     opposite: '',
     synonyms: ['bongo'],
+    accepted_names: ['tambor'],
   },
 
 {
@@ -10701,6 +10892,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'El _____ está en el centro de la plaza.',
     opposite: '',
     synonyms: ['estatua', 'memorial'],
+    accepted_names: ['castillo', 'iglesia'],
   },
 
 {
@@ -10760,7 +10952,7 @@ export const WORDS_ES: Word[] = [
     language: 'es',
     image_url: '/images/words/pegamento.webp',
     has_image: true,
-    definition: 'Sustancia pegajosa para unir papel u otros materiales.',
+    definition: 'Sustancia que une papel u otros materiales al secarse.',
     features: { category: 'school', function: 'Pegar papeles y materiales.', location: 'En el estuche y la mochila.', properties: 'Líquido blanco o barra, pegajoso.', associations: 'cola, papel, manualidad, pegar, unir' },
     phonetic: { first_sound: '/p/', syllables: 4, rhyming_word: 'mento', first_phonemes: '/pe/' },
     difficulty: 1,
@@ -10774,9 +10966,10 @@ export const WORDS_ES: Word[] = [
     id: 'es-school-042',
     word: 'colores',
     categories: ['school'],
+    borderline: ['colors'],
     language: 'es',
     image_url: '/images/words/colores.webp',
-    definition: 'Lápices de diferentes colores para pintar.',
+    definition: 'Lápices de distintos tonos para pintar y dibujar.',
     features: { category: 'school', function: 'Pintar dibujos con colores.', location: 'En el estuche del alumno.', properties: 'Caja con muchos lápices de colores.', associations: 'lápiz, pintar, dibujar, rojo, azul' },
     phonetic: { first_sound: '/k/', syllables: 3, rhyming_word: 'valores', first_phonemes: '/ko/' },
     difficulty: 1,
@@ -10789,7 +10982,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-school-043',
     word: 'plastilina',
-    categories: ['school'],
+    categories: ['school', 'toys'],
     language: 'es',
     image_url: '/images/words/plastilina.webp',
     definition: 'Masa moldeable de colores para modelar figuras.',
@@ -10839,7 +11032,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-school-046',
     word: 'microscopio',
-    categories: ['school'],
+    categories: ['school', 'technology'],
     language: 'es',
     image_url: '/images/words/microscopio.webp',
     has_image: true,
@@ -10856,7 +11049,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-school-047',
     word: 'telescopio',
-    categories: ['school'],
+    categories: ['school', 'technology'],
     language: 'es',
     image_url: '/images/words/telescopio.webp',
     has_image: true,
@@ -10890,7 +11083,7 @@ export const WORDS_ES: Word[] = [
 {
     id: 'es-school-055',
     word: 'aula',
-    categories: ['school'],
+    categories: ['school', 'places'],
     language: 'es',
     image_url: '/images/words/aula.webp',
     has_image: true,
@@ -10902,6 +11095,7 @@ export const WORDS_ES: Word[] = [
     sentence: 'Los alumnos entran en el _____ cuando suena el timbre.',
     opposite: '',
     synonyms: ['clase', 'salón'],
+    accepted_names: ['pizarra'],
   },
 
 {

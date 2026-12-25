@@ -71,56 +71,67 @@ type Answers = { right: number[]; total: number };
 const rightAnswers: Record<string, (page: Page) => Promise<Answers>> = {
   'word-matching': async (page) => {
     const word = (await page.locator('.prompt-text').innerText()).trim();
-    const target = (await words(page)).find((w) => w.word === word)!;
     const texts = (await options(page).allInnerTexts()).map((t) => t.trim());
-    return { right: texts.flatMap((t, i) => (t === target.definition.trim() ? [i] : [])), total: texts.length };
+    // Two words of the bank can share a name (naranja the fruit, the colour): the definition on show says which.
+    const asked = (await words(page)).filter((w) => w.word === word);
+    const right = texts.flatMap((t, i) => (asked.some((w) => t === w.definition.trim()) ? [i] : []));
+    return { right, total: texts.length };
   },
   'opposites-synonyms': async (page) => {
     const prompt = (await page.locator('.prompt-text').innerText()).trim();
     const word = prompt.match(/'([^']+)'/)?.[1] ?? '';
-    const target = (await words(page)).find((w) => w.word === word)!;
-    const accepted = prompt.includes('opuesto')
-      ? [target.opposite.trim().toLowerCase()]
-      : [target.synonyms.map((s: string) => s.trim().toLowerCase()).find((s: string) => s !== word.toLowerCase())];
+    const opposite = prompt.includes('opuesto');
     const texts = (await options(page).allInnerTexts()).map((t) => t.trim().toLowerCase());
-    return { right: texts.flatMap((t, i) => (accepted.includes(t) ? [i] : [])), total: texts.length };
+    const asked = (await words(page)).filter((w) => w.word === word);
+    const right = texts.flatMap((text, i) => {
+      const valid = asked.some((w) =>
+        opposite
+          ? text === w.opposite.trim().toLowerCase()
+          : w.synonyms.some((s: string) => s.trim().toLowerCase() !== word.toLowerCase() && s.trim().toLowerCase() === text)
+      );
+      return valid ? [i] : [];
+    });
+    return { right, total: texts.length };
   },
   'category-sorting': async (page) => {
-    const word = (await page.locator('.word-label').innerText()).trim();
-    const target = (await words(page)).find((w) => w.word === word)!;
+    const src = (await page.locator('.item-card img').getAttribute('src')) ?? '';
+    const target = (await words(page)).find((w) => src.endsWith(w.image_url))!;
     const bins = (await page.locator('.category-card .btn-text').allInnerTexts()).map((t) => t.trim());
     const right = bins.flatMap((label, i) => (couldBelongTo(target, CATEGORY_LABELS[label]) ? [i] : []));
     return { right, total: bins.length };
   },
   'odd-one-out': async (page) => {
-    const labels = (await page.locator('.card-label').allInnerTexts()).map((t) => t.trim());
+    const srcs = await page.locator('.card-button img').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('src') ?? '')
+    );
     const bank = await words(page);
-    const shown = labels.map((label) => bank.find((w) => w.word === label)!);
+    const shown = srcs.map((src) => bank.find((w) => src.endsWith(w.image_url))!);
     const right = shown.flatMap((card, i) => {
       const others = shown.filter((_, j) => j !== i);
       const shared = others[0].categories.filter((c: string) => others.every((o) => o.categories.includes(c)));
       return shared.some((c: string) => !couldBelongTo(card, c)) ? [i] : [];
     });
-    return { right, total: labels.length };
+    return { right, total: srcs.length };
   },
   'listen-choose': async (page) => {
     // The word is the spoken stimulus: the first thing said on arrival.
     const word = (await said(page))[0];
-    const target = (await words(page)).find((w) => w.word === word)!;
+    const bank = await words(page);
     const srcs = await page.locator('.card-button img').evaluateAll((els) =>
       els.map((el) => el.getAttribute('src') ?? '')
     );
-    return { right: srcs.flatMap((src, i) => (src.endsWith(target.image_url) ? [i] : [])), total: srcs.length };
+    const right = srcs.flatMap((src, i) => (bank.some((w) => w.word === word && src.endsWith(w.image_url)) ? [i] : []));
+    return { right, total: srcs.length };
   },
   'yes-no': async (page) => {
-    const word = (await page.locator('.word-label').innerText()).trim();
+    const src = (await page.locator('.stimulus-area img').getAttribute('src')) ?? '';
+    const target = (await words(page)).find((w) => src.endsWith(w.image_url))!;
     const statement = (await page.locator('.statement-text:not(.waiting)').innerText()).trim();
-    const target = (await words(page)).find((w) => w.word === word)!;
     const value = statement.replace(/^(Es de la categoría|Se encuentra en|Su función es): /, '');
     const isTrue = statement.startsWith('Es de la categoría')
       ? CATEGORY_LABELS[value] === target.features.category
       : value === target.features[statement.startsWith('Se encuentra') ? 'location' : 'function'].trim();
-    const labels = (await options(page).evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? '')));
+    const labels = await options(page).evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? ''));
     const wanted = isTrue ? 'Sí' : 'No';
     return { right: labels.flatMap((l, i) => (l.trim() === wanted ? [i] : [])), total: labels.length };
   },

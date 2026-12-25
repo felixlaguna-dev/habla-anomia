@@ -335,6 +335,12 @@
         <button class="retry-btn" onclick={() => goto(`${base}/people`)}>
           {$t('people.add')}
         </button>
+      {:else if exerciseType === 'famous-faces' && !loadFailed}
+        <!-- The famous deck needs its one-time recognition first. -->
+        <p class="error-message">{$t('triage.needed')}</p>
+        <button class="retry-btn" onclick={() => goto(`${base}/triage`)}>
+          {$t('triage.go_triage')}
+        </button>
       {:else}
         <p class="error-message">{$t(loadFailed ? 'common.load_failed' : 'common.no_words')}</p>
       {/if}

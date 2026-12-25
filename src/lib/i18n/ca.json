@@ -232,6 +232,13 @@
       "description": "Reconeix les persones de la teva vida i digues-ne el nom",
       "who_is": "Qui és?",
       "what_name": "Com es diu?"
+    },
+    "famous_faces": {
+      "name": "Cares conegudes",
+      "short_name": "Conegudes",
+      "description": "Reconeix persones famoses i digues-ne el nom",
+      "who_is": "Qui és?",
+      "what_name": "Com es diu?"
     }
   },
   "feedback": {
@@ -368,7 +375,8 @@
     "about": "Quant a",
     "people_link": "La meva gent (persones i fotos)",
     "export_photos_note": "La còpia inclou les teves fotos de «La meva gent».",
-    "restore_counts_people": "Sessions: {sessions} · Elements practicats: {items} · Persones: {people}"
+    "restore_counts_people": "Sessions: {sessions} · Elements practicats: {items} · Persones: {people}",
+    "triage_link": "Reconeixement de cares conegudes"
   },
   "people": {
     "title": "La meva gent",
@@ -404,6 +412,35 @@
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "count": "{count} persones"
   },
+  "triage": {
+    "title": "A qui coneixes?",
+    "intro": "Veurem una vegada aquestes cares conegudes. Digues en veu alta si saps el seu nom, si les coneixes però no et surt el nom, o si no les coneixes. Només practicaràs amb les que coneguis però no recordis com es diuen.",
+    "progress": "Cara {current} de {total}",
+    "knows_name": "Sé el seu nom",
+    "tip": "La conec, però no em surt el nom",
+    "unknown": "No la conec",
+    "fact": "És {name}: {fact}",
+    "next": "Següent",
+    "done_title": "Reconeixement acabat",
+    "done_tip_one": "Hi ha 1 persona per practicar.",
+    "done_tip_many": "Hi ha {count} persones per practicar.",
+    "done_none": "No hi ha cap persona que coneguis sense recordar-ne el nom. El pots repetir quan vulguis.",
+    "done_known": "En saps el nom de {count}.",
+    "done_unknown": "No en coneixes {count}.",
+    "go_practise": "Practicar ara",
+    "repeat": "Repetir el reconeixement",
+    "needed": "Abans de practicar cal fer un reconeixement de les cares conegudes: una sola vegada.",
+    "go_triage": "Fer el reconeixement"
+  },
+  "credits": {
+    "title": "Crèdits de les fotos",
+    "intro": "Les fotos de «Cares conegudes» venen de Wikimedia Commons i es fan servir amb la seva llicència. Aquí hi ha l'autoria de cada una.",
+    "by": "Autoria: {author}",
+    "licence": "Llicència: {licence}",
+    "source": "Veure a Wikimedia Commons",
+    "removal": "Si surts en alguna foto i vols que es retiri, obre un avís al repositori del projecte.",
+    "removal_link": "Repositori del projecte"
+  },
   "a11y": {
     "skip_to_content": "Saltar al contingut",
     "exercise_image": "Imatge de l'exercici"
@@ -432,7 +469,8 @@
     "credits": "Fet amb ❤️ per a persones amb afàsia i anomia. Desenvolupat amb SvelteKit i tecnologies web obertes.",
     "skeleton_credit": "Il·lustració de l'esquelet: Mariana Ruiz Villarreal (LadyofHats), versió sense rètols de Mikael Häggström. Domini públic, via Wikimedia Commons. Modificada.",
     "privacy_note": "Totes les teves dades es guarden només al teu dispositiu. No s'envia res a internet.",
-    "version": "Versió"
+    "version": "Versió",
+    "credits_link": "Crèdits de les fotos"
   },
   "common": {
     "start": "Començar",

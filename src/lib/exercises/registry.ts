@@ -154,6 +154,13 @@ export const EXERCISE_REGISTRY: ExerciseMeta[] = [
     i18nKey: 'faces',
     icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9 10h.01 M15 10h.01 M8.5 15a4.5 4.5 0 0 0 7 0',
     color: 'var(--exercise-faces)'
+  },
+  {
+    type: 'famous-faces',
+    trialKind: 'naming',
+    i18nKey: 'famous_faces',
+    icon: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9 10h.01 M15 10h.01 M8.5 15a4.5 4.5 0 0 0 7 0 M19 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z',
+    color: 'var(--exercise-famous-faces)'
   }
 ];
 

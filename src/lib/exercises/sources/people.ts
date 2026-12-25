@@ -8,6 +8,19 @@ import type { Question } from '../questions';
 import { nameKey, soundCue, type ItemSource, type PhotoStimulus } from './source';
 
 /**
+ * What any faces deck asks of a person: Mi gente's own people, or the bundled
+ * famous ones. The relation is the relationship or the occupation.
+ */
+export interface FacePerson {
+  id: string;
+  name: string;
+  relation: string;
+  sex?: 'f' | 'm';
+  /** Year of birth, when known: wrong names come from near the same age. */
+  birth?: number;
+}
+
+/**
  * Common first names of older Spanish speakers, by sex: the wrong name options
  * when the deck itself has too few of the same kind.
  */
@@ -40,11 +53,12 @@ export const COMMON_RELATIONS: readonly string[] = [
 
 /**
  * The source of a faces exercise over the given people. `photoUrl` gives the
- * shown URL of a person's photo (an object URL made by the caller from the blob).
+ * shown URL of a person's photo (an object URL made by the caller from the blob,
+ * or the file of a famous portrait).
  */
-export function peopleSource(
-  people: readonly Person[],
-  photoUrl: (person: Person) => string
+export function peopleSource<P extends FacePerson>(
+  people: readonly P[],
+  photoUrl: (person: P) => string
 ): ItemSource<Item, PhotoStimulus> {
   const items: Item[] = people.map((person) => ({
     id: person.id,
@@ -93,20 +107,32 @@ export function peopleSource(
       ];
     },
     foilPool: (item) => {
-      const person = of(item);
+      const person = byId.get(item.id)!;
       const kind = person.sex ?? 'any';
-      const sameKind = kind === 'any' ? people : people.filter((other) => other.sex === kind);
-      const deck = sameKind
-        .filter((other) => other.id !== person.id && nameKey(other.name) !== nameKey(person.name))
-        .map((other) => items.find((i) => i.id === other.id)!);
-      const taken = new Set([nameKey(person.name), ...deck.map((i) => nameKey(i.word))]);
-      return [...deck, ...builtin[kind].filter((i) => !taken.has(nameKey(i.word)))];
+      const sameKind = (kind === 'any' ? people : people.filter((other) => other.sex === kind)).filter(
+        (other) => other.id !== person.id && nameKey(other.name) !== nameKey(person.name)
+      );
+      // Known ages: the wrong names come from near the same age (the closest eight).
+      let deck = sameKind;
+      if (person.birth !== undefined) {
+        const dated = sameKind.filter((other): other is P & { birth: number } => other.birth !== undefined);
+        if (dated.length >= 3) {
+          deck = [...dated]
+            .sort((a, b) => Math.abs(a.birth - person.birth!) - Math.abs(b.birth - person.birth!))
+            .slice(0, 8);
+        }
+      }
+      const itemsOf = deck.map((other) => items.find((i) => i.id === other.id)!);
+      // The common names only pad a small deck; a large one keeps to its own.
+      if (itemsOf.length >= 3) return itemsOf;
+      const taken = new Set([nameKey(person.name), ...itemsOf.map((i) => nameKey(i.word))]);
+      return [...itemsOf, ...builtin[kind].filter((i) => !taken.has(nameKey(i.word)))];
     },
   };
 }
 
 /** Three other relationships: other people's first, then the built-in list. */
-function otherRelations(people: readonly Person[], person: Person): string[] {
+function otherRelations(people: readonly FacePerson[], person: FacePerson): string[] {
   const seen = new Set([nameKey(person.relation)]);
   const out: string[] = [];
   for (const pool of [people.map((other) => other.relation), COMMON_RELATIONS]) {

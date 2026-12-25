@@ -7,6 +7,8 @@ import { hasCategorySpread, type ExerciseType, type Word, type SpacedRepetitionE
 import { EXERCISE_REGISTRY, getExerciseMeta } from './registry';
 import { FIGURE_BANKS } from './sources/figures';
 import { prepareFailureReviews, prepareSession } from './session';
+import { FAMOUS_TRIAGE_KEY } from './famous-triage';
+import { FAMOUS } from '$lib/data/people/famous';
 
 const NOW = new Date(2026, 11, 23, 10);
 const card = (word_id: string, interval: number, inDays: number): SpacedRepetitionEntry => ({
@@ -28,6 +30,7 @@ beforeEach(async () => {
   await db.spacedRepetition.clear();
   await db.attempts.clear();
   await db.people.clear();
+  await db.settings.delete(FAMOUS_TRIAGE_KEY);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -38,6 +41,13 @@ describe('prepareSession', () => {
   it.each(EXERCISE_REGISTRY.map((meta) => meta.type))('gives a new user a session of %s', async (type) => {
     // Mi gente has no bank of its own: the helper adds the people.
     if (type === 'faces') await db.people.bulkAdd(people(10));
+    // The famous deck only holds the people the triage chose for practice.
+    if (type === 'famous-faces') {
+      await db.settings.put({
+        key: FAMOUS_TRIAGE_KEY,
+        value: Object.fromEntries(FAMOUS.slice(0, 10).map((person) => [person.id, 'tip'])),
+      });
+    }
     const { items, level } = await prepare(type);
     // Seven continents are all a beginner can be asked on the world map.
     expect(items).toHaveLength(type === 'world-map' ? 7 : 10);

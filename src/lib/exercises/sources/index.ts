@@ -4,6 +4,7 @@ import { db } from '$lib/db/database';
 import type { ExerciseType, Item, Language, Person, Word } from '$lib/types';
 import { wordHasImage } from '$lib/types';
 import { FIGURE_BANKS, figureSource, type FigureBank } from './figures';
+import { getTriage, peopleToPractise } from '../famous-triage';
 import { peopleSource } from './people';
 import type { ItemSource } from './source';
 import { classOf, wordSource, type WordFraming } from './words';
@@ -41,6 +42,23 @@ const faces: Loader = async () => {
   return { source, usable: source.items };
 };
 
+/** The famous faces deck: the people the triage marked as known by face, not by name. */
+const famousFaces: Loader = async () => {
+  const chosen = peopleToPractise(await getTriage());
+  const byId = new Map(chosen.map((person) => [person.id, person]));
+  const source = peopleSource(
+    chosen.map((person) => ({
+      id: person.id,
+      name: person.name,
+      relation: person.occupation,
+      sex: person.sex,
+      birth: person.birth,
+    })),
+    (person) => byId.get(person.id)!.photo
+  ) as ItemSource;
+  return { source, usable: source.items };
+};
+
 const anyWord = () => true;
 
 const LOADERS: Record<ExerciseType, Loader> = {
@@ -61,6 +79,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'spain-map': figures(FIGURE_BANKS.spain),
   'skeleton': figures(FIGURE_BANKS.skeleton),
   'faces': faces,
+  'famous-faces': famousFaces,
 };
 
 export const loadContent = (type: ExerciseType, language: Language): Promise<ExerciseContent> =>

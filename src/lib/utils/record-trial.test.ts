@@ -52,7 +52,7 @@ const record = (exerciseType: ExerciseType, evidence: TrialInput['evidence'], ex
   recordTrial({ itemId: 'gato', exerciseType, language: 'es', response: 'gato', evidence, ...extra });
 
 // Written out, not read from the registry: this list is the specification.
-const NAMING: ExerciseType[] = ['picture-naming', 'sentence-completion', 'world-map', 'spain-map', 'skeleton', 'faces'];
+const NAMING: ExerciseType[] = ['picture-naming', 'sentence-completion', 'world-map', 'spain-map', 'skeleton', 'faces', 'famous-faces'];
 const PRIMED: ExerciseType[] = ['semantic-features', 'phonological-cueing'];
 const CHOICE: ExerciseType[] = [
   'category-sorting',

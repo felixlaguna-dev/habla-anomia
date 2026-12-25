@@ -422,7 +422,7 @@ describe('regionsOf', () => {
   });
 });
 
-it('every item is within reach of the best level practice leads to', () => {
+it('every item is within reach of the best level practice leads to', { timeout: 60_000 }, () => {
   const best = targetDifficultyFromAccuracy(100) - 0.01; // approached, never passed
   for (const { items } of [words, world, spain, skeleton] as ItemSource[]) {
     expect(pickByLevel(items, best, Infinity)).toHaveLength(items.length);

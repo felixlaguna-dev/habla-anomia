@@ -21,18 +21,26 @@ export interface AssociationRound {
   readonly answerIndex: number;
 }
 
+/** Each word's cue list, worked out once: a round compares a word with the whole bank. */
+const CUE_ITEMS = new WeakMap<Word, string[]>();
+
 /** The cue items of a word: its associations, trimmed, no empty ones, no repeats and not its own name. */
 export function associationsOf(word: Word): string[] {
-  const seen = new Set<string>([nameKey(word.word)]);
-  return word.features.associations
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => {
-      const key = nameKey(item);
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+  let items = CUE_ITEMS.get(word);
+  if (!items) {
+    const seen = new Set<string>([nameKey(word.word)]);
+    items = word.features.associations
+      .split(',')
+      .map((item) => item.trim())
+      .filter((item) => {
+        const key = nameKey(item);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    CUE_ITEMS.set(word, items);
+  }
+  return items;
 }
 
 /**

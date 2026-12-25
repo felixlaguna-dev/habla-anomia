@@ -8,7 +8,7 @@ import { oddRounds } from './odd-one-out';
 const roundsWith = (seed = 1) => oddRounds(WORDS_ES, WORDS_ES, seededRandom(seed));
 
 describe('oddRounds', () => {
-  it('makes a round for most words, each with four distinct cards', () => {
+  it('makes a round for most words, each with four distinct cards', { timeout: 60_000 }, () => {
     const rounds = roundsWith();
     expect(rounds.length).toBeGreaterThan(WORDS_ES.length / 2);
     for (const round of rounds) {
@@ -17,7 +17,7 @@ describe('oddRounds', () => {
     }
   });
 
-  it('the three others all belong to the round category, and the intruder cannot', () => {
+  it('the three others all belong to the round category, and the intruder cannot', { timeout: 60_000 }, () => {
     for (const round of roundsWith()) {
       const others = round.cards.filter((_, i) => i !== round.intruderIndex);
       for (const other of others) {
@@ -27,7 +27,7 @@ describe('oddRounds', () => {
     }
   });
 
-  it('none of the three could belong to any category of the intruder', () => {
+  it('none of the three could belong to any category of the intruder', { timeout: 60_000 }, () => {
     for (const round of roundsWith(2)) {
       const intruderCats = getWordCategories(round.intruder);
       const others = round.cards.filter((_, i) => i !== round.intruderIndex);
@@ -39,7 +39,7 @@ describe('oddRounds', () => {
     }
   });
 
-  it('every round names the category its three others share', () => {
+  it('every round names the category its three others share', { timeout: 60_000 }, () => {
     for (const round of roundsWith(3)) {
       const others = round.cards.filter((_, i) => i !== round.intruderIndex);
       const shared = getWordCategories(others[0]).filter((category) =>

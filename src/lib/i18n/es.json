@@ -233,6 +233,12 @@
     },
     "choice": {
       "tap_answer": "Toca la respuesta correcta"
+    },
+    "associations": {
+      "name": "Asociaciones",
+      "short_name": "Asocia",
+      "description": "Encuentra la palabra que va con sus pistas",
+      "prompt": "¿Qué palabra va con estas pistas?"
     }
   },
   "feedback": {

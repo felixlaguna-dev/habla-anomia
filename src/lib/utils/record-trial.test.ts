@@ -61,6 +61,7 @@ const CHOICE: ExerciseType[] = [
   'odd-one-out',
   'listen-choose',
   'yes-no',
+  'associations',
 ];
 
 it('every exercise type is covered below', () => {

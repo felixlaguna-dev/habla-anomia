@@ -75,6 +75,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'odd-one-out': words(wordHasImage),
   'listen-choose': words(wordHasImage),
   'yes-no': words(wordHasImage),
+  'associations': words((word) => word.features.associations.trim() !== ''),
   'world-map': figures(FIGURE_BANKS.world),
   'spain-map': figures(FIGURE_BANKS.spain),
   'skeleton': figures(FIGURE_BANKS.skeleton),

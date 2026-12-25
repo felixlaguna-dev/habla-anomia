@@ -13,6 +13,7 @@ const exerciseTypes = [
   { slug: 'odd-one-out', title: 'Intruso' },
   { slug: 'listen-choose', title: 'Escucha' },
   { slug: 'yes-no', title: 'Sí o No' },
+  { slug: 'associations', title: 'Asociaciones' },
   { slug: 'world-map', title: 'El mapa del mundo' },
   { slug: 'spain-map', title: 'El mapa de España' },
   { slug: 'skeleton', title: 'Los huesos' },

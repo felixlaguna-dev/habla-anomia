@@ -13,7 +13,7 @@ const CUE: TrialEvent = { type: 'cue' };
 function play(...events: TrialEvent[]): NamingEvidence {
   const state = events.reduce<TrialState>(
     (s, e, i) => stepTrial(s, e, i),
-    startTrial({ askFirst: true, hints: new Set(['meaning', 'sound']), optionCount: 4, answerIndex: 0 }, 0)
+    startTrial({ askFirst: true, hints: new Set(['meaning', 'sound']), optionCount: 4, answers: [0] }, 0)
   );
   if (state.phase !== 'reveal') throw new Error('trial did not finish');
   const evidence = evidenceOf(state);

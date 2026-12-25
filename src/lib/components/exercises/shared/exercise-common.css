@@ -226,8 +226,9 @@
   100% { transform: scale(1); }
 }
 
-/* 2×2 image-card grid (shared by odd-one-out, listen-choose).
-   OddOneOut still has local scoped copies; new exercises should use these. */
+/* 2×2 image-card grid (shared by odd-one-out, listen-choose): a choice trial's
+   options, with the shared card states: crossed out after a mistake, the right
+   answer marked while it still has to be tapped, green once it has been tapped. */
 .card-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -238,6 +239,7 @@
 
 .image-card {
   display: flex;
+  min-width: 0;
   padding: var(--space-xs, 4px);
   background: var(--surface, #f9fafb);
   border: 3px solid var(--border, #e5e7eb);
@@ -257,29 +259,59 @@
   transform: scale(0.97);
 }
 
-.image-card:has(.card-button:disabled) {
-  opacity: 0.95;
+.image-card.crossed {
+  border-style: dashed;
 }
 
-.image-card.selected {
-  border-color: var(--primary, #3b82f6);
-  background: var(--primary-light, #eff6ff);
+.image-card.crossed .card-button {
+  cursor: default;
 }
 
+/* The picture fades under the cross; the cross itself stays sharp. */
+.image-card.crossed .card-image {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+
+.image-card.crossed .card-label {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.image-card.crossed .speak-btn {
+  visibility: hidden;
+}
+
+.card-cross {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4.5rem;
+  height: 4.5rem;
+  fill: none;
+  stroke: var(--text, #1f2937);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* The right answer, marked while it still has to be tapped. */
+.image-card.answer {
+  border-color: var(--success, #22c55e);
+  box-shadow: 0 0 0 3px var(--success, #22c55e);
+}
+
+/* Green once it ends the trial. */
 .image-card.correct {
   border-color: var(--success, #22c55e);
   background: rgba(34, 197, 94, 0.15);
   animation: exercise-correct-pulse 0.6s ease;
 }
 
-.image-card.incorrect {
-  border-color: var(--error, #ef4444);
-  background: rgba(239, 68, 68, 0.1);
-  animation: exercise-shake 0.5s ease-in-out;
-}
-
 .card-button {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;

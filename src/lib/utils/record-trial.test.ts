@@ -45,8 +45,7 @@ const chosen: ChoiceEvidence = {
   responseMs: 900,
 };
 const judged: JudgementEvidence = { kind: 'judgement', category: 'animals', correct: true, responseMs: 900 };
-const tapped = (correct: boolean, hintsUsed = 0) =>
-  ({ kind: 'legacy', correct, hintsUsed, responseMs: 900 }) as const;
+const missed: NamingEvidence = { ...named, firstTapCorrect: false };
 
 const record = (exerciseType: ExerciseType, evidence: TrialInput['evidence'], extra: Partial<TrialInput> = {}) =>
   recordTrial({ itemId: 'gato', exerciseType, language: 'es', response: 'gato', evidence, ...extra });
@@ -75,7 +74,7 @@ afterEach(() => vi.useRealTimers());
 
 describe('trials that are not naming never touch a card', () => {
   it.each(CHOICE)('%s', async (type) => {
-    for (const evidence of [tapped(true), tapped(false), chosen, judged]) {
+    for (const evidence of [chosen, { ...chosen, firstTapCorrect: false }, judged]) {
       await seed(card(0));
       const before = await cards();
       await record(type, evidence);
@@ -89,7 +88,7 @@ describe('trials that are not naming never touch a card', () => {
   });
 
   it.each(['world-map', 'spain-map', 'skeleton'] as const)('a place trial in %s', async (type) => {
-    for (const evidence of [chosen, { ...chosen, firstTapCorrect: false }, named, tapped(true), tapped(false)]) {
+    for (const evidence of [chosen, { ...chosen, firstTapCorrect: false }, named, missed]) {
       await seed(card(0));
       const before = await cards();
       await record(type, evidence, { direction: 'place' });
@@ -107,11 +106,7 @@ describe.each(NAMING)('naming in %s', (type) => {
   it.each([
     ['full', named, 7, 8],
     ['partial', { ...named, have: false, cueAtFirstTap: 'meaning' }, 1, 4],
-    ['lapse', { ...named, firstTapCorrect: false }, 1, 1],
-    ['legacy full', tapped(true), 7, 8],
-    ['legacy partial', tapped(true, 1), 1, 4],
-    ['legacy lapse', tapped(false), 1, 1],
-    ['legacy lapse after a hint', tapped(false, 2), 1, 1],
+    ['lapse', missed, 1, 1],
   ] as const)('%s creates a card or moves a due one', async (_, evidence, first, fromThree) => {
     await seed();
     await record(type, evidence);
@@ -133,7 +128,7 @@ describe.each(NAMING)('naming in %s', (type) => {
 
 describe.each(PRIMED)('primed naming in %s', (type) => {
   it('never creates a card', async () => {
-    for (const evidence of [named, tapped(true), tapped(false)]) {
+    for (const evidence of [named, missed]) {
       await seed();
       await record(type, evidence);
       expect(await cards()).toEqual([]);
@@ -142,7 +137,7 @@ describe.each(PRIMED)('primed naming in %s', (type) => {
   });
 
   it('moves a due card, at most as partial', async () => {
-    for (const [evidence, interval] of [[named, 4], [tapped(true), 4], [tapped(false), 1]] as const) {
+    for (const [evidence, interval] of [[named, 4], [missed, 1]] as const) {
       await seed(card(0, 3));
       await record(type, evidence);
       expect(await cards()).toMatchObject([{ interval }]);
@@ -153,18 +148,18 @@ describe.each(PRIMED)('primed naming in %s', (type) => {
 describe('several trials on the same day', () => {
   it('only the first success moves the card', async () => {
     await seed(card(0, 3));
-    await record('picture-naming', tapped(true));
+    await record('picture-naming', named);
     const moved = await cards();
-    await record('picture-naming', tapped(true));
-    await record('sentence-completion', tapped(false));
+    await record('picture-naming', named);
+    await record('sentence-completion', missed);
     expect(await cards()).toEqual(moved);
     expect(await attempts()).toHaveLength(3);
   });
 
   it('a new item missed and then retried stays due tomorrow', async () => {
     await seed();
-    await record('picture-naming', tapped(false));
-    await record('picture-naming', tapped(true));
+    await record('picture-naming', missed);
+    await record('picture-naming', named);
     expect(await cards()).toMatchObject([{ interval: 1 }]);
   });
 
@@ -200,24 +195,27 @@ describe('a trial is recorded whole or not at all', () => {
 });
 
 describe('the attempt row', () => {
-  it('holds only what a legacy component knows', async () => {
+  it('holds a choice trial’s evidence: the first tap, the wrong taps, the cue reached and the time to it', async () => {
     await seed();
-    await record('picture-naming', tapped(true, 2));
+    await record('yes-no', {
+      ...chosen,
+      firstTapCorrect: false,
+      highestCue: 'answer',
+      wrongTaps: 1,
+      responseMs: 1400,
+    });
     expect(JSON.parse(JSON.stringify(await attempts()))).toEqual([
       {
-        id: expect.any(Number), word_id: 'gato', exercise_type: 'picture-naming', language: 'es', response: 'gato',
-        timestamp: NOW.toISOString(), correct: true, cue_level_used: 2, response_time_ms: 900,
+        id: expect.any(Number), word_id: 'gato', exercise_type: 'yes-no', language: 'es', response: 'gato',
+        timestamp: NOW.toISOString(), correct: false, response_time_ms: 1400, cue_level_reached: 3, wrong_taps: 1,
       },
     ]);
   });
 
   it('never holds a negative time, even if the clock was set back during the trial', async () => {
     await seed();
-    await record('picture-naming', { ...tapped(true), responseMs: -5000 });
     await record('picture-naming', { ...named, reportMs: -1, responseMs: -1 });
-    const [legacy, naming] = await attempts();
-    expect(legacy.response_time_ms).toBe(0);
-    expect(naming).toMatchObject({ response_time_ms: 0, report_time_ms: 0 });
+    expect(await attempts()).toMatchObject([{ response_time_ms: 0, report_time_ms: 0 }]);
   });
 
   it('holds the whole evidence of a naming trial', async () => {

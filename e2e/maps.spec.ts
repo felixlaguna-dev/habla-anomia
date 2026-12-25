@@ -436,9 +436,17 @@ test('Enter goes on after an answer even if a listen button had the focus', asyn
   const progress = page.locator('.exercise-shell');
   await expect(progress).toContainText('1 de 10');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the page's own doing, just after it loads
+  await page.waitForTimeout(SETTLE);
   await page.locator('.speak-btn').first().focus();
   await page.keyboard.press('1');
   await expect(progress).toBeFocused();
+  await page.waitForTimeout(SETTLE);
+  if (await page.locator('.option-card.answer').count()) {
+    // the first tap missed: Enter taps the marked definition, as a finger would
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.option-card.correct')).toHaveCount(1);
+    await page.waitForTimeout(SETTLE);
+  }
   await page.keyboard.press('Enter');
   await expect(progress).toContainText('2 de 10');
 });

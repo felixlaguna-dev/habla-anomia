@@ -16,7 +16,7 @@ const NAMING: TrialSetup = {
   askFirst: true,
   hints: new Set(['meaning', 'sound']),
   optionCount: 4,
-  answerIndex: 2,
+  answers: [2],
 };
 const CHOICE: TrialSetup = { ...NAMING, askFirst: false };
 
@@ -52,11 +52,15 @@ describe('startTrial', () => {
   });
 
   it.each([0, 1, 2.5, NaN])('rejects an option count of %s', (optionCount) => {
-    expect(() => startTrial({ ...NAMING, optionCount, answerIndex: 0 }, 0)).toThrow(RangeError);
+    expect(() => startTrial({ ...NAMING, optionCount, answers: [0] }, 0)).toThrow(RangeError);
   });
 
-  it.each([-1, 4, 1.5, NaN])('rejects an answer index of %s among 4 options', (answerIndex) => {
-    expect(() => startTrial({ ...NAMING, answerIndex }, 0)).toThrow(RangeError);
+  it.each([[[]], [[-1]], [[4]], [[1.5]], [[NaN]], [[1, 1]]])('rejects the answers %o among 4 options', (answers) => {
+    expect(() => startTrial({ ...NAMING, answers }, 0)).toThrow(RangeError);
+  });
+
+  it('accepts several right options', () => {
+    expect(startTrial({ ...CHOICE, answers: [0, 2] }, 1000)).toMatchObject({ phase: 'choose', setup: { answers: [0, 2] } });
   });
 
   it('takes hints in any order, filtered by what the item has, and never the answer', () => {
@@ -119,11 +123,26 @@ describe("state 'choose'", () => {
   });
 
   it('jumps straight to the answer when one enabled option is left', () => {
-    const two = run({ ...NAMING, optionCount: 2, answerIndex: 1 }, HAVE, tap(0));
+    const two = run({ ...NAMING, optionCount: 2, answers: [1] }, HAVE, tap(0));
     expect(two.cue).toBe('answer');
     const three = { ...NAMING, optionCount: 3 };
     expect(run(three, HAVE, tap(0)).cue).toBe('meaning');
     expect(run(three, HAVE, tap(0), tap(1)).cue).toBe('answer');
+  });
+
+  it('any of several right options ends the trial, and is right as the first tap', () => {
+    const several: TrialSetup = { ...CHOICE, hints: new Set(), answers: [1, 3] };
+    expect(run(several, tap(3))).toMatchObject({ phase: 'reveal', firstTap: { index: 3 } });
+    expect(run(several, tap(0))).toMatchObject({ phase: 'choose', disabled: [0], cue: 'answer' });
+    const first = run(several, tap(0), tap(1));
+    expect(evidenceOf(revealed(first))).toMatchObject({ firstTapIndex: 0, firstTapCorrect: false, wrongTaps: 1 });
+    expect(evidenceOf(revealed(run(several, tap(1))))).toMatchObject({ firstTapIndex: 1, firstTapCorrect: true });
+  });
+
+  it('jumps to the answer once only right options are left, when there are several', () => {
+    const several: TrialSetup = { ...NAMING, optionCount: 4, answers: [1, 3] };
+    expect(run(several, HAVE, tap(0)).cue).toBe('meaning');
+    expect(run(several, HAVE, tap(0), tap(2)).cue).toBe('answer');
   });
 
   it('ignores a disabled option', () => {

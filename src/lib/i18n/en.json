@@ -105,10 +105,8 @@
       "name": "Category sorting",
       "short_name": "Sort",
       "description": "Sort words into their correct category",
-      "sort_into": "Sort into: {category}",
-      "correct": "Correct!",
-      "wrong": "Try another category",
-      "need_more_categories": "Words from at least 2 different categories are needed for this exercise."
+      "need_more_categories": "Words from at least 2 different categories are needed for this exercise.",
+      "prompt": "Which category does it belong to?"
     },
     "generative_naming": {
       "name": "Generative naming",
@@ -130,8 +128,7 @@
       "short_name": "Match",
       "description": "Match each word with its meaning",
       "match_definition": "Match the word with its definition",
-      "match_word": "Match the definition with its word",
-      "select_answer": "Select the correct answer"
+      "tap_definition": "Tap the right definition"
     },
     "sentence_completion": {
       "name": "Sentence completion",
@@ -153,26 +150,21 @@
       "short_name": "Opposites",
       "description": "Find opposite words or words with similar meanings",
       "opposite_of": "What is the opposite of '{word}'?",
-      "synonym_of": "What word means the same as '{word}'?",
-      "what_means_same": "What word means the same?",
-      "opposites": "Opposites",
-      "synonyms": "Synonyms"
+      "synonym_of": "What word means the same as '{word}'?"
     },
     "odd_one_out": {
       "name": "Odd One Out",
       "short_name": "Intruder",
       "description": "Find the word that doesn't belong",
       "prompt": "Which one doesn't belong?",
-      "correct": "Correct! {word} is the odd one",
-      "incorrect_reveal": "The odd one was {word}",
-      "need_more_words": "Need words from at least 2 different categories for this exercise."
+      "need_more_words": "Need words from at least 2 different categories for this exercise.",
+      "explained": "The odd one is {word}. The other three belong to the category: {category}."
     },
     "listen_choose": {
       "name": "Listen and choose",
       "short_name": "Listen",
       "description": "Listen to the word and choose the correct image",
       "listen_again": "Listen again",
-      "correct_word_was": "It was: {word}",
       "needs_tts": "Requires device voice",
       "option_label": "Option {n}"
     },
@@ -183,7 +175,6 @@
       "prompt": "Is it true or false?",
       "yes": "Yes",
       "no": "No",
-      "correct": "Correct!",
       "statement_category": "It belongs to the category: {value}",
       "statement_location": "It is found in: {value}",
       "statement_function": "Its function is: {value}",
@@ -239,6 +230,9 @@
       "description": "Recognise famous people and say their name",
       "who_is": "Who is it?",
       "what_name": "What's their name?"
+    },
+    "choice": {
+      "tap_answer": "Tap the right answer"
     }
   },
   "feedback": {

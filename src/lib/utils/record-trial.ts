@@ -11,7 +11,6 @@ import { schedule } from '$lib/engine/spaced-repetition';
 import { cueLevel, type TrialEvidence } from '$lib/engine/trial';
 import { getExerciseMeta } from '$lib/exercises/registry';
 import type { Attempt, Direction, ExerciseType, Language } from '$lib/types';
-import { legacyGrade, type LegacyOutcome } from './legacy-outcome';
 
 export interface TrialInput {
   itemId: string;
@@ -19,7 +18,7 @@ export interface TrialInput {
   language: Language;
   /** What the patient selected first (empty string on skip). */
   response: string;
-  evidence: TrialEvidence | LegacyOutcome;
+  evidence: TrialEvidence;
   /** For exercises that train both directions; 'place' trials never move a card. */
   direction?: Direction;
   /** Whether the item came back after an earlier presentation in this session. */
@@ -64,8 +63,6 @@ function nameGrade(evidence: TrialInput['evidence']): Grade | null {
     case 'choice':
     case 'judgement':
       return null;
-    case 'legacy':
-      return legacyGrade(evidence);
   }
 }
 
@@ -87,13 +84,6 @@ function evidenceColumns(evidence: TrialInput['evidence']): EvidenceColumns {
       correct: evidence.correct,
       response_time_ms: duration(evidence.responseMs),
       asked_category: evidence.category,
-    };
-  }
-  if (evidence.kind === 'legacy') {
-    return {
-      correct: evidence.correct,
-      cue_level_used: evidence.hintsUsed || undefined,
-      response_time_ms: duration(evidence.responseMs),
     };
   }
   return {

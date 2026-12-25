@@ -71,7 +71,7 @@ const LOADERS: Record<ExerciseType, Loader> = {
   'generative-naming': words((word) => classOf(word) === 'other'),
   'word-matching': words(anyWord),
   'sentence-completion': words((word) => !!word.sentence, 'sentence'),
-  'opposites-synonyms': words((word) => !!word.opposite),
+  'opposites-synonyms': words((word) => !!word.opposite?.trim() || (word.synonyms?.length ?? 0) > 0),
   'odd-one-out': words(wordHasImage),
   'listen-choose': words(wordHasImage),
   'yes-no': words(wordHasImage),

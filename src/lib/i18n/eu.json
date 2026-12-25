@@ -105,10 +105,8 @@
       "name": "Kategoriaka sailkatu",
       "short_name": "Sailkatu",
       "description": "Sailkatu hitzak bere kategoria zuzenean",
-      "sort_into": "Sailkatu hemen: {category}",
-      "correct": "Zuzena!",
-      "wrong": "Saiatu beste kategoria batekin",
-      "need_more_categories": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako."
+      "need_more_categories": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako.",
+      "prompt": "Zein kategoriatakoa da?"
     },
     "generative_naming": {
       "name": "Kategoriaka izendatu",
@@ -130,8 +128,7 @@
       "short_name": "Lotu",
       "description": "Lotu hitz bakoitza bere esanahiarekin",
       "match_definition": "Lotu hitza bere definizioarekin",
-      "match_word": "Lotu definizioa bere hitzarekin",
-      "select_answer": "Hautatu erantzun zuzena"
+      "tap_definition": "Ukitu definizio zuzena"
     },
     "sentence_completion": {
       "name": "Esaldiak osatu",
@@ -153,26 +150,21 @@
       "short_name": "Aurkakoak",
       "description": "Bilatu hitz aurkakoak edo antzeko esanahia dutenak",
       "opposite_of": "Zein da '{word}' hitzaren aurkakoa?",
-      "synonym_of": "Zein hitzek du '{word}' hitzaren esanahi bera?",
-      "what_means_same": "Zein hitzek esan nahi du gauza bera?",
-      "opposites": "Aurkakoak",
-      "synonyms": "Sinonimoak"
+      "synonym_of": "Zein hitzek du '{word}' hitzaren esanahi bera?"
     },
     "odd_one_out": {
       "name": "Sartzalea",
       "short_name": "Sartz.",
       "description": "Aurkitu taldeari ez dagozkion hitza",
       "prompt": "Zein ez da taldekoa?",
-      "correct": "Oso ondo! {word} da sartzalea",
-      "incorrect_reveal": "Sartzalea {word} zen",
-      "need_more_words": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako."
+      "need_more_words": "Gutxienez 2 kategoria desberdinetako hitzak behar dira ariketa honetarako.",
+      "explained": "Sartzalea {word} da. Beste hirurak kategoria honetakoak dira: {category}."
     },
     "listen_choose": {
       "name": "Entzun eta aukeratu",
       "short_name": "Entzun",
       "description": "Entzun hitza eta aukeratu irudi zuzena",
       "listen_again": "Berriro entzun",
-      "correct_word_was": "Hau zen: {word}",
       "needs_tts": "Gailuaren ahotsa behar du",
       "option_label": "{n}. aukera"
     },
@@ -183,7 +175,6 @@
       "prompt": "Egiazkoa edo gezurra da?",
       "yes": "Bai",
       "no": "Ez",
-      "correct": "Zuzena!",
       "statement_category": "Kategoria hau da: {value}",
       "statement_location": "Hemen aurkitzen da: {value}",
       "statement_function": "Bere funtzioa da: {value}",
@@ -239,6 +230,9 @@
       "description": "Ezagutu pertsona famatuak eta esan haien izena",
       "who_is": "Nor da?",
       "what_name": "Nola du izena?"
+    },
+    "choice": {
+      "tap_answer": "Ukitu erantzun zuzena"
     }
   },
   "feedback": {

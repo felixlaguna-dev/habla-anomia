@@ -28,7 +28,8 @@ export interface TrialSetup {
   /** Which hints this item has. They are always shown in the fixed order, then the answer. */
   readonly hints: ReadonlySet<Hint>;
   readonly optionCount: number;
-  readonly answerIndex: number;
+  /** The options that are right: a tap on any of them ends the trial (a word may fit more than one bin). */
+  readonly answers: readonly number[];
 }
 
 export type TrialEvent =
@@ -75,12 +76,12 @@ export interface RevealState extends TrialBase {
 export type TrialState = AttemptState | ChooseState | RevealState;
 
 export function startTrial(setup: TrialSetup, now: number): AttemptState | ChooseState {
-  const { askFirst, optionCount, answerIndex } = setup;
+  const { askFirst, optionCount, answers } = setup;
   if (!Number.isInteger(optionCount) || optionCount < 2) {
     throw new RangeError(`A trial needs at least 2 options, got ${optionCount}`);
   }
-  if (!isOption(setup, answerIndex)) {
-    throw new RangeError(`Answer index ${answerIndex} is not one of ${optionCount} options`);
+  if (answers.length === 0 || answers.some((index) => !isOption(setup, index)) || new Set(answers).size !== answers.length) {
+    throw new RangeError(`Answers ${JSON.stringify(answers)} are not distinct options of ${optionCount}`);
   }
   return {
     phase: askFirst ? 'attempt' : 'choose',
@@ -123,10 +124,10 @@ function tapOption(state: ChooseState, index: number, now: number): TrialState {
   if (!isOption(setup, index) || disabled.includes(index)) return state;
 
   const firstTap = state.firstTap ?? { index, cue: state.cue, at: now };
-  if (index === setup.answerIndex) return { ...state, phase: 'reveal', firstTap };
+  if (setup.answers.includes(index)) return { ...state, phase: 'reveal', firstTap };
 
   const nowDisabled = [...disabled, index];
-  const onlyAnswerLeft = nowDisabled.length === setup.optionCount - 1;
+  const onlyAnswerLeft = nowDisabled.length === setup.optionCount - setup.answers.length;
   return {
     ...state,
     firstTap,
@@ -177,7 +178,7 @@ export function evidenceOf(state: RevealState): NamingEvidence | ChoiceEvidence 
   const { setup, startedAt, report, firstTap, cue, disabled } = state;
   const taps: TapEvidence = {
     firstTapIndex: firstTap.index,
-    firstTapCorrect: firstTap.index === setup.answerIndex,
+    firstTapCorrect: setup.answers.includes(firstTap.index),
     cueAtFirstTap: firstTap.cue,
     highestCue: cue,
     wrongTaps: disabled.length,

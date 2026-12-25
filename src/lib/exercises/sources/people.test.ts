@@ -53,6 +53,33 @@ describe('the people source (Mi gente)', () => {
     }
   });
 
+  it('picks wrong names of the same sex and near the same age when birth years are known', () => {
+    const famous = peopleSource(
+      [
+        { id: 'a', name: 'Ana Uno', relation: 'Cantante', sex: 'f' as const, birth: 1940 },
+        { id: 'b', name: 'Berta Dos', relation: 'Cantante', sex: 'f' as const, birth: 1943 },
+        { id: 'c', name: 'Carla Tres', relation: 'Actriz', sex: 'f' as const, birth: 1945 },
+        { id: 'd', name: 'Dora Cuatro', relation: 'Actriz', sex: 'f' as const, birth: 1948 },
+        { id: 'e', name: 'Elsa Cinco', relation: 'Actriz', sex: 'f' as const, birth: 1975 },
+        { id: 'f', name: 'Fina Seis', relation: 'Actriz', sex: 'f' as const, birth: 1980 },
+        { id: 'g', name: 'Gema Siete', relation: 'Actriz', sex: 'f' as const, birth: 1941 },
+        { id: 'h', name: 'Hilda Ocho', relation: 'Actriz', sex: 'f' as const, birth: 1950 },
+        { id: 'i', name: 'Inés Nueve', relation: 'Actriz', sex: 'f' as const, birth: 1939 },
+        { id: 'k', name: 'Karla Once', relation: 'Actriz', sex: 'f' as const, birth: 1944 },
+        { id: 'l', name: 'Laura Doce', relation: 'Actriz', sex: 'f' as const, birth: 1946 },
+        { id: 'j', name: 'Juan Diez', relation: 'Actor', sex: 'm' as const, birth: 1942 },
+      ],
+      (p) => p.id
+    );
+    const names = famous.foilPool(famous.items[0], 'name').map((i) => i.word);
+    expect(names).not.toContain('Juan Diez'); // a man
+    // The closest eight women by age (1939-1950), not the 1975 and 1980 births.
+    expect(names).not.toContain('Elsa Cinco');
+    expect(names).not.toContain('Fina Seis');
+    expect(names).toContain('Berta Dos');
+    expect(names.length).toBe(8);
+  });
+
   it('works with one person and no sex given', () => {
     const solo = peopleSource([{ ...people[0], sex: undefined }], (p) => `blob:${p.id}`);
     expect(buildFoils(solo.items[0], solo, 1, 'name', seededRandom(1))).toHaveLength(2);

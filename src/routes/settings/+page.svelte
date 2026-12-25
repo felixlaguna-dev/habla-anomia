@@ -524,6 +524,9 @@
           <Button variant="secondary" fullWidth onclick={() => goto(`${base}/people`)} aria-label={$t('settings.people_link')}>
             {$t('settings.people_link')}
           </Button>
+          <Button variant="secondary" fullWidth onclick={() => goto(`${base}/triage`)} aria-label={$t('settings.triage_link')}>
+            {$t('settings.triage_link')}
+          </Button>
           <button
             class="delete-data-btn"
             onclick={handleClearAll}

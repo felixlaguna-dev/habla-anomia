@@ -13,6 +13,7 @@
     "generate:icons": "node scripts/generate-icons.mjs",
     "test": "vitest run",
     "generate:geo-maps": "node scripts/generate-geo-maps.mjs",
+    "generate:famous-faces": "node scripts/generate-famous-faces.mjs",
     "generate:skeleton": "node scripts/generate-skeleton.mjs"
   },
   "devDependencies": {

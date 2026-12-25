@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { base } from '$app/paths';
   import { t } from '$lib/i18n';
   import { Card, ExerciseIcon } from '$lib/components/ui';
   import { EXERCISE_REGISTRY } from '$lib/exercises/registry';
@@ -66,6 +67,7 @@
         {/each}
       </div>
       <p class="credits-text">{$t('about.credits')}</p>
+      <p class="credits-text"><a class="credits-link" href="{base}/credits">{$t('about.credits_link')}</a></p>
       <p class="credits-text">{$t('about.skeleton_credit')}</p>
       <p class="credits-text privacy-text">{$t('about.privacy_note')}</p>
     </Card>
@@ -73,6 +75,11 @@
 </section>
 
 <style>
+  .credits-link {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
   .about-page {
     display: flex;
     flex-direction: column;

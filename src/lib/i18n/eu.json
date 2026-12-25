@@ -232,6 +232,13 @@
       "description": "Ezagutu zure bizitzako pertsonak eta esan haien izena",
       "who_is": "Nor da?",
       "what_name": "Nola du izena?"
+    },
+    "famous_faces": {
+      "name": "Aurpegi ezagunak",
+      "short_name": "Ezagunak",
+      "description": "Ezagutu pertsona famatuak eta esan haien izena",
+      "who_is": "Nor da?",
+      "what_name": "Nola du izena?"
     }
   },
   "feedback": {
@@ -368,7 +375,8 @@
     "about": "Honi buruz",
     "people_link": "Nire jendea (pertsonak eta argazkiak)",
     "export_photos_note": "Kopiak «Nire jendea» ataleko zure argazkiak barne hartzen ditu.",
-    "restore_counts_people": "Saioak: {sessions} · Praktikatutako elementuak: {items} · Pertsonak: {people}"
+    "restore_counts_people": "Saioak: {sessions} · Praktikatutako elementuak: {items} · Pertsonak: {people}",
+    "triage_link": "Aurpegi ezagunen ezagutza"
   },
   "people": {
     "title": "Nire jendea",
@@ -404,6 +412,35 @@
     "error": "Ezin izan da gorde. Saiatu berriro.",
     "count": "{count} pertsona"
   },
+  "triage": {
+    "title": "Nor ezagutzen duzu?",
+    "intro": "Aurpegi ezagun hauek behin ikusiko ditugu. Esan ozen izena dakizun, ezagutzen dituzun baina izena ateratzen ez zaizun, edo ez dituzun ezagutzen. Izena gogoratzen ez duzun ezagunekin bakarrik praktikatuko duzu.",
+    "progress": "{total} aurpegietatik {current}",
+    "knows_name": "Badakit izena",
+    "tip": "Ezagutzen dut, baina ez zait izena ateratzen",
+    "unknown": "Ez dut ezagutzen",
+    "fact": "{name} da: {fact}",
+    "next": "Hurrengoa",
+    "done_title": "Ezagutza amaitu da",
+    "done_tip_one": "Pertsona 1 dago praktikatzeko.",
+    "done_tip_many": "{count} pertsona daude praktikatzeko.",
+    "done_none": "Ez dago izena gogoratzen ez duzun ezagunik. Nahi duzunean errepika dezakezu.",
+    "done_known": "{count}(e)ren izena dakizu.",
+    "done_unknown": "{count} ez dituzu ezagutzen.",
+    "go_practise": "Praktikatu orain",
+    "repeat": "Errepikatu ezagutza",
+    "needed": "Praktikatu aurretik aurpegi ezagunen ezagutza egin behar da: behin bakarrik.",
+    "go_triage": "Egin ezagutza"
+  },
+  "credits": {
+    "title": "Argazkien kredituak",
+    "intro": "«Aurpegi ezagunak» ataleko argazkiak Wikimedia Commonsetik datoz eta haien lizentziarekin erabiltzen dira. Hemen dago bakoitzaren egiletza.",
+    "by": "Egiletza: {author}",
+    "licence": "Lizentzia: {licence}",
+    "source": "Ikusi Wikimedia Commonsen",
+    "removal": "Argazki batean agertzen bazara eta kentzea nahi baduzu, ireki abisu bat proiektuaren biltegian.",
+    "removal_link": "Proiektuaren biltegia"
+  },
   "a11y": {
     "skip_to_content": "Saltatu edukira",
     "exercise_image": "Ariketako irudia"
@@ -432,7 +469,8 @@
     "credits": "❤️-z egina afasia eta anomia duten pertsonentzat. SvelteKit eta web teknologia irekiekin garatua.",
     "skeleton_credit": "Eskeletoaren irudia: Mariana Ruiz Villarreal (LadyofHats), Mikael Häggströmen etiketarik gabeko bertsioa. Jabari publikoa, Wikimedia Commons bidez. Aldatua.",
     "privacy_note": "Zure datu guztiak zure gailuan gordetzen dira bakarrik. Ezer ez da internetera bidaltzen.",
-    "version": "Bertsioa"
+    "version": "Bertsioa",
+    "credits_link": "Argazkien kredituak"
   },
   "common": {
     "start": "Hasi",

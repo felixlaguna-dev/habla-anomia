@@ -232,6 +232,13 @@
       "description": "Recognise the people in your life and say their name",
       "who_is": "Who is it?",
       "what_name": "What's their name?"
+    },
+    "famous_faces": {
+      "name": "Famous faces",
+      "short_name": "Famous",
+      "description": "Recognise famous people and say their name",
+      "who_is": "Who is it?",
+      "what_name": "What's their name?"
     }
   },
   "feedback": {
@@ -368,7 +375,8 @@
     "about": "About",
     "people_link": "My people (people and photos)",
     "export_photos_note": "The backup includes your photos from “My people”.",
-    "restore_counts_people": "Sessions: {sessions} · Items practised: {items} · People: {people}"
+    "restore_counts_people": "Sessions: {sessions} · Items practised: {items} · People: {people}",
+    "triage_link": "Famous faces recognition"
   },
   "people": {
     "title": "My people",
@@ -404,6 +412,35 @@
     "error": "Could not save. Please try again.",
     "count": "{count} people"
   },
+  "triage": {
+    "title": "Who do you know?",
+    "intro": "We will look at these famous faces once. Say out loud whether you know their name, whether you recognise them but the name won't come, or whether you don't know them. You will only practise the ones you recognise but cannot name.",
+    "progress": "Face {current} of {total}",
+    "knows_name": "I know the name",
+    "tip": "I know them, but the name won't come",
+    "unknown": "I don't know them",
+    "fact": "It's {name}: {fact}",
+    "next": "Next",
+    "done_title": "Recognition finished",
+    "done_tip_one": "There is 1 person to practise.",
+    "done_tip_many": "There are {count} people to practise.",
+    "done_none": "There is nobody you recognise without remembering the name. You can repeat it whenever you like.",
+    "done_known": "You know the name of {count}.",
+    "done_unknown": "You don't know {count}.",
+    "go_practise": "Practise now",
+    "repeat": "Repeat the recognition",
+    "needed": "Before practising, the famous faces need a one-time recognition.",
+    "go_triage": "Do the recognition"
+  },
+  "credits": {
+    "title": "Photo credits",
+    "intro": "The photos of “Famous faces” come from Wikimedia Commons and are used under their licence. Here is who made each one.",
+    "by": "Author: {author}",
+    "licence": "Licence: {licence}",
+    "source": "View on Wikimedia Commons",
+    "removal": "If you appear in a photo and want it removed, open an issue in the project's repository.",
+    "removal_link": "Project repository"
+  },
   "a11y": {
     "skip_to_content": "Skip to content",
     "exercise_image": "Exercise image"
@@ -432,7 +469,8 @@
     "credits": "Made with ❤️ for people with aphasia and anomia. Built with SvelteKit and open web technologies.",
     "skeleton_credit": "Skeleton illustration: Mariana Ruiz Villarreal (LadyofHats), no-labels version by Mikael Häggström. Public domain, via Wikimedia Commons. Modified.",
     "privacy_note": "All your data stays on your device. Nothing is sent to the internet.",
-    "version": "Version"
+    "version": "Version",
+    "credits_link": "Photo credits"
   },
   "common": {
     "start": "Start",
